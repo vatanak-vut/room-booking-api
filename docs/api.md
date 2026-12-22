@@ -87,15 +87,17 @@ Spring `ProblemDetail` with an extra `code`:
 ```
 Input errors (`400`) add `"errors": [{ "field": "attendees", "message": "must be greater than 0" }]`.
 
+The seven booking-rule codes are listed in the order `BookingPolicy` checks them (A31).
+
 | HTTP | code | When |
 |---|---|---|
 | 400 | `VALIDATION_FAILED` | missing or invalid fields |
 | 400 | `INVALID_TIME_RANGE` | end time is not after start time |
-| 400 | `BOOKING_IN_PAST` | the start time has passed |
-| 400 | `OUTSIDE_OFFICE_HOURS` | not Mon–Sat 08:00–17:00 (A4) |
-| 400 | `INVALID_TIME_STEP` | not on a 30-minute step |
-| 400 | `BOOKING_TOO_LONG` | longer than 2 hours |
+| 400 | `INVALID_TIME_STEP` | start or end not on a 30-minute step |
+| 400 | `BOOKING_IN_PAST` | the start time is before now (A32) |
 | 400 | `BOOKING_TOO_FAR_AHEAD` | more than 30 days ahead |
+| 400 | `OUTSIDE_OFFICE_HOURS` | not Mon–Sat 08:00–17:00 (A4) |
+| 400 | `BOOKING_TOO_LONG` | longer than 2 hours |
 | 400 | `OVER_CAPACITY` | more attendees than the room has seats |
 | 400 | `ROOM_INACTIVE` | the room is switched off |
 | 400 | `CANCEL_REASON_REQUIRED` | an admin cancels someone else's booking without a reason |

@@ -83,7 +83,7 @@ erDiagram
 | booked_by | bigint | FK → users, required (who made it) |
 | booked_for | varchar(150) | free text, who it's for (A17) |
 | purpose | varchar(255) | required |
-| attendees | int | required, > 0, ≤ room capacity (checked in the service) |
+| attendees | int | required, > 0, ≤ room capacity (checked by `BookingPolicy`) |
 | start_at / end_at | timestamptz | required, `end_at > start_at` |
 | status | varchar(20) | `PENDING`, `APPROVED`, `REJECTED`, `CANCELLED` |
 | cancel_reason | varchar(255) | filled when cancelled or rejected |

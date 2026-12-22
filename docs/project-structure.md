@@ -18,6 +18,7 @@ src/main/java/com/scholarar/roombooking/
                 BookingPolicy      (time rules + capacity, no database)
                 BookingAccess      (who can edit / cancel: A5, A19, A25)
     approval/   ApprovalRule (interface), AutoApprovalRule, ManualApprovalRule (A2)
+  notification/ Notifier (interface), TelegramNotifier (A9): posts after the booking is saved
 
 src/main/resources/
   application.yml
@@ -51,8 +52,8 @@ BookingController.create(@Valid CreateBookingRequest, currentUser)
   └─ BookingService.create(...)                          @Transactional
        1. room = roomRepository.findById(roomId)        → 404 NOT_FOUND
           room inactive?                                → 400 ROOM_INACTIVE
-       2. bookingPolicy.check(start, end, attendees, room)
-                                                        → 400 OUTSIDE_OFFICE_HOURS, BOOKING_TOO_LONG, ...
+       2. bookingPolicy.check(start, end, attendees, room.getCapacity())
+                                                        → 400 first failed rule, in A31 order
        3. bookingRepository.existsOverlap(...)          → 409 ROOM_ALREADY_BOOKED
        4. status = approvalRule.initialStatus()         (AUTO → APPROVED)
        5. save
