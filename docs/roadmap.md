@@ -19,7 +19,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 
 ## ▶ Phase 1 — Booking rules (pure Java, TDD)
 - [x] INVALID_TIME_RANGE
-- [ ] INVALID_TIME_STEP
+- [x] INVALID_TIME_STEP
 - [ ] BOOKING_IN_PAST
 - [ ] BOOKING_TOO_FAR_AHEAD
 - [ ] OUTSIDE_OFFICE_HOURS

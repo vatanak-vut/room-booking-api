@@ -2,6 +2,7 @@ package com.scholarar.roombooking.booking.policy;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.time.ZonedDateTime;
 
 import org.springframework.stereotype.Component;
 
@@ -12,8 +13,8 @@ import com.scholarar.roombooking.common.error.ErrorCode;
  * Checks whether a booking's time and size are allowed (A4).
  * Pure rules: no database, no HTTP. Values come from BookingProperties, "now" from Clock.
  *
- * Rules are checked in a fixed order and the first failure is thrown
- * (see docs/booking-policy-tests.md).
+ * Rules are checked in a fixed order and the first failure is thrown (A31).
+ * Test cases: docs/booking-policy-tests.md
  */
 @Component
 public class BookingPolicy {
@@ -27,11 +28,27 @@ public class BookingPolicy {
     }
 
     public void check(OffsetDateTime startAt, OffsetDateTime endAt, int attendees, int roomCapacity) {
+        // Work in Phnom Penh time, whatever offset the request used (A15)
+        ZonedDateTime start = startAt.atZoneSameInstant(properties.zone());
+        ZonedDateTime end = endAt.atZoneSameInstant(properties.zone());
+
         // 1. End must be after start (this also refuses zero-length bookings)
-        if (!endAt.isAfter(startAt)) {
+        if (!end.isAfter(start)) {
             throw new ApiException(ErrorCode.INVALID_TIME_RANGE, "End time must be after start time.");
         }
 
-        // 2. INVALID_TIME_STEP — next rule, driven by your next test
+        // 2. Start and end on a slot step, e.g. 09:00 or 09:30, with no seconds
+        if (!isOnSlot(start) || !isOnSlot(end)) {
+            throw new ApiException(ErrorCode.INVALID_TIME_STEP,
+                    "Start and end must be on a " + properties.slotMinutes() + "-minute step, e.g. 09:00 or 09:30.");
+        }
+    }
+
+    /** True for times like 09:00:00 or 09:30:00 when slotMinutes is 30. */
+    private boolean isOnSlot(ZonedDateTime time) {
+        int minuteOfDay = time.getHour() * 60 + time.getMinute();
+        return minuteOfDay % properties.slotMinutes() == 0
+                && time.getSecond() == 0
+                && time.getNano() == 0;
     }
 }

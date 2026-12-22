@@ -1,5 +1,6 @@
 package com.scholarar.roombooking.booking.policy;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -9,17 +10,20 @@ import java.time.Duration;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.EnumSet;
+import java.util.stream.Stream;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import com.scholarar.roombooking.common.error.ApiException;
 import com.scholarar.roombooking.common.error.ErrorCode;
 
 /**
- * Test cases: docs/booking-policy-tests.md
+ * Test cases: docs/booking-policy-tests.md (the numbers match).
  * Plain unit test: no Spring, no database, so it runs in milliseconds.
  */
 class BookingPolicyTest {
@@ -43,20 +47,67 @@ class BookingPolicyTest {
 
     private final BookingPolicy policy = new BookingPolicy(properties, NOW);
 
+    // ---------------------------------------------------------------- allowed
+
+    /** Columns: name, start, end, attendees, seats. */
+    static Stream<Arguments> allowedCases() {
+        return Stream.of(
+                Arguments.of("1. Mon 28 Dec 16:00-17:00, ends exactly at closing",
+                        at(2026, 12, 28, 16, 0), at(2026, 12, 28, 17, 0), 5, 10),
+                Arguments.of("2. Tue 29 Dec 16:00-16:30, 5 people in 5 seats",
+                        at(2026, 12, 29, 16, 0), at(2026, 12, 29, 16, 30), 5, 5),
+                Arguments.of("3. Mon 28 Dec 15:00-17:00, exactly 2 hours",
+                        at(2026, 12, 28, 15, 0), at(2026, 12, 28, 17, 0), 5, 10),
+                Arguments.of("4. Mon 28 Dec 08:00-09:00, starts exactly at opening",
+                        at(2026, 12, 28, 8, 0), at(2026, 12, 28, 9, 0), 5, 10),
+                Arguments.of("5. Thu 21 Jan 10:00-11:00, exactly 30 days ahead",
+                        at(2027, 1, 21, 10, 0), at(2027, 1, 21, 11, 0), 5, 10),
+                Arguments.of("15. Sat 26 Dec 10:00-11:00, Saturday is open",
+                        at(2026, 12, 26, 10, 0), at(2026, 12, 26, 11, 0), 5, 10),
+                Arguments.of("16. Tue 22 Dec 10:00-11:00, later today",
+                        at(2026, 12, 22, 10, 0), at(2026, 12, 22, 11, 0), 5, 10),
+                Arguments.of("17. Tue 22 Dec 09:00-10:00, starts exactly now (A32)",
+                        at(2026, 12, 22, 9, 0), at(2026, 12, 22, 10, 0), 5, 10),
+                Arguments.of("21. Thu 21 Jan 16:30-17:00, last slot on day 30",
+                        at(2027, 1, 21, 16, 30), at(2027, 1, 21, 17, 0), 5, 10),
+                Arguments.of("23. 02:00Z-03:00Z = 09:00-10:00 in Phnom Penh",
+                        utc(2026, 12, 28, 2, 0), utc(2026, 12, 28, 3, 0), 5, 10));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("allowedCases")
+    void allowed(String name, OffsetDateTime start, OffsetDateTime end, int attendees, int seats) {
+        assertDoesNotThrow(() -> policy.check(start, end, attendees, seats));
+    }
+
     // ---------------------------------------------------------------- refused
 
-    @Test
-    @DisplayName("14. Mon 28 Dec 11:00-10:00 (end before start) -> INVALID_TIME_RANGE")
-    void refusesEndBeforeStart() {
-        // Arrange: build the input
-        OffsetDateTime start = at(2026, 12, 28, 11, 0);
-        OffsetDateTime end = at(2026, 12, 28, 10, 0);
+    /** Columns: name, start, end, attendees, seats, expected error code. */
+    static Stream<Arguments> refusedCases() {
+        return Stream.of(
+                // Rule 1: INVALID_TIME_RANGE
+                Arguments.of("14. Mon 28 Dec 11:00-10:00, end before start",
+                        at(2026, 12, 28, 11, 0), at(2026, 12, 28, 10, 0), 5, 10, ErrorCode.INVALID_TIME_RANGE),
+                Arguments.of("20. Mon 28 Dec 11:00-11:00, zero length",
+                        at(2026, 12, 28, 11, 0), at(2026, 12, 28, 11, 0), 5, 10, ErrorCode.INVALID_TIME_RANGE),
 
-        // Act + Assert: calling check(...) must throw, with the right code
+                // Rule 2: INVALID_TIME_STEP
+                Arguments.of("10. Mon 28 Dec 10:10-11:00, start not on a step",
+                        at(2026, 12, 28, 10, 10), at(2026, 12, 28, 11, 0), 5, 10, ErrorCode.INVALID_TIME_STEP),
+                Arguments.of("19. Mon 28 Dec 10:00-10:45, end not on a step",
+                        at(2026, 12, 28, 10, 0), at(2026, 12, 28, 10, 45), 5, 10, ErrorCode.INVALID_TIME_STEP),
+                Arguments.of("24. Mon 28 Dec 10:00:30-11:00, seconds not 0",
+                        at(2026, 12, 28, 10, 0).withSecond(30), at(2026, 12, 28, 11, 0), 5, 10, ErrorCode.INVALID_TIME_STEP));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("refusedCases")
+    void refused(String name, OffsetDateTime start, OffsetDateTime end, int attendees, int seats,
+                 ErrorCode expected) {
         ApiException error = assertThrows(ApiException.class,
-                () -> policy.check(start, end, 5, 10));
+                () -> policy.check(start, end, attendees, seats));
 
-        assertEquals(ErrorCode.INVALID_TIME_RANGE, error.getCode());
+        assertEquals(expected, error.getCode());
     }
 
     // ---------------------------------------------------------------- helpers
@@ -65,5 +116,10 @@ class BookingPolicyTest {
     private static OffsetDateTime at(int year, int month, int day, int hour, int minute) {
         return ZonedDateTime.of(year, month, day, hour, minute, 0, 0, PHNOM_PENH)
                 .toOffsetDateTime();
+    }
+
+    /** A time in UTC, to prove the policy converts to Phnom Penh time first. */
+    private static OffsetDateTime utc(int year, int month, int day, int hour, int minute) {
+        return OffsetDateTime.of(year, month, day, hour, minute, 0, 0, ZoneOffset.UTC);
     }
 }
