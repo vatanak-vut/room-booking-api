@@ -1,0 +1,117 @@
+# API Design — Room Booking Backend
+
+REST + JSON. Base path `/api`. Decisions: [assumptions.md](assumptions.md) (A21–A26).
+Every endpoint except `POST /api/auth/login` needs `Authorization: Bearer <JWT>`.
+Times use ISO 8601 with an offset, e.g. `2026-12-28T09:00:00+07:00`.
+
+## Endpoints
+
+### Auth
+| Method | Path | Who | What | Success |
+|---|---|---|---|---|
+| POST | `/api/auth/login` | anyone | email + password → token | 200 |
+| GET | `/api/auth/me` | logged in | my profile and role | 200 |
+| PUT | `/api/auth/me/password` | logged in | change my own password (needs the current one) | 204 |
+
+### Users — ADMIN only
+| Method | Path | What | Success |
+|---|---|---|---|
+| GET | `/api/users?active=&page=&size=` | list users | 200 |
+| POST | `/api/users` | create a user with a temporary password | 201 |
+| PATCH | `/api/users/{id}` | change name, role, or active | 200 |
+| POST | `/api/users/{id}/reset-password` | set a new temporary password | 204 |
+
+### Rooms
+| Method | Path | Who | What | Success |
+|---|---|---|---|---|
+| GET | `/api/rooms?active=` | member | list rooms | 200 |
+| GET | `/api/rooms/{id}` | member | one room | 200 |
+| GET | `/api/rooms/available?start=&end=&attendees=` | member | active rooms that are free and big enough | 200 |
+| POST | `/api/rooms` | admin | add a room | 201 |
+| PUT | `/api/rooms/{id}` | admin | edit a room (send `version`) | 200 |
+| POST | `/api/rooms/{id}/deactivate` | admin | refused if the room has future bookings (A18) | 200 |
+| POST | `/api/rooms/{id}/activate` | admin | switch a room back on | 200 |
+
+### Bookings
+| Method | Path | Who | What | Success |
+|---|---|---|---|---|
+| GET | `/api/bookings?from=&to=&roomId=&status=` | member | all bookings in a range of at most 31 days (A20) | 200 |
+| GET | `/api/bookings/mine?upcoming=true` | member | bookings I made | 200 |
+| GET | `/api/bookings/{id}` | member | one booking | 200 |
+| POST | `/api/bookings` | member | create a booking (all checks, A3–A4) | 201 |
+| PUT | `/api/bookings/{id}` | owner before start / admin (A5, A19) | edit (checks run again, send `version`) | 200 |
+| POST | `/api/bookings/{id}/cancel` | owner before start / admin | cancel (reason rules: A25) | 200 |
+| *later* | `/api/bookings/{id}/approve`, `/reject` | approver | only when `approval.mode = MANUAL` | 200 |
+
+## Example: create a booking
+
+Request `POST /api/bookings`
+```json
+{
+  "roomId": 3,
+  "startAt": "2026-12-28T09:00:00+07:00",
+  "endAt": "2026-12-28T10:30:00+07:00",
+  "purpose": "Student consultation",
+  "attendees": 4,
+  "bookedFor": "Sokha (Counselling team)"
+}
+```
+
+Response `201 Created`
+```json
+{
+  "id": 42,
+  "room": { "id": 3, "name": "Meeting Room A" },
+  "startAt": "2026-12-28T09:00:00+07:00",
+  "endAt": "2026-12-28T10:30:00+07:00",
+  "purpose": "Student consultation",
+  "attendees": 4,
+  "bookedFor": "Sokha (Counselling team)",
+  "bookedBy": { "id": 7, "fullName": "Dara" },
+  "status": "APPROVED",
+  "version": 0
+}
+```
+
+## Errors (A22)
+
+Spring `ProblemDetail` with an extra `code`:
+```json
+{
+  "type": "about:blank",
+  "title": "Room already booked",
+  "status": 409,
+  "detail": "Meeting Room A is booked from 09:30 to 10:30 on 2026-12-28.",
+  "code": "ROOM_ALREADY_BOOKED"
+}
+```
+Input errors (`400`) add `"errors": [{ "field": "attendees", "message": "must be greater than 0" }]`.
+
+| HTTP | code | When |
+|---|---|---|
+| 400 | `VALIDATION_FAILED` | missing or invalid fields |
+| 400 | `BOOKING_IN_PAST` | the start time has passed |
+| 400 | `OUTSIDE_OFFICE_HOURS` | not Mon–Sat 08:00–17:30 (A4) |
+| 400 | `INVALID_TIME_STEP` | not on a 30-minute step |
+| 400 | `BOOKING_TOO_LONG` | longer than 4 hours |
+| 400 | `BOOKING_TOO_FAR_AHEAD` | more than 30 days ahead |
+| 400 | `OVER_CAPACITY` | more attendees than the room has seats |
+| 400 | `ROOM_INACTIVE` | the room is switched off |
+| 400 | `CANCEL_REASON_REQUIRED` | an admin cancels someone else's booking without a reason |
+| 400 | `DATE_RANGE_TOO_LARGE` | the list range is over 31 days |
+| 401 | `UNAUTHORIZED` | no token, or the token is invalid or expired |
+| 401 | `INVALID_CREDENTIALS` | wrong email or password (same message for both) |
+| 403 | `FORBIDDEN` | the role or owner isn't allowed |
+| 403 | `USER_INACTIVE` | the account is switched off |
+| 404 | `NOT_FOUND` | the id doesn't exist |
+| 409 | `ROOM_ALREADY_BOOKED` | overlap (Java check or the database constraint, A11) |
+| 409 | `BOOKING_ALREADY_STARTED` | a member tries to edit or cancel after the start (A19) |
+| 409 | `ROOM_HAS_FUTURE_BOOKINGS` | deactivating a room that is still booked (A18) |
+| 409 | `CONCURRENT_UPDATE` | the `version` doesn't match: someone else edited first (A16) |
+| 409 | `EMAIL_TAKEN` / `ROOM_NAME_TAKEN` | unique value already used |
+
+## Security notes
+- Passwords are BCrypt hashes. The API never returns `password_hash`.
+- Login gives the same error for an unknown email and a wrong password, so nobody can find out which emails exist.
+- CORS allows only `app.cors.allowed-origin` from settings.
+- Swagger UI runs in development only.

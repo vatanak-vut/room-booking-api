@@ -1,0 +1,58 @@
+# Assumptions — Room Booking Backend
+
+Business rules we agreed on while designing. Where no one told us the real rule,
+we picked a simple, common default. Check these with the people who will use it before release.
+
+Status: **Accepted** = default kept · **Changed** = user picked something else · **Open** = not decided yet
+
+| # | Rule | Decision | Why | Status |
+|---|------|----------|-----|--------|
+| A1 | Who can book | Only members of the Room Booking group (a small team). Other staff ask a member to book for them, like they do today. A booking stores who made it and, as text, who it is for. | Same as the current Telegram process. Small, controlled user list. | Changed (default was "all staff") |
+| A2 | Approval | Auto-approve: if the room is free and the rules pass, the booking is `APPROVED` straight away. | Simple and fast for a small, trusted group. A setting (`booking.approval.mode = AUTO \| MANUAL`) can switch on Head approval later without rewriting code. | Accepted |
+| A3 | Same room, same time | First come, first served. Any active booking (`PENDING` or `APPROVED`) blocks that time. | Easy to understand and stops double bookings. Still works if approval is turned on later. | Accepted |
+| A4 | Booking time limits | Mon–Sat, 08:00–17:30. Bookings use 30-minute steps, last at most 4 hours, and can be made up to 30 days ahead. Bookings can't start in the past. | Covers normal meetings and classes, and stops one person holding a room all day or for months. Every value is a setting. | Accepted |
+| A5 | Changing a booking | Members can edit or cancel their own bookings before the start time. An edit runs all the checks again (A3, A4). Admins can edit or cancel any booking. | Clear ownership, and you don't lose the slot while you re-book. Admins can fix mistakes. | Accepted |
+| A6 | Roles | The people who run the rooms get `ADMIN` (they manage rooms, users and any booking). Everyone else in the group gets `MEMBER`. `APPROVER` is kept for when approval mode is `MANUAL`. | Matches the group description (a small team). Roles are data, so it's easy to move someone between roles. | Accepted |
+| A7 | Bookings per person | No limit. The setting `maxActiveBookingsPerUser` exists; empty means unlimited. | Members often book for other staff (A1), so a cap would get in the way. Easy to turn on later. | Accepted |
+| A8 | Repeating bookings | Not in version 1. Book each date one at a time. | Repeats raise hard questions (what if one week clashes?). Better to add them after the basics work. | Accepted |
+| A9 | Notifications | None in version 1. People check the app. Later, add a `Notifier` interface (Telegram bot or email). | Keeps v1 small, with no outside services or secrets to manage. | Accepted |
+| A10 | Database | PostgreSQL. Flyway manages the schema changes (versioned SQL files). | Free and widely used. Flyway keeps the schema in git and the same on every machine. | Accepted |
+| A11 | Stopping double booking | Two layers: (1) the service checks for overlap and returns a clear message; (2) a PostgreSQL exclusion constraint on `(room_id, tstzrange(start_at, end_at))` for active bookings only (`btree_gist` extension). | The Java check gives friendly errors. The database constraint also catches two requests at the same moment, which Java code alone can't. | Accepted |
+| A12 | Login | Email + password (hashed with BCrypt) and a JWT token. An admin creates accounts; there's no self sign-up. | Standard Spring Security pattern, and enough for a small team. | Accepted |
+| A13 | Equipment | One text field on the room (e.g. "Projector, whiteboard"). | Enough for a few rooms. Can become a table later. | Accepted |
+| A14 | Deleting | Never hard-delete users or rooms. Set `active = false`. Inactive users can't log in; inactive rooms can't be booked. | Old bookings still point to real rows, so history stays correct. | Accepted |
+| A15 | Time | Store `timestamptz`. Business rules use the `Asia/Phnom_Penh` time zone (a setting). | "Inside office hours" checks stay correct whatever time zone the server uses. | Accepted |
+| A16 | Same edit at once | A `version` column on bookings and rooms (JPA `@Version`, optimistic locking). | If two people edit at once, the second gets a clear error instead of silently overwriting the first. | Accepted |
+| A17 | Booked for | `booked_for` is free text, not a user link. | The person may not be a system user (A1). | Accepted |
+| A18 | Deactivating a room | Refused while the room has future active bookings. The error lists them, and the admin cancels or moves them first. | No booking disappears by surprise, which matters because there are no notifications in v1 (A9). | Accepted |
+| A19 | Booking already started | Members can't edit or cancel it. Admins can shorten or cancel it to free the room. | Keeps history honest but still allows fixes. | Accepted |
+| A20 | Who sees what | All logged-in members see every booking: room, time, booked by, booked for, purpose. | Small internal team, same as the Telegram group today. | Accepted |
+| A21 | API client | A REST JSON API, built and tested on its own (Swagger UI / Postman). A web frontend comes later. CORS allows only the frontend URL in settings. | Lets you finish and test the backend first. CORS stays locked down. | Accepted |
+| A22 | Error format | Spring `ProblemDetail` (RFC 7807) plus a `code` field, e.g. `ROOM_ALREADY_BOOKED`. Field errors are listed in `errors`. | A real standard. The frontend switches on `code`, not on message text. | Accepted |
+| A23 | First admin | On startup, if the users table is empty, create an admin from environment variables (`APP_ADMIN_EMAIL`, `APP_ADMIN_PASSWORD`). If they're missing, log a warning and create no one. | No password in git, and it works on any machine. | Accepted |
+| A24 | Token | The JWT lasts 8 hours. No refresh token in v1. An inactive user's requests are refused even if their token is still valid. | One work day per login. Simple to build. Switched-off users lose access straight away. | Accepted |
+| A25 | Cancel reason | Optional when you cancel your own booking. Required when an admin cancels someone else's. | The owner knows why it was cancelled; the person it belonged to may not. | Accepted |
+| A26 | Lists and dates | Lists are paged (`page`, `size`, max 100). Times are ISO 8601 with an offset (`2026-12-28T09:00:00+07:00`). A booking list covers at most 31 days per request. | Keeps responses small and time zones clear. | Accepted |
+| A27 | Current time | Inject `java.time.Clock` (a bean using the `booking.zone` setting). Never call `now()` without it. | Tests can fix the time, e.g. "it is Sunday 07:00", and check that the booking is refused. | Accepted |
+| A28 | Code layout | Package by feature (`booking`, `room`, `user`, `auth`, `common`). The DTO checks the input's shape; `BookingPolicy` checks the business rules; the service runs the flow; the database is the final safety net. | One feature, one folder. The rules stay out of the DTO because they need data, settings and the current user. | Accepted |
+| A29 | Tech setup | Maven, Java 21 LTS, the current stable Spring Boot. PostgreSQL runs in Docker (`docker-compose.yml`) for development. Tests use Testcontainers. | Maven and Java 21 are the most common in Spring jobs and on servers. Docker gives everyone the same PostgreSQL, and the database tests prove the double-booking constraint. | Accepted |
+
+## Business flow (version 1)
+1. An admin adds rooms (name, capacity, location, equipment, active yes/no) and users (with a role).
+2. A member picks a date and time and sees which rooms are free.
+3. The member books: room, date, start, end, purpose, number of people, and who it's for.
+4. The system checks the booking: not in the past, inside working hours, in 30-minute steps,
+   at most 4 hours, at most 30 days ahead, the room is active, the room has enough seats,
+   and there's no overlap with another active booking.
+5. If it passes, the booking becomes `APPROVED` (auto mode). If it fails, the member sees a clear reason.
+6. Before the start time, the member can edit (all checks run again) or cancel their own booking.
+   An admin can do this for any booking.
+7. After the end time, the booking counts as finished. This is worked out from the time, not stored.
+
+Statuses: `PENDING` (only used in MANUAL mode), `APPROVED`, `REJECTED`, `CANCELLED`.
+
+## Rules that may change (keep them configurable)
+- Approval mode, working hours, maximum booking length, how far ahead people can book,
+  and how many open bookings one person can have all live in settings
+  (`BookingPolicy`), not in the code.
+- Roles are stored on each user (`MEMBER`, `ADMIN`, `APPROVER`).

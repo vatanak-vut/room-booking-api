@@ -1,0 +1,89 @@
+# Project Structure — Room Booking Backend
+
+Decisions: [assumptions.md](assumptions.md) (A27–A28). See also [data-model.md](data-model.md) and [api.md](api.md).
+
+## Package by feature (A28)
+
+```
+src/main/java/com/scholarar/roombooking/
+  RoomBookingApplication.java
+  common/
+    error/      ErrorCode, ApiException, GlobalExceptionHandler (→ ProblemDetail, A22)
+    config/     ClockConfig (A27), CorsConfig (A21), OpenApiConfig
+  auth/         AuthController, AuthService, JwtService, JwtAuthFilter, SecurityConfig, dto/
+  user/         User, Role, UserRepository, UserService, UserController, AdminBootstrap (A23), dto/
+  room/         Room, RoomRepository, RoomService, RoomController, dto/
+  booking/      Booking, BookingStatus, BookingRepository, BookingService, BookingController, dto/
+    policy/     BookingProperties  (@ConfigurationProperties "booking.*")
+                BookingPolicy      (time rules + capacity, no database)
+                BookingAccess      (who can edit / cancel: A5, A19, A25)
+    approval/   ApprovalRule (interface), AutoApprovalRule, ManualApprovalRule (A2)
+
+src/main/resources/
+  application.yml
+  db/migration/V1__init.sql        (Flyway, A10)
+
+src/test/java/com/scholarar/roombooking/
+  booking/policy/BookingPolicyTest     plain unit test, no Spring, fixed Clock
+  booking/BookingServiceTest           Mockito, checks the flow and error mapping
+  booking/BookingRepositoryIT          Testcontainers PostgreSQL, proves the exclusion constraint
+```
+
+**Why package by feature?** Everything about bookings sits in one folder. When a rule changes,
+you open one package, not five. Classes can stay package-private, so other features can't
+call booking internals by accident.
+
+## Who owns what
+
+| Layer | Job | Never does |
+|---|---|---|
+| **Controller** | HTTP in/out. `@Valid` on the DTO for the *shape* of the input. Gets the current user | business rules, repository calls |
+| **DTO** | "Is the input well-formed?": `@NotNull`, `@Positive`, `@Size` | rules that need data, settings, or the user |
+| **Service** | Runs the use case in one transaction: load → check → save. Translates errors | HTTP details |
+| **BookingPolicy / BookingAccess** | "Is this booking allowed?": pure rules using `BookingProperties` + `Clock` | database access |
+| **Repository** | Asks questions: `existsOverlap(roomId, start, end, excludeId)` | decisions |
+| **Database** | Final safety net: exclusion constraint (A11), foreign keys, checks | — |
+
+## Create booking flow
+
+```
+BookingController.create(@Valid CreateBookingRequest, currentUser)
+  └─ BookingService.create(...)                          @Transactional
+       1. room = roomRepository.findById(roomId)        → 404 NOT_FOUND
+          room inactive?                                → 400 ROOM_INACTIVE
+       2. bookingPolicy.check(start, end, attendees, room)
+                                                        → 400 OUTSIDE_OFFICE_HOURS, BOOKING_TOO_LONG, ...
+       3. bookingRepository.existsOverlap(...)          → 409 ROOM_ALREADY_BOOKED
+       4. status = approvalRule.initialStatus()         (AUTO → APPROVED)
+       5. save
+       6. database exclusion constraint fails?          → 409 ROOM_ALREADY_BOOKED (same message)
+```
+
+Edit is the same flow plus `bookingAccess.checkCanModify(booking, user)` and `excludeId = booking.id`.
+
+## What changes when a rule changes
+
+| Change | Where |
+|---|---|
+| Office hours become 07:30–18:00 | `application.yml` only |
+| Max length becomes 3 hours | `application.yml` only |
+| The Head must approve bookings | `booking.approval.mode: MANUAL` in `application.yml` |
+| A per-user limit (A7) | set `booking.max-active-per-user` + one check in `BookingPolicy` |
+| A new kind of rule | one method in `BookingPolicy` + its test |
+| Who can cancel | `BookingAccess` only |
+
+## Settings sketch (`application.yml`)
+
+```yaml
+booking:
+  zone: Asia/Phnom_Penh
+  open-days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY]
+  open-time: "08:00"
+  close-time: "17:30"
+  slot-minutes: 30
+  max-duration: 4h
+  max-days-ahead: 30
+  max-active-per-user:        # empty = unlimited (A7)
+  approval:
+    mode: AUTO                # AUTO | MANUAL (A2)
+```
