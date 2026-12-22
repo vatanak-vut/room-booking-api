@@ -1,0 +1,43 @@
+# Room Booking API — Scholarar
+
+Spring Boot backend for room booking at Scholarar, meant to replace booking rooms
+in a Telegram group chat.
+Built by a Year 3 CS student who is learning while building it.
+
+## Source of truth
+- `docs/assumptions.md`: every business rule (A1, A2, ...). Never change a rule in
+  code without updating it, and ask first.
+- `docs/data-model.md`: tables, overlap rule, why the database also checks
+- `docs/api.md`: endpoints, error codes, error format
+- `docs/project-structure.md`: packages and which layer owns which job
+- `docs/booking-policy-tests.md`: BookingPolicy test cases and check order
+
+## How to work with me
+- Simple English. Ask at most 2-3 questions at a time.
+- Unknown business rule → suggest a simple, common default and why. I accept or
+  change it. Only approved rules go into `assumptions.md`.
+- Teach, don't just write: explain new code, then let me write the next piece.
+  Review my code instead of rewriting it.
+- Agree on the design for each step before writing code.
+
+## Tech
+Java 21, Maven, Spring Boot 4.2.1, PostgreSQL (Docker), Flyway, JUnit + Testcontainers.
+Package by feature: `com.scholarar.roombooking.{booking, room, user, auth, common}`
+
+## Commands
+- `mvn test`: run all tests
+- `mvn spring-boot:run`: start the app
+
+## Code rules
+- Rule values live in `application.yml` (`booking.*`), never hard-coded.
+- Business rules go in `BookingPolicy` (pure Java). DTOs only check the input's shape.
+- All booking times are Cambodia time (`Asia/Phnom_Penh`, setting `booking.zone`).
+  Never call `now()` directly. Inject `Clock`, which uses that zone.
+- Errors: throw `ApiException(ErrorCode, message)`. Codes must match `docs/api.md`.
+- TDD: write a failing test first, then the smallest code that passes.
+
+## Git
+- Work on `main` (solo project). Commit only when I ask.
+- One idea per commit, Conventional Commits (`docs:`, `build:`, `feat(scope):`, `fix:`, `test:`).
+  Code and its test go in the same commit, and every commit must pass `mvn test`.
+- Never commit `.env` or secrets.
