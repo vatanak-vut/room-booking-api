@@ -12,8 +12,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             select case when count(b) > 0 then true else false end
             from Booking b
             where b.room.id = :roomId
-              and b.status in (com.scholarar.roombooking.booking.BookingStatus.PENDING,
-                               com.scholarar.roombooking.booking.BookingStatus.APPROVED)
+              and b.status in (PENDING, APPROVED)
               and b.startAt < :endAt
               and b.endAt > :startAt
               and (:excludeId is null or b.id <> :excludeId)
