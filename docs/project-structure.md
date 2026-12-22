@@ -79,9 +79,9 @@ booking:
   zone: Asia/Phnom_Penh
   open-days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY]
   open-time: "08:00"
-  close-time: "17:30"
+  close-time: "17:00"
   slot-minutes: 30
-  max-duration: 4h
+  max-duration: 2h
   max-days-ahead: 30
   max-active-per-user:        # empty = unlimited (A7)
   approval:

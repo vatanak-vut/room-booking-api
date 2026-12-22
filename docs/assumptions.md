@@ -10,7 +10,7 @@ Status: **Accepted** = default kept · **Changed** = user picked something else 
 | A1 | Who can book | Only members of the Room Booking group (a small team). Other staff ask a member to book for them, like they do today. A booking stores who made it and, as text, who it is for. | Same as the current Telegram process. Small, controlled user list. | Changed (default was "all staff") |
 | A2 | Approval | Auto-approve: if the room is free and the rules pass, the booking is `APPROVED` straight away. | Simple and fast for a small, trusted group. A setting (`booking.approval.mode = AUTO \| MANUAL`) can switch on Head approval later without rewriting code. | Accepted |
 | A3 | Same room, same time | First come, first served. Any active booking (`PENDING` or `APPROVED`) blocks that time. | Easy to understand and stops double bookings. Still works if approval is turned on later. | Accepted |
-| A4 | Booking time limits | Mon–Sat, 08:00–17:30. Bookings use 30-minute steps, last at most 4 hours, and can be made up to 30 days ahead. Bookings can't start in the past. | Covers normal meetings and classes, and stops one person holding a room all day or for months. Every value is a setting. | Accepted |
+| A4 | Booking time limits | Mon–Sat, 08:00–17:00 (Scholarar's office hours; Saturday has the same hours). Bookings use 30-minute steps, last at most 2 hours, and can be made up to 30 days ahead, counted by calendar date in Phnom Penh time (today 22 Dec → the last bookable day is 21 Jan, at any time that day). Bookings can't start in the past. | 2 hours fits meetings and student consultations and keeps shared rooms free for others. Every value is a setting. (A longer stay can still be booked as back-to-back slots; the limit stops accidents, not someone determined.) | Changed (defaults were 17:30 close, 4 hours max) |
 | A5 | Changing a booking | Members can edit or cancel their own bookings before the start time. An edit runs all the checks again (A3, A4). Admins can edit or cancel any booking. | Clear ownership, and you don't lose the slot while you re-book. Admins can fix mistakes. | Accepted |
 | A6 | Roles | The people who run the rooms get `ADMIN` (they manage rooms, users and any booking). Everyone else in the group gets `MEMBER`. `APPROVER` is kept for when approval mode is `MANUAL`. | Matches the group description (a small team). Roles are data, so it's easy to move someone between roles. | Accepted |
 | A7 | Bookings per person | No limit. The setting `maxActiveBookingsPerUser` exists; empty means unlimited. | Members often book for other staff (A1), so a cap would get in the way. Easy to turn on later. | Accepted |
@@ -42,7 +42,7 @@ Status: **Accepted** = default kept · **Changed** = user picked something else 
 2. A member picks a date and time and sees which rooms are free.
 3. The member books: room, date, start, end, purpose, number of people, and who it's for.
 4. The system checks the booking: not in the past, inside working hours, in 30-minute steps,
-   at most 4 hours, at most 30 days ahead, the room is active, the room has enough seats,
+   at most 2 hours, at most 30 days ahead, the room is active, the room has enough seats,
    and there's no overlap with another active booking.
 5. If it passes, the booking becomes `APPROVED` (auto mode). If it fails, the member sees a clear reason.
 6. Before the start time, the member can edit (all checks run again) or cancel their own booking.
