@@ -36,6 +36,24 @@ Package by feature: `com.scholarar.roombooking.{booking, room, user, auth, commo
 - Errors: throw `ApiException(ErrorCode, message)`. Codes must match `docs/api.md`.
 - TDD: write a failing test first, then the smallest code that passes.
 
+## Comments
+- At most 1 short line per comment, in simple English.
+- Only comment on why, when the code isn't obvious. No long blocks
+  or Javadoc paragraphs.
+- Shorten any long comments already in the code.
+
+## Progress tracking
+- After a feature is implemented and `mvn test` passes, tick it in
+  docs/roadmap.md automatically. Then show me the changed files and
+  a suggested commit message, and wait for my OK. Never push.
+- Never tick work that is unfinished or has failing tests.
+- Under "## Next step" in docs/roadmap.md, keep 2-3 lines: what was
+  done, what is next, and any open question.
+- When I say "continue": read docs/roadmap.md, run git status and
+  git log --oneline -10, tell me where we are in 2-3 lines, then
+  carry on with the next unticked item. If the next item needs a
+  design decision, ask me first.
+
 ## Git
 - Work on `main` (solo project). Commit only when I ask.
 - One idea per commit, Conventional Commits (`docs:`, `build:`, `feat(scope):`, `fix:`, `test:`).
