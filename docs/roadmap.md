@@ -70,8 +70,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 Approval mode MANUAL · repeating bookings · public holidays · usage reports for the Head
 
 ## Waiting for a decision
-- [ ] New error code INVALID_TIME_RANGE
-- [ ] Check order in docs/booking-policy-tests.md
-- [ ] A booking that starts exactly "now" is allowed
+- [x] New error code INVALID_TIME_RANGE: kept (A31)
+- [x] Check order: accepted (A31)
+- [x] A booking that starts exactly "now" is allowed (A32)
 - [ ] Day schedule endpoint (Phase 5)
 - [ ] Morning schedule post (Phase 6)

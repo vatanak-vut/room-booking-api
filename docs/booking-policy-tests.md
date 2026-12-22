@@ -31,12 +31,12 @@ Cases marked ✏️ were changed when closing moved from 17:30 to 17:00 and the 
 
 ✅ = test written and passing.
 
-## Missing edges (proposed additions, 15–24)
+## Extra edge cases (15–24)
 | # | Booking | Expected | What it proves |
 |---|---------|----------|----------------|
 | 15 | Sat 26 Dec 10:00–11:00 | allowed | Saturday is a working day (A4) |
 | 16 | Tue 22 Dec 10:00–11:00 | allowed | later today is fine |
-| 17 | Tue 22 Dec 09:00–10:00 | allowed | starting exactly "now" is not the past *(proposed)* |
+| 17 | Tue 22 Dec 09:00–10:00 | allowed | starting exactly "now" is not the past (A32) |
 | 18 | Tue 22 Dec 08:30–09:30 | `BOOKING_IN_PAST` | already started |
 | 19 | Mon 28 Dec 10:00–10:45 | `INVALID_TIME_STEP` | the **end** time must be on a step too |
 | 20 | Mon 28 Dec 11:00–11:00 | `INVALID_TIME_RANGE` | zero length |
@@ -48,7 +48,7 @@ Cases marked ✏️ were changed when closing moved from 17:30 to 17:00 and the 
 **Not a BookingPolicy test:** 0 or negative attendees. That's the input's *shape*, so the DTO
 checks it with `@Positive` (A28).
 
-## Check order (proposed)
+## Check order (A31)
 When a booking breaks several rules, the policy stops at the **first** one, in this order:
 
 1. `INVALID_TIME_RANGE`: end must be after start
