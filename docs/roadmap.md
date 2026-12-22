@@ -21,7 +21,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] INVALID_TIME_RANGE
 - [x] INVALID_TIME_STEP
 - [x] BOOKING_IN_PAST
-- [ ] BOOKING_TOO_FAR_AHEAD
+- [x] BOOKING_TOO_FAR_AHEAD
 - [ ] OUTSIDE_OFFICE_HOURS
 - [ ] BOOKING_TOO_LONG
 - [ ] OVER_CAPACITY

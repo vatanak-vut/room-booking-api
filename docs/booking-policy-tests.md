@@ -26,7 +26,7 @@ Cases marked ✏️ were changed when closing moved from 17:30 to 17:00 and the 
 | 10 ✅ | Mon 28 Dec 10:10–11:00 | not a 30-minute step | `INVALID_TIME_STEP` |
 | 11 ✏️ | Mon 28 Dec 10:00–12:30 | 2.5 hours | `BOOKING_TOO_LONG` |
 | 12 ✅ | Mon 21 Dec 10:00–11:00 | in the past | `BOOKING_IN_PAST` |
-| 13 | Fri 22 Jan 2027 10:00–11:00 | 31 days ahead | `BOOKING_TOO_FAR_AHEAD` |
+| 13 ✅ | Fri 22 Jan 2027 10:00–11:00 | 31 days ahead | `BOOKING_TOO_FAR_AHEAD` |
 | 14 ✅ | Mon 28 Dec 11:00–10:00 | end before start | `INVALID_TIME_RANGE` |
 
 ✅ = test written and passing.

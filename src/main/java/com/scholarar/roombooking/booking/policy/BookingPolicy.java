@@ -1,6 +1,7 @@
 package com.scholarar.roombooking.booking.policy;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 
@@ -47,6 +48,14 @@ public class BookingPolicy {
         // 3. Can't start in the past. Starting exactly now is allowed (A32)
         if (start.isBefore(now)) {
             throw new ApiException(ErrorCode.BOOKING_IN_PAST, "The start time is in the past.");
+        }
+
+        // 4. Not too far ahead, counted by calendar date: today 22 Dec + 30 days = 21 Jan (A4)
+        LocalDate lastBookableDay = now.toLocalDate().plusDays(properties.maxDaysAhead());
+        if (start.toLocalDate().isAfter(lastBookableDay)) {
+            throw new ApiException(ErrorCode.BOOKING_TOO_FAR_AHEAD,
+                    "Rooms can be booked up to " + properties.maxDaysAhead() + " days ahead (until "
+                            + lastBookableDay + ").");
         }
     }
 

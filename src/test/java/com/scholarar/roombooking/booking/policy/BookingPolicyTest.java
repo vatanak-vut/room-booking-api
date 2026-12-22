@@ -103,7 +103,11 @@ class BookingPolicyTest {
                 Arguments.of("12. Mon 21 Dec 10:00-11:00, yesterday",
                         at(2026, 12, 21, 10, 0), at(2026, 12, 21, 11, 0), 5, 10, ErrorCode.BOOKING_IN_PAST),
                 Arguments.of("18. Tue 22 Dec 08:30-09:30, already started",
-                        at(2026, 12, 22, 8, 30), at(2026, 12, 22, 9, 30), 5, 10, ErrorCode.BOOKING_IN_PAST));
+                        at(2026, 12, 22, 8, 30), at(2026, 12, 22, 9, 30), 5, 10, ErrorCode.BOOKING_IN_PAST),
+
+                // Rule 4: BOOKING_TOO_FAR_AHEAD
+                Arguments.of("13. Fri 22 Jan 10:00-11:00, 31 days ahead",
+                        at(2027, 1, 22, 10, 0), at(2027, 1, 22, 11, 0), 5, 10, ErrorCode.BOOKING_TOO_FAR_AHEAD));
     }
 
     @ParameterizedTest(name = "{0}")
