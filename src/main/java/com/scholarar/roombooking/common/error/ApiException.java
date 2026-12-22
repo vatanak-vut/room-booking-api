@@ -1,9 +1,6 @@
 package com.scholarar.roombooking.common.error;
 
-/**
- * Thrown when a business rule fails. Later, GlobalExceptionHandler turns it into a
- * ProblemDetail response with the right HTTP status and "code" (A22).
- */
+// A business rule failed; later turned into a ProblemDetail response (A22).
 public class ApiException extends RuntimeException {
 
     private final ErrorCode code;

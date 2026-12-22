@@ -7,10 +7,7 @@ import org.springframework.context.annotation.Configuration;
 
 import com.scholarar.roombooking.booking.policy.BookingProperties;
 
-/**
- * The one place that knows the real time (A27). Every class that needs "now" asks for a
- * Clock, so tests can replace it with Clock.fixed(...).
- */
+// Inject this instead of calling now(), so tests can fix the time (A27).
 @Configuration
 public class ClockConfig {
 

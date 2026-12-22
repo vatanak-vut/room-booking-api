@@ -22,20 +22,17 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.scholarar.roombooking.common.error.ApiException;
 import com.scholarar.roombooking.common.error.ErrorCode;
 
-/**
- * Test cases: docs/booking-policy-tests.md (the numbers match).
- * Plain unit test: no Spring, no database, so it runs in milliseconds.
- */
+// Case numbers match docs/booking-policy-tests.md.
 class BookingPolicyTest {
 
     private static final ZoneId PHNOM_PENH = ZoneId.of("Asia/Phnom_Penh");
 
-    /** "Now" for every test: Tuesday 22 December 2026, 09:00 in Phnom Penh. */
+    // Fixed "now" for every test: Tue 22 Dec 2026, 09:00 Phnom Penh.
     private static final Clock NOW = Clock.fixed(
             ZonedDateTime.of(2026, 12, 22, 9, 0, 0, 0, PHNOM_PENH).toInstant(),
             PHNOM_PENH);
 
-    /** Same values as application.yml (A4). */
+    // Same values as application.yml (A4).
     private final BookingProperties properties = new BookingProperties(
             PHNOM_PENH,
             EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.SATURDAY),
@@ -49,7 +46,7 @@ class BookingPolicyTest {
 
     // ---------------------------------------------------------------- allowed
 
-    /** Columns: name, start, end, attendees, seats. */
+    // Columns: name, start, end, attendees, seats.
     static Stream<Arguments> allowedCases() {
         return Stream.of(
                 Arguments.of("1. Mon 28 Dec 16:00-17:00, ends exactly at closing",
@@ -82,7 +79,7 @@ class BookingPolicyTest {
 
     // ---------------------------------------------------------------- refused
 
-    /** Columns: name, start, end, attendees, seats, expected error code. */
+    // Columns: name, start, end, attendees, seats, expected error code.
     static Stream<Arguments> refusedCases() {
         return Stream.of(
                 // Rule 1: INVALID_TIME_RANGE
@@ -119,7 +116,7 @@ class BookingPolicyTest {
                 Arguments.of("22. Mon 28 Dec 16:00 - Tue 29 Dec 09:00, crosses days",
                         at(2026, 12, 28, 16, 0), at(2026, 12, 29, 9, 0), 5, 10, ErrorCode.OUTSIDE_OFFICE_HOURS),
 
-                // Rule 6: BOOKING_TOO_LONG: your piece, add case 11 here
+                // Rule 6: BOOKING_TOO_LONG: your piece (case 11)
 
                 // Rule 7: OVER_CAPACITY
                 Arguments.of("6. Mon 28 Dec 16:00-17:00, 5 people but 4 seats",

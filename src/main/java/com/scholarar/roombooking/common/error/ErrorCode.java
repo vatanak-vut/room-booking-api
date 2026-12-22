@@ -1,9 +1,6 @@
 package com.scholarar.roombooking.common.error;
 
-/**
- * Every error the API can return (see docs/api.md).
- * The frontend switches on these names, so never rename one without updating the docs.
- */
+// Must match docs/api.md: the frontend relies on these names.
 public enum ErrorCode {
 
     // 400 — the request breaks a rule
