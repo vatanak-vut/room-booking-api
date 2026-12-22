@@ -10,6 +10,11 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - **Every new, changed or cancelled booking appears in the Telegram group** automatically, like today.
 - Booking a room takes **under 1 minute on a phone**.
 
+## Next step
+- Done: Phase 1 rules 1–5 and 7, with 23 tests passing.
+- Next: rule 6 `BOOKING_TOO_LONG` (your piece): test case 11 first, then the rule. That finishes Phase 1.
+- Open question: none. Phase 2 (Database) design comes after.
+
 ## ✅ Phase 0 — Design
 - [x] Business flow and rules (docs/assumptions.md)
 - [x] Data model (docs/data-model.md)
