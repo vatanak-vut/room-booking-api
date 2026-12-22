@@ -1,0 +1,69 @@
+# Room Booking API — Scholarar
+
+Spring Boot backend for booking meeting rooms at Scholarar, built to replace booking
+rooms in a Telegram group chat.
+
+**Status:** the booking rules and database are done. HTTP endpoints come next (see [docs/roadmap.md](docs/roadmap.md)).
+
+## Requirements
+
+- Java 21
+- Maven 3.9+
+- Docker Desktop (for the local database and the integration tests)
+
+## 1. Create `.env`
+
+Create a file named `.env` in the project root with these variables:
+
+| Variable | Meaning | Example |
+|---|---|---|
+| `DB_NAME` | Database name | `room_booking` |
+| `DB_USERNAME` | Database user | `room_booking` |
+| `DB_PASSWORD` | Database password | choose your own |
+| `DB_HOST` | *(optional)* Database host, default `localhost` | |
+| `DB_PORT` | *(optional)* Database port, default `5432` | |
+
+Both Spring and docker compose read this file. **Never commit `.env`** (it is in `.gitignore`).
+
+## 2. Start the database
+
+```bash
+docker compose up -d        # start PostgreSQL 18
+docker compose ps           # wait until it says (healthy)
+```
+
+Stop it with `docker compose down`. Your data stays in the `pgdata` volume (Docker shows it as `roombooking_pgdata`).
+`docker compose down -v` also **deletes all data**.
+
+## 3. Run the app
+
+```bash
+mvn spring-boot:run
+```
+
+On start, Flyway applies the migrations in `src/main/resources/db/migration`.
+There are no HTTP endpoints yet, so for now the app starts, updates the database, and stops.
+
+## 4. Run the tests
+
+| Command | Runs | Needs Docker |
+|---|---|---|
+| `mvn test` | Unit tests (booking rules) | No |
+| `mvn verify` | Unit tests + integration tests (`*IT`) on a throwaway PostgreSQL | Yes |
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `connection refused` on port 5432 | The database isn't running. Open Docker Desktop and run `docker compose ps`; Docker Desktop may pause containers when idle. |
+| `no configuration file provided` | Run docker compose from the project root, where `compose.yml` is. |
+| Flyway `checksum mismatch` | An applied migration was edited. Never change an applied `V*.sql` file; add a new `V2__...sql` instead. |
+
+## Documentation
+
+- [docs/roadmap.md](docs/roadmap.md): progress and next step
+- [docs/assumptions.md](docs/assumptions.md): every business rule (A1, A2, ...)
+- [docs/data-model.md](docs/data-model.md): tables and the double-booking rule
+- [docs/api.md](docs/api.md): planned endpoints and error codes
+- [docs/project-structure.md](docs/project-structure.md): packages and layers
+- [docs/booking-policy-tests.md](docs/booking-policy-tests.md): booking rule test cases

@@ -11,9 +11,9 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: `existsOverlap` query + BookingRepositoryIT (11 cases on real PostgreSQL 18); `mvn verify` runs 35 tests.
-- Next: README "how to run" (last Phase 2 item), then Phase 3 Rooms API.
-- Open question: none.
+- Done: Phase 2 complete (database, V1, entities, overlap tests, README); `mvn verify` runs 35 tests.
+- Next: Phase 3 Rooms API, starting with the web layer + GlobalExceptionHandler (ProblemDetail, A22).
+- Open question: Phase 3 needs a few design decisions first (asked before coding).
 
 ## ✅ Phase 0 — Design
 - [x] Business flow and rules (docs/assumptions.md)
@@ -32,14 +32,14 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] OVER_CAPACITY
 - [x] All cases in docs/booking-policy-tests.md pass
 
-## ▶ Phase 2 — Database
+## ✅ Phase 2 — Database
 - [x] docker compose PostgreSQL, .env, .claude/settings.json
 - [x] Flyway V1: users, rooms, bookings + the overlap constraint
 - [x] JPA entities and repositories
 - [x] Testcontainers test: the database refuses an overlapping booking
-- [ ] README: how to run
+- [x] README: how to run
 
-## Phase 3 — Rooms API
+## ▶ Phase 3 — Rooms API
 - [ ] Web layer + GlobalExceptionHandler (ProblemDetail)
 - [ ] Room create/edit/list, activate/deactivate (A18)
 - [ ] Available rooms search ("what's free at 14:00?")
