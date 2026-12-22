@@ -1,0 +1,77 @@
+# Roadmap — Room Booking
+
+Goal: a real-world room booking product that is **better than booking through the
+Telegram group** (A30). Tick an item in the same commit as the work that finishes it.
+
+## What "better than Telegram" means
+The main problem today: **it's hard to see what's free.** The new system is better when:
+- Anyone can see which rooms are free at a given time in **under 10 seconds**.
+- **Double bookings can't happen**, not even when two people book at the same moment.
+- **Every new, changed or cancelled booking appears in the Telegram group** automatically, like today.
+- Booking a room takes **under 1 minute on a phone**.
+
+## ✅ Phase 0 — Design
+- [x] Business flow and rules (docs/assumptions.md)
+- [x] Data model (docs/data-model.md)
+- [x] API design (docs/api.md)
+- [x] Project structure (docs/project-structure.md)
+- [x] Maven project, CLAUDE.md
+
+## ▶ Phase 1 — Booking rules (pure Java, TDD)
+- [x] INVALID_TIME_RANGE
+- [ ] INVALID_TIME_STEP
+- [ ] BOOKING_IN_PAST
+- [ ] BOOKING_TOO_FAR_AHEAD
+- [ ] OUTSIDE_OFFICE_HOURS
+- [ ] BOOKING_TOO_LONG
+- [ ] OVER_CAPACITY
+- [ ] All cases in docs/booking-policy-tests.md pass
+
+## Phase 2 — Database
+- [ ] docker compose PostgreSQL, .env + .env.example, .claude/settings.json
+- [ ] Flyway V1: users, rooms, bookings + the overlap constraint
+- [ ] JPA entities and repositories
+- [ ] Testcontainers test: the database refuses an overlapping booking
+- [ ] README: how to run
+
+## Phase 3 — Rooms API
+- [ ] Web layer + GlobalExceptionHandler (ProblemDetail)
+- [ ] Room create/edit/list, activate/deactivate (A18)
+- [ ] Available rooms search ("what's free at 14:00?")
+
+## Phase 4 — Users and login
+- [ ] Spring Security, BCrypt, JWT login (A12, A24)
+- [ ] First admin from settings (A23)
+- [ ] User admin endpoints, roles
+
+## Phase 5 — Bookings API
+- [ ] Create booking: policy + overlap check + database error mapping
+- [ ] Edit / cancel with ownership rules (A5, A19, A25)
+- [ ] Booking lists (A20, A26)
+- [ ] Day schedule: all rooms and their bookings for one day *(proposed)*
+
+## Phase 6 — Telegram notifications (A9)
+- [ ] `Notifier` interface + Telegram bot implementation
+- [ ] Post after the booking is saved; a failed post never blocks a booking
+- [ ] Bot token and chat id in .env
+- [ ] Morning post: today's schedule for all rooms *(proposed)*
+
+## Phase 7 — Staff client (A30)
+- [ ] Choose: simple web page, or booking inside Telegram
+- [ ] Find a free room, book, see my bookings, cancel, all on a phone
+
+## Phase 8 — Go live
+- [ ] Swagger UI, CORS, README updated
+- [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
+- [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat
+- [ ] Tell the group: book only through the system from now on
+
+## Later (not version 1)
+Approval mode MANUAL · repeating bookings · public holidays · usage reports for the Head
+
+## Waiting for a decision
+- [ ] New error code INVALID_TIME_RANGE
+- [ ] Check order in docs/booking-policy-tests.md
+- [ ] A booking that starts exactly "now" is allowed
+- [ ] Day schedule endpoint (Phase 5)
+- [ ] Morning schedule post (Phase 6)
