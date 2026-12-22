@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: User, Room, Booking entities + repositories; Hibernate validates them against V1 on startup.
-- Next: Testcontainers test for the overlap constraint and `existsOverlap` query. Test cases listed for OK first.
+- Done: `existsOverlap` query + BookingRepositoryIT (11 cases on real PostgreSQL 18); `mvn verify` runs 35 tests.
+- Next: README "how to run" (last Phase 2 item), then Phase 3 Rooms API.
 - Open question: none.
 
 ## ✅ Phase 0 — Design
@@ -36,7 +36,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] docker compose PostgreSQL, .env, .claude/settings.json
 - [x] Flyway V1: users, rooms, bookings + the overlap constraint
 - [x] JPA entities and repositories
-- [ ] Testcontainers test: the database refuses an overlapping booking
+- [x] Testcontainers test: the database refuses an overlapping booking
 - [ ] README: how to run
 
 ## Phase 3 — Rooms API
