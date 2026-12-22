@@ -5,6 +5,7 @@ in a Telegram group chat.
 Built by a Year 3 CS student who is learning while building it.
 
 ## Source of truth
+
 - `docs/assumptions.md`: every business rule (A1, A2, ...). Never change a rule in
   code without updating it, and ask first.
 - `docs/data-model.md`: tables, overlap rule, why the database also checks
@@ -13,6 +14,7 @@ Built by a Year 3 CS student who is learning while building it.
 - `docs/booking-policy-tests.md`: BookingPolicy test cases and check order
 
 ## How to work with me
+
 - Simple English. Ask at most 2-3 questions at a time.
 - Unknown business rule → suggest a simple, common default and why. I accept or
   change it. Only approved rules go into `assumptions.md`.
@@ -21,14 +23,17 @@ Built by a Year 3 CS student who is learning while building it.
 - Agree on the design for each step before writing code.
 
 ## Tech
+
 Java 21, Maven, Spring Boot 4.2.1, PostgreSQL (Docker), Flyway, JUnit + Testcontainers.
 Package by feature: `com.scholarar.roombooking.{booking, room, user, auth, common}`
 
 ## Commands
+
 - `mvn test`: run all tests
 - `mvn spring-boot:run`: start the app
 
 ## Code rules
+
 - Rule values live in `application.yml` (`booking.*`), never hard-coded.
 - Business rules go in `BookingPolicy` (pure Java). DTOs only check the input's shape.
 - All booking times are Cambodia time (`Asia/Phnom_Penh`, setting `booking.zone`).
@@ -37,12 +42,14 @@ Package by feature: `com.scholarar.roombooking.{booking, room, user, auth, commo
 - TDD: write a failing test first, then the smallest code that passes.
 
 ## Comments
+
 - At most 1 short line per comment, in simple English.
 - Only comment on why, when the code isn't obvious. No long blocks
   or Javadoc paragraphs.
 - Shorten any long comments already in the code.
 
 ## Progress tracking
+
 - After a feature is implemented and `mvn test` passes, tick it in
   docs/roadmap.md automatically. Then show me the changed files and
   a suggested commit message, and wait for my OK. Never push.
@@ -55,7 +62,14 @@ Package by feature: `com.scholarar.roombooking.{booking, room, user, auth, commo
   design decision, ask me first.
 
 ## Git
+
 - Work on `main` (solo project). Commit only when I ask.
 - One idea per commit, Conventional Commits (`docs:`, `build:`, `feat(scope):`, `fix:`, `test:`).
   Code and its test go in the same commit, and every commit must pass `mvn test`.
 - Never commit `.env` or secrets.
+
+## Tests
+
+- Before writing tests, list the cases in plain English and wait for my OK.
+- Test business rules and risky behaviour, not getters or simple DTOs.
+- Never change or delete a test just to make it pass. Ask me first.
