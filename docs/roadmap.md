@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: Phase 1, all 7 booking rules; `mvn verify` passes with 24 tests.
-- Next: Phase 2: docker compose PostgreSQL 18 + `.env` (A33–A35). Start Docker Desktop first.
+- Done: local PostgreSQL 18 runs with docker compose (healthy, `btree_gist` available); `.env` only, no example file.
+- Next: Flyway V1 (users, rooms, bookings + overlap constraint) and connecting Spring to the database.
 - Open question: none. Database test cases will be listed for OK before writing them.
 
 ## ✅ Phase 0 — Design
@@ -33,7 +33,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] All cases in docs/booking-policy-tests.md pass
 
 ## ▶ Phase 2 — Database
-- [ ] docker compose PostgreSQL, .env + .env.example, .claude/settings.json
+- [x] docker compose PostgreSQL, .env, .claude/settings.json
 - [ ] Flyway V1: users, rooms, bookings + the overlap constraint
 - [ ] JPA entities and repositories
 - [ ] Testcontainers test: the database refuses an overlapping booking
