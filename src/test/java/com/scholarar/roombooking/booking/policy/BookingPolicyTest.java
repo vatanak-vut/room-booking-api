@@ -116,7 +116,9 @@ class BookingPolicyTest {
                 Arguments.of("22. Mon 28 Dec 16:00 - Tue 29 Dec 09:00, crosses days",
                         at(2026, 12, 28, 16, 0), at(2026, 12, 29, 9, 0), 5, 10, ErrorCode.OUTSIDE_OFFICE_HOURS),
 
-                // Rule 6: BOOKING_TOO_LONG: your piece (case 11)
+                // Rule 6: BOOKING_TOO_LONG
+                Arguments.of("11. Mon 28 Dec 10:00-12:30, 2.5 hours",
+                        at(2026, 12, 28, 10, 0), at(2026, 12, 28, 12, 30), 5, 10, ErrorCode.BOOKING_TOO_LONG),
 
                 // Rule 7: OVER_CAPACITY
                 Arguments.of("6. Mon 28 Dec 16:00-17:00, 5 people but 4 seats",

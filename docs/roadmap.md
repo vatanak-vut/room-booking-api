@@ -11,9 +11,9 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: Phase 1 rules 1–5 and 7, with 23 tests passing.
-- Next: rule 6 `BOOKING_TOO_LONG` (your piece): test case 11 first, then the rule. That finishes Phase 1.
-- Open question: none. Phase 2 (Database) design comes after.
+- Done: Phase 1, all 7 booking rules; `mvn verify` passes with 24 tests.
+- Next: Phase 2: docker compose PostgreSQL 18 + `.env` (A33–A35). Start Docker Desktop first.
+- Open question: none. Database test cases will be listed for OK before writing them.
 
 ## ✅ Phase 0 — Design
 - [x] Business flow and rules (docs/assumptions.md)
@@ -22,17 +22,17 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Project structure (docs/project-structure.md)
 - [x] Maven project, CLAUDE.md
 
-## ▶ Phase 1 — Booking rules (pure Java, TDD)
+## ✅ Phase 1 — Booking rules (pure Java, TDD)
 - [x] INVALID_TIME_RANGE
 - [x] INVALID_TIME_STEP
 - [x] BOOKING_IN_PAST
 - [x] BOOKING_TOO_FAR_AHEAD
 - [x] OUTSIDE_OFFICE_HOURS
-- [ ] BOOKING_TOO_LONG
+- [x] BOOKING_TOO_LONG
 - [x] OVER_CAPACITY
-- [ ] All cases in docs/booking-policy-tests.md pass
+- [x] All cases in docs/booking-policy-tests.md pass
 
-## Phase 2 — Database
+## ▶ Phase 2 — Database
 - [ ] docker compose PostgreSQL, .env + .env.example, .claude/settings.json
 - [ ] Flyway V1: users, rooms, bookings + the overlap constraint
 - [ ] JPA entities and repositories

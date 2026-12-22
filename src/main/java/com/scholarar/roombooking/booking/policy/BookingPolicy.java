@@ -1,6 +1,7 @@
 package com.scholarar.roombooking.booking.policy;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
@@ -59,7 +60,11 @@ public class BookingPolicy {
                             + properties.closeTime() + ", within one day.");
         }
 
-        // 6. BOOKING_TOO_LONG: your piece (write test case 11 first)
+        // 6. Exactly the max length is allowed, so use > not >=
+        if (Duration.between(start, end).compareTo(properties.maxDuration()) > 0) {
+            throw new ApiException(ErrorCode.BOOKING_TOO_LONG,
+                    "A booking can be at most " + properties.maxDuration().toMinutes() + " minutes.");
+        }
 
         // 7. Enough seats for everyone
         if (attendees > roomCapacity) {
