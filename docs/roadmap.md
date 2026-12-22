@@ -24,7 +24,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] BOOKING_TOO_FAR_AHEAD
 - [x] OUTSIDE_OFFICE_HOURS
 - [ ] BOOKING_TOO_LONG
-- [ ] OVER_CAPACITY
+- [x] OVER_CAPACITY
 - [ ] All cases in docs/booking-policy-tests.md pass
 
 ## Phase 2 — Database

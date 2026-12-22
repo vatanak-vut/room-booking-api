@@ -19,7 +19,7 @@ Cases marked ✏️ were changed when closing moved from 17:30 to 17:00 and the 
 ### Refused
 | # | Booking | Reason | Error code |
 |---|---------|--------|------------|
-| 6 ✏️ | Mon 28 Dec 16:00–17:00, 5 people, **4 seats** | not enough seats | `OVER_CAPACITY` |
+| 6 ✏️ ✅ | Mon 28 Dec 16:00–17:00, 5 people, **4 seats** | not enough seats | `OVER_CAPACITY` |
 | 7 ✏️ ✅ | Wed 23 Dec 16:30–17:30 | ends 30 min after closing | `OUTSIDE_OFFICE_HOURS` |
 | 8 ✅ | Thu 24 Dec 07:30–08:30 | before opening | `OUTSIDE_OFFICE_HOURS` |
 | 9 ✅ | Sun 27 Dec 10:00–11:00 | Sunday | `OUTSIDE_OFFICE_HOURS` |

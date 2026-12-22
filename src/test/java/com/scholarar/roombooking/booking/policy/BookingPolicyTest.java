@@ -117,7 +117,13 @@ class BookingPolicyTest {
                 Arguments.of("9. Sun 27 Dec 10:00-11:00, Sunday",
                         at(2026, 12, 27, 10, 0), at(2026, 12, 27, 11, 0), 5, 10, ErrorCode.OUTSIDE_OFFICE_HOURS),
                 Arguments.of("22. Mon 28 Dec 16:00 - Tue 29 Dec 09:00, crosses days",
-                        at(2026, 12, 28, 16, 0), at(2026, 12, 29, 9, 0), 5, 10, ErrorCode.OUTSIDE_OFFICE_HOURS));
+                        at(2026, 12, 28, 16, 0), at(2026, 12, 29, 9, 0), 5, 10, ErrorCode.OUTSIDE_OFFICE_HOURS),
+
+                // Rule 6: BOOKING_TOO_LONG: your piece, add case 11 here
+
+                // Rule 7: OVER_CAPACITY
+                Arguments.of("6. Mon 28 Dec 16:00-17:00, 5 people but 4 seats",
+                        at(2026, 12, 28, 16, 0), at(2026, 12, 28, 17, 0), 5, 4, ErrorCode.OVER_CAPACITY));
     }
 
     @ParameterizedTest(name = "{0}")

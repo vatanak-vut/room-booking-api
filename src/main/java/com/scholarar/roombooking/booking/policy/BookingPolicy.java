@@ -64,6 +64,15 @@ public class BookingPolicy {
                     "Rooms can be booked on open days between " + properties.openTime() + " and "
                             + properties.closeTime() + ", within one day.");
         }
+
+        // 6. BOOKING_TOO_LONG: YOUR PIECE. Refuse bookings longer than properties.maxDuration().
+        //    Test first: add case 11 to refusedCases() in BookingPolicyTest.
+
+        // 7. Enough seats for everyone
+        if (attendees > roomCapacity) {
+            throw new ApiException(ErrorCode.OVER_CAPACITY,
+                    attendees + " people don't fit in a room with " + roomCapacity + " seats.");
+        }
     }
 
     /** Open day, same date for start and end, start >= open time, end <= close time. */
