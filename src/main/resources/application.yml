@@ -1,6 +1,18 @@
 spring:
   application:
     name: room-booking
+  # Secrets come from .env; "optional" so servers can use real env vars (A33)
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Only Flyway changes tables; Hibernate just checks they match
+      ddl-auto: validate
 
 # Booking rules (A4). Change values here, not in code.
 booking:
