@@ -31,6 +31,7 @@ public class BookingPolicy {
         // Work in Phnom Penh time, whatever offset the request used (A15)
         ZonedDateTime start = startAt.atZoneSameInstant(properties.zone());
         ZonedDateTime end = endAt.atZoneSameInstant(properties.zone());
+        ZonedDateTime now = ZonedDateTime.now(clock).withZoneSameInstant(properties.zone());
 
         // 1. End must be after start (this also refuses zero-length bookings)
         if (!end.isAfter(start)) {
@@ -41,6 +42,11 @@ public class BookingPolicy {
         if (!isOnSlot(start) || !isOnSlot(end)) {
             throw new ApiException(ErrorCode.INVALID_TIME_STEP,
                     "Start and end must be on a " + properties.slotMinutes() + "-minute step, e.g. 09:00 or 09:30.");
+        }
+
+        // 3. Can't start in the past. Starting exactly now is allowed (A32)
+        if (start.isBefore(now)) {
+            throw new ApiException(ErrorCode.BOOKING_IN_PAST, "The start time is in the past.");
         }
     }
 

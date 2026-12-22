@@ -25,7 +25,7 @@ Cases marked ✏️ were changed when closing moved from 17:30 to 17:00 and the 
 | 9 | Sun 27 Dec 10:00–11:00 | Sunday | `OUTSIDE_OFFICE_HOURS` |
 | 10 ✅ | Mon 28 Dec 10:10–11:00 | not a 30-minute step | `INVALID_TIME_STEP` |
 | 11 ✏️ | Mon 28 Dec 10:00–12:30 | 2.5 hours | `BOOKING_TOO_LONG` |
-| 12 | Mon 21 Dec 10:00–11:00 | in the past | `BOOKING_IN_PAST` |
+| 12 ✅ | Mon 21 Dec 10:00–11:00 | in the past | `BOOKING_IN_PAST` |
 | 13 | Fri 22 Jan 2027 10:00–11:00 | 31 days ahead | `BOOKING_TOO_FAR_AHEAD` |
 | 14 ✅ | Mon 28 Dec 11:00–10:00 | end before start | `INVALID_TIME_RANGE` |
 
@@ -37,7 +37,7 @@ Cases marked ✏️ were changed when closing moved from 17:30 to 17:00 and the 
 | 15 ✅ | Sat 26 Dec 10:00–11:00 | allowed | Saturday is a working day (A4) |
 | 16 ✅ | Tue 22 Dec 10:00–11:00 | allowed | later today is fine |
 | 17 ✅ | Tue 22 Dec 09:00–10:00 | allowed | starting exactly "now" is not the past (A32) |
-| 18 | Tue 22 Dec 08:30–09:30 | `BOOKING_IN_PAST` | already started |
+| 18 ✅ | Tue 22 Dec 08:30–09:30 | `BOOKING_IN_PAST` | already started |
 | 19 ✅ | Mon 28 Dec 10:00–10:45 | `INVALID_TIME_STEP` | the **end** time must be on a step too |
 | 20 ✅ | Mon 28 Dec 11:00–11:00 | `INVALID_TIME_RANGE` | zero length |
 | 21 ✏️ ✅ | Thu 21 Jan 2027 16:30–17:00 | allowed | day 30 counts by date, not by 30 × 24 hours |

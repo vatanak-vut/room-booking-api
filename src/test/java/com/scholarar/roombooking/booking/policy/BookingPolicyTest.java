@@ -97,7 +97,13 @@ class BookingPolicyTest {
                 Arguments.of("19. Mon 28 Dec 10:00-10:45, end not on a step",
                         at(2026, 12, 28, 10, 0), at(2026, 12, 28, 10, 45), 5, 10, ErrorCode.INVALID_TIME_STEP),
                 Arguments.of("24. Mon 28 Dec 10:00:30-11:00, seconds not 0",
-                        at(2026, 12, 28, 10, 0).withSecond(30), at(2026, 12, 28, 11, 0), 5, 10, ErrorCode.INVALID_TIME_STEP));
+                        at(2026, 12, 28, 10, 0).withSecond(30), at(2026, 12, 28, 11, 0), 5, 10, ErrorCode.INVALID_TIME_STEP),
+
+                // Rule 3: BOOKING_IN_PAST
+                Arguments.of("12. Mon 21 Dec 10:00-11:00, yesterday",
+                        at(2026, 12, 21, 10, 0), at(2026, 12, 21, 11, 0), 5, 10, ErrorCode.BOOKING_IN_PAST),
+                Arguments.of("18. Tue 22 Dec 08:30-09:30, already started",
+                        at(2026, 12, 22, 8, 30), at(2026, 12, 22, 9, 30), 5, 10, ErrorCode.BOOKING_IN_PAST));
     }
 
     @ParameterizedTest(name = "{0}")
