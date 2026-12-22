@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: Flyway V1 applied to the local database; the overlap constraint was checked by hand (overlap and pending refused, touching, other room and after-cancel allowed).
-- Next: JPA entities and repositories (User, Room, Booking), then the Testcontainers test (cases listed for OK first).
+- Done: User, Room, Booking entities + repositories; Hibernate validates them against V1 on startup.
+- Next: Testcontainers test for the overlap constraint and `existsOverlap` query. Test cases listed for OK first.
 - Open question: none.
 
 ## ✅ Phase 0 — Design
@@ -35,7 +35,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 ## ▶ Phase 2 — Database
 - [x] docker compose PostgreSQL, .env, .claude/settings.json
 - [x] Flyway V1: users, rooms, bookings + the overlap constraint
-- [ ] JPA entities and repositories
+- [x] JPA entities and repositories
 - [ ] Testcontainers test: the database refuses an overlapping booking
 - [ ] README: how to run
 
