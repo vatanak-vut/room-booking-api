@@ -57,6 +57,21 @@ public class BookingPolicy {
                     "Rooms can be booked up to " + properties.maxDaysAhead() + " days ahead (until "
                             + lastBookableDay + ").");
         }
+
+        // 5. Inside office hours: an open day, one day only, between open and close time
+        if (!isInsideOfficeHours(start, end)) {
+            throw new ApiException(ErrorCode.OUTSIDE_OFFICE_HOURS,
+                    "Rooms can be booked on open days between " + properties.openTime() + " and "
+                            + properties.closeTime() + ", within one day.");
+        }
+    }
+
+    /** Open day, same date for start and end, start >= open time, end <= close time. */
+    private boolean isInsideOfficeHours(ZonedDateTime start, ZonedDateTime end) {
+        return properties.openDays().contains(start.getDayOfWeek())
+                && start.toLocalDate().equals(end.toLocalDate())
+                && !start.toLocalTime().isBefore(properties.openTime())
+                && !end.toLocalTime().isAfter(properties.closeTime());
     }
 
     /** True for times like 09:00:00 or 09:30:00 when slotMinutes is 30. */

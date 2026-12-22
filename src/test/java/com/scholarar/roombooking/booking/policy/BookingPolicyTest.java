@@ -107,7 +107,17 @@ class BookingPolicyTest {
 
                 // Rule 4: BOOKING_TOO_FAR_AHEAD
                 Arguments.of("13. Fri 22 Jan 10:00-11:00, 31 days ahead",
-                        at(2027, 1, 22, 10, 0), at(2027, 1, 22, 11, 0), 5, 10, ErrorCode.BOOKING_TOO_FAR_AHEAD));
+                        at(2027, 1, 22, 10, 0), at(2027, 1, 22, 11, 0), 5, 10, ErrorCode.BOOKING_TOO_FAR_AHEAD),
+
+                // Rule 5: OUTSIDE_OFFICE_HOURS
+                Arguments.of("7. Wed 23 Dec 16:30-17:30, ends after closing",
+                        at(2026, 12, 23, 16, 30), at(2026, 12, 23, 17, 30), 5, 10, ErrorCode.OUTSIDE_OFFICE_HOURS),
+                Arguments.of("8. Thu 24 Dec 07:30-08:30, starts before opening",
+                        at(2026, 12, 24, 7, 30), at(2026, 12, 24, 8, 30), 5, 10, ErrorCode.OUTSIDE_OFFICE_HOURS),
+                Arguments.of("9. Sun 27 Dec 10:00-11:00, Sunday",
+                        at(2026, 12, 27, 10, 0), at(2026, 12, 27, 11, 0), 5, 10, ErrorCode.OUTSIDE_OFFICE_HOURS),
+                Arguments.of("22. Mon 28 Dec 16:00 - Tue 29 Dec 09:00, crosses days",
+                        at(2026, 12, 28, 16, 0), at(2026, 12, 29, 9, 0), 5, 10, ErrorCode.OUTSIDE_OFFICE_HOURS));
     }
 
     @ParameterizedTest(name = "{0}")

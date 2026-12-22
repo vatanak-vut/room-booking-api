@@ -20,9 +20,9 @@ Cases marked ✏️ were changed when closing moved from 17:30 to 17:00 and the 
 | # | Booking | Reason | Error code |
 |---|---------|--------|------------|
 | 6 ✏️ | Mon 28 Dec 16:00–17:00, 5 people, **4 seats** | not enough seats | `OVER_CAPACITY` |
-| 7 ✏️ | Wed 23 Dec 16:30–17:30 | ends 30 min after closing | `OUTSIDE_OFFICE_HOURS` |
-| 8 | Thu 24 Dec 07:30–08:30 | before opening | `OUTSIDE_OFFICE_HOURS` |
-| 9 | Sun 27 Dec 10:00–11:00 | Sunday | `OUTSIDE_OFFICE_HOURS` |
+| 7 ✏️ ✅ | Wed 23 Dec 16:30–17:30 | ends 30 min after closing | `OUTSIDE_OFFICE_HOURS` |
+| 8 ✅ | Thu 24 Dec 07:30–08:30 | before opening | `OUTSIDE_OFFICE_HOURS` |
+| 9 ✅ | Sun 27 Dec 10:00–11:00 | Sunday | `OUTSIDE_OFFICE_HOURS` |
 | 10 ✅ | Mon 28 Dec 10:10–11:00 | not a 30-minute step | `INVALID_TIME_STEP` |
 | 11 ✏️ | Mon 28 Dec 10:00–12:30 | 2.5 hours | `BOOKING_TOO_LONG` |
 | 12 ✅ | Mon 21 Dec 10:00–11:00 | in the past | `BOOKING_IN_PAST` |
@@ -41,7 +41,7 @@ Cases marked ✏️ were changed when closing moved from 17:30 to 17:00 and the 
 | 19 ✅ | Mon 28 Dec 10:00–10:45 | `INVALID_TIME_STEP` | the **end** time must be on a step too |
 | 20 ✅ | Mon 28 Dec 11:00–11:00 | `INVALID_TIME_RANGE` | zero length |
 | 21 ✏️ ✅ | Thu 21 Jan 2027 16:30–17:00 | allowed | day 30 counts by date, not by 30 × 24 hours |
-| 22 | Mon 28 Dec 16:00 → Tue 29 Dec 09:00 | `OUTSIDE_OFFICE_HOURS` | a booking can't cross days |
+| 22 ✅ | Mon 28 Dec 16:00 → Tue 29 Dec 09:00 | `OUTSIDE_OFFICE_HOURS` | a booking can't cross days |
 | 23 ✅ | 2026-12-28T02:00Z → 03:00Z | allowed | = 09:00–10:00 in Phnom Penh (A15) |
 | 24 ✅ | Mon 28 Dec 10:00:30–11:00 | `INVALID_TIME_STEP` | seconds must be 0 |
 
