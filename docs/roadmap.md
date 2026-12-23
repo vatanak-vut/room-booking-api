@@ -11,9 +11,9 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: Phase 2 complete (database, V1, entities, overlap tests, README); `mvn verify` runs 35 tests.
-- Next: Phase 3 Rooms API, starting with the web layer + GlobalExceptionHandler (ProblemDetail, A22).
-- Open question: Phase 3 needs a few design decisions first (asked before coding).
+- Done: web layer + GlobalExceptionHandler (ProblemDetail + `code`); `mvn verify` runs 39 tests.
+- Next: room endpoints (create/edit/list/activate/deactivate); the deactivate rule (A18) is your piece.
+- Open question: unknown URLs still return Spring's default 404 JSON, not ProblemDetail.
 
 ## ✅ Phase 0 — Design
 - [x] Business flow and rules (docs/assumptions.md)
@@ -40,7 +40,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] README: how to run
 
 ## ▶ Phase 3 — Rooms API
-- [ ] Web layer + GlobalExceptionHandler (ProblemDetail)
+- [x] Web layer + GlobalExceptionHandler (ProblemDetail)
 - [ ] Room create/edit/list, activate/deactivate (A18)
 - [ ] Available rooms search ("what's free at 14:00?")
 

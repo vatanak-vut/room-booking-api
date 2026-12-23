@@ -42,6 +42,7 @@ Status: **Accepted** = default kept · **Changed** = user picked something else 
 | A33 | Secrets | Secrets (database password, later the JWT secret and bot token) go in `.env`, which is never committed. Spring reads it with `spring.config.import: optional:file:.env[.properties]`, and docker compose reads the same file. No `.env.example`: the README lists the variable names (no values). | One file for both tools. "optional" means no error on a server that uses real environment variables. | Changed (default had a committed `.env.example`) |
 | A34 | First migration | Flyway `V1` creates `users`, `rooms`, `bookings`, the `btree_gist` extension and the overlap exclusion constraint, as in `docs/data-model.md`. | The design is agreed, and the database test needs all three tables to prove double booking is blocked. | Accepted |
 | A35 | PostgreSQL version | PostgreSQL 18 (`postgres:18` image) for docker compose and Testcontainers. | Has the `btree_gist` extension that A11 needs. Works with Spring Boot 4.2.1's Flyway 12.11 and JDBC driver 42.7.15. | Accepted |
+| A36 | Admin endpoints before login | In Phase 3, admin-only room endpoints (create, edit, activate, deactivate) have no access check. Phase 4 adds Spring Security and locks them by role (A6). The app is local only until then. | Lets the Rooms API be built and tested now, with no throwaway security code. | Accepted |
 
 ## Business flow (version 1)
 1. An admin adds rooms (name, capacity, location, equipment, active yes/no) and users (with a role).
