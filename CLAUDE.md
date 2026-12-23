@@ -54,6 +54,8 @@ Package by feature: `com.scholarar.roombooking.{booking, room, user, auth, commo
   docs/roadmap.md automatically. Then show me the changed files and
   a suggested commit message, and wait for my OK. Never push.
 - Never tick work that is unfinished or has failing tests.
+- After completing a feature, update HANDOFF.md (current state, decisions,
+  known problems, next step). Keep it under 50 lines and never include secrets.
 - Under "## Next step" in docs/roadmap.md, keep 2-3 lines: what was
   done, what is next, and any open question.
 - When I say "continue": read docs/roadmap.md, run git status and
