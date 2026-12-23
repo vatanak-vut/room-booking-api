@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: room endpoints (create/edit/list/get/activate/deactivate, A18 error names the bookings); `mvn verify` runs 53 tests.
-- Next: available rooms search (A37: the same time rules as booking; add A37 to assumptions.md).
+- Done: available rooms search `GET /api/rooms/available` (A37); Phase 3 complete; `mvn verify` runs 64 tests.
+- Next: Phase 4, login (Spring Security, BCrypt, JWT; A12, A24). Needs a design talk first.
 - Open question: none.
 
 ## ✅ Phase 0 — Design
@@ -39,10 +39,10 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Testcontainers test: the database refuses an overlapping booking
 - [x] README: how to run
 
-## ▶ Phase 3 — Rooms API
+## ✅ Phase 3 — Rooms API
 - [x] Web layer + GlobalExceptionHandler (ProblemDetail)
 - [x] Room create/edit/list, activate/deactivate (A18)
-- [ ] Available rooms search ("what's free at 14:00?")
+- [x] Available rooms search ("what's free at 14:00?")
 
 ## Phase 4 — Users and login
 - [ ] Spring Security, BCrypt, JWT login (A12, A24)

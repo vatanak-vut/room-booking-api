@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.scholarar.roombooking.booking.Booking;
 import com.scholarar.roombooking.booking.BookingRepository;
 import com.scholarar.roombooking.booking.BookingStatus;
+import com.scholarar.roombooking.booking.policy.BookingPolicy;
 import com.scholarar.roombooking.common.error.ApiException;
 import com.scholarar.roombooking.common.error.ErrorCode;
 import com.scholarar.roombooking.common.web.PageResponse;
@@ -34,12 +35,21 @@ public class RoomService {
 
     private final RoomRepository rooms;
     private final BookingRepository bookings;
+    private final BookingPolicy policy;
     private final Clock clock;
 
-    public RoomService(RoomRepository rooms, BookingRepository bookings, Clock clock) {
+    public RoomService(RoomRepository rooms, BookingRepository bookings, BookingPolicy policy, Clock clock) {
         this.rooms = rooms;
         this.bookings = bookings;
+        this.policy = policy;
         this.clock = clock;
+    }
+
+    // Same time rules as booking, so a free room here can really be booked (A37)
+    @Transactional(readOnly = true)
+    public List<RoomResponse> findAvailable(OffsetDateTime startAt, OffsetDateTime endAt, int attendees) {
+        policy.checkTime(startAt, endAt);
+        return rooms.findAvailable(startAt, endAt, attendees).stream().map(RoomResponse::from).toList();
     }
 
     @Transactional(readOnly = true)

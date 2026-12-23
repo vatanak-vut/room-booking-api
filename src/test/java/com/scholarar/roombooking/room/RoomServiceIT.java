@@ -13,6 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -21,6 +22,8 @@ import com.scholarar.roombooking.AbstractPostgresIT;
 import com.scholarar.roombooking.booking.Booking;
 import com.scholarar.roombooking.booking.BookingRepository;
 import com.scholarar.roombooking.booking.BookingStatus;
+import com.scholarar.roombooking.booking.policy.BookingPolicy;
+import com.scholarar.roombooking.booking.policy.BookingProperties;
 import com.scholarar.roombooking.common.error.ApiException;
 import com.scholarar.roombooking.common.error.ErrorCode;
 import com.scholarar.roombooking.room.dto.CreateRoomRequest;
@@ -31,7 +34,8 @@ import com.scholarar.roombooking.user.User;
 import com.scholarar.roombooking.user.UserRepository;
 
 // "Now" is fixed to Mon 28 Dec 2026 10:00 Phnom Penh, so past and future bookings are clear.
-@Import({RoomService.class, RoomServiceIT.FixedClock.class})
+@Import({RoomService.class, BookingPolicy.class, RoomServiceIT.FixedClock.class})
+@EnableConfigurationProperties(BookingProperties.class)
 class RoomServiceIT extends AbstractPostgresIT {
 
     private static final ZoneId PHNOM_PENH = ZoneId.of("Asia/Phnom_Penh");

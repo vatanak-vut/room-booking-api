@@ -88,6 +88,8 @@ Spring `ProblemDetail` with an extra `code`:
 Input errors (`400`) add `"errors": [{ "field": "attendees", "message": "must be greater than 0" }]`.
 
 The seven booking-rule codes are listed in the order `BookingPolicy` checks them (A31).
+`GET /api/rooms/available` returns the first six (the time rules) too (A37).
+In query strings, encode the offset's `+` as `%2B`, e.g. `start=2026-12-28T09:00:00%2B07:00`.
 
 | HTTP | code | When |
 |---|---|---|

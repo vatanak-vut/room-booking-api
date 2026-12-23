@@ -24,6 +24,17 @@ public class BookingPolicy {
     }
 
     public void check(OffsetDateTime startAt, OffsetDateTime endAt, int attendees, int roomCapacity) {
+        checkTime(startAt, endAt);
+
+        // 7. Enough seats for everyone
+        if (attendees > roomCapacity) {
+            throw new ApiException(ErrorCode.OVER_CAPACITY,
+                    attendees + " people don't fit in a room with " + roomCapacity + " seats.");
+        }
+    }
+
+    // Rules 1-6; the available rooms search uses them too (A37)
+    public void checkTime(OffsetDateTime startAt, OffsetDateTime endAt) {
         // Work in Phnom Penh time, whatever offset the request used (A15)
         ZonedDateTime start = startAt.atZoneSameInstant(properties.zone());
         ZonedDateTime end = endAt.atZoneSameInstant(properties.zone());
@@ -64,12 +75,6 @@ public class BookingPolicy {
         if (Duration.between(start, end).compareTo(properties.maxDuration()) > 0) {
             throw new ApiException(ErrorCode.BOOKING_TOO_LONG,
                     "A booking can be at most " + properties.maxDuration().toMinutes() + " minutes.");
-        }
-
-        // 7. Enough seats for everyone
-        if (attendees > roomCapacity) {
-            throw new ApiException(ErrorCode.OVER_CAPACITY,
-                    attendees + " people don't fit in a room with " + roomCapacity + " seats.");
         }
     }
 

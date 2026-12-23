@@ -1,9 +1,13 @@
 package com.scholarar.roombooking.room;
 
 import java.net.URI;
+import java.time.OffsetDateTime;
+import java.util.List;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.format.annotation.DateTimeFormat.ISO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,6 +25,7 @@ import com.scholarar.roombooking.room.dto.RoomResponse;
 import com.scholarar.roombooking.room.dto.UpdateRoomRequest;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 
 // Admin endpoints (create, edit, activate, deactivate) stay open until Phase 4 login (A36).
 @RestController
@@ -37,6 +42,14 @@ public class RoomController {
     public PageResponse<RoomResponse> list(@RequestParam(required = false) Boolean active,
                                            @PageableDefault(sort = "name") Pageable pageable) {
         return service.list(active, pageable);
+    }
+
+    // Clients must encode "+07:00" as %2B07:00, or "+" turns into a space
+    @GetMapping("/available")
+    public List<RoomResponse> available(@RequestParam @DateTimeFormat(iso = ISO.DATE_TIME) OffsetDateTime start,
+                                        @RequestParam @DateTimeFormat(iso = ISO.DATE_TIME) OffsetDateTime end,
+                                        @RequestParam @Positive int attendees) {
+        return service.findAvailable(start, end, attendees);
     }
 
     @GetMapping("/{id}")

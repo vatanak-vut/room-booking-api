@@ -2,6 +2,7 @@ package com.scholarar.roombooking.room;
 
 import static org.hamcrest.Matchers.endsWith;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -24,6 +25,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.scholarar.roombooking.common.error.ApiException;
+import com.scholarar.roombooking.common.error.ErrorCode;
 import com.scholarar.roombooking.common.web.PageResponse;
 import com.scholarar.roombooking.room.dto.RoomResponse;
 
@@ -84,5 +87,45 @@ class RoomControllerTest {
         ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
         verify(service).list(isNull(), pageable.capture());
         org.assertj.core.api.Assertions.assertThat(pageable.getValue().getPageSize()).isEqualTo(100);
+    }
+
+    @Test
+    @DisplayName("25. GET available on a Sunday -> 400 with code OUTSIDE_OFFICE_HOURS (A37)")
+    void availableSunday() throws Exception {
+        when(service.findAvailable(any(), any(), anyInt()))
+                .thenThrow(new ApiException(ErrorCode.OUTSIDE_OFFICE_HOURS, "Closed on Sunday."));
+
+        mvc.perform(get("/api/rooms/available")
+                        .param("start", "2026-12-27T10:00:00+07:00")
+                        .param("end", "2026-12-27T11:00:00+07:00")
+                        .param("attendees", "5"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("OUTSIDE_OFFICE_HOURS"));
+    }
+
+    @Test
+    @DisplayName("25b. GET available with the times as ISO with offset -> list of rooms")
+    void availableOk() throws Exception {
+        when(service.findAvailable(any(), any(), anyInt())).thenReturn(List.of(ROOM_A));
+
+        mvc.perform(get("/api/rooms/available")
+                        .param("start", "2026-12-28T10:00:00+07:00")
+                        .param("end", "2026-12-28T11:00:00+07:00")
+                        .param("attendees", "5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Room A"));
+    }
+
+    @Test
+    @DisplayName("25c. GET available with attendees=0 -> 400 VALIDATION_FAILED, service never called")
+    void availableZeroAttendees() throws Exception {
+        mvc.perform(get("/api/rooms/available")
+                        .param("start", "2026-12-28T10:00:00+07:00")
+                        .param("end", "2026-12-28T11:00:00+07:00")
+                        .param("attendees", "0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+
+        verifyNoInteractions(service);
     }
 }
