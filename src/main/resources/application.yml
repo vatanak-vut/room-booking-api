@@ -28,3 +28,9 @@ booking:
   slot-minutes: 30
   max-duration: 2h
   max-days-ahead: 30
+
+# Login (A24, A38). The JWT secret comes from .env (APP_JWT_SECRET).
+auth:
+  # Empty if missing, so the app stops with a clear "size must be at least 32" error
+  jwt-secret: ${APP_JWT_SECRET:}
+  token-lifetime: 8h

@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: available rooms search `GET /api/rooms/available` (A37); Phase 3 complete; `mvn verify` runs 64 tests.
-- Next: Phase 4, login (Spring Security, BCrypt, JWT; A12, A24). Needs a design talk first.
+- Done: step 4.1a, `POST /api/auth/login` returns a JWT (A12, A24, A38–A40); `mvn verify` runs 71 tests.
+- Next: step 4.1b, Spring Security starter: check the token on every request, 401/403 as ProblemDetail, inactive users refused (A24), room admin endpoints ADMIN only (closes A36).
 - Open question: none.
 
 ## ✅ Phase 0 — Design

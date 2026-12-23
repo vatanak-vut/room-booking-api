@@ -46,13 +46,13 @@ public class User {
 
     public User(String fullName, String email, String passwordHash, Role role) {
         this.fullName = fullName;
-        this.email = normalize(email);
+        this.email = normalizeEmail(email);
         this.passwordHash = passwordHash;
         this.role = role;
     }
 
-    // Lowercase so "Dara@x.com" and "dara@x.com" are the same account
-    private static String normalize(String email) {
+    // Lowercase so "Dara@x.com" and "dara@x.com" are the same account (A40)
+    public static String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 

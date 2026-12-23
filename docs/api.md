@@ -118,5 +118,6 @@ In query strings, encode the offset's `+` as `%2B`, e.g. `start=2026-12-28T09:00
 ## Security notes
 - Passwords are BCrypt hashes. The API never returns `password_hash`.
 - Login gives the same error for an unknown email and a wrong password, so nobody can find out which emails exist.
+  An unknown email still runs BCrypt (against a dummy hash), so the response time is the same too.
 - CORS allows only `app.cors.allowed-origin` from settings.
 - Swagger UI runs in development only.

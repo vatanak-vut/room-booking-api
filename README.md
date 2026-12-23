@@ -22,6 +22,7 @@ Create a file named `.env` in the project root with these variables:
 | `DB_PASSWORD` | Database password | choose your own |
 | `DB_HOST` | *(optional)* Database host, default `localhost` | |
 | `DB_PORT` | *(optional)* Database port, default `5432` | |
+| `APP_JWT_SECRET` | Signs login tokens; at least 32 characters. The app won't start without it. | a long random string |
 
 Both Spring and docker compose read this file. **Never commit `.env`** (it is in `.gitignore`).
 
