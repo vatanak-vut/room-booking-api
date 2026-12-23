@@ -12,14 +12,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import com.scholarar.roombooking.AbstractPostgresIT;
 import com.scholarar.roombooking.room.Room;
 import com.scholarar.roombooking.room.RoomRepository;
 import com.scholarar.roombooking.user.Role;
@@ -27,14 +22,7 @@ import com.scholarar.roombooking.user.User;
 import com.scholarar.roombooking.user.UserRepository;
 
 // Runs Flyway V1 on a throwaway PostgreSQL 18; each test is rolled back afterwards.
-@DataJpaTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Testcontainers
-class BookingRepositoryIT {
-
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18");
+class BookingRepositoryIT extends AbstractPostgresIT {
 
     private static final ZoneId PHNOM_PENH = ZoneId.of("Asia/Phnom_Penh");
 
