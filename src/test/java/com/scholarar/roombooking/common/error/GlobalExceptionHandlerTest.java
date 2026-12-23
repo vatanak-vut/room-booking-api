@@ -1,6 +1,7 @@
 package com.scholarar.roombooking.common.error;
 
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -19,6 +20,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.scholarar.roombooking.auth.WithAppSecurity;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
@@ -26,6 +29,7 @@ import jakarta.validation.constraints.Positive;
 // A test-only controller throws each kind of error; we check the JSON the handler returns (A22).
 @WebMvcTest(controllers = GlobalExceptionHandlerTest.ThrowingController.class)
 @Import(GlobalExceptionHandlerTest.ThrowingController.class)
+@WithAppSecurity
 class GlobalExceptionHandlerTest {
 
     @Autowired
@@ -34,7 +38,7 @@ class GlobalExceptionHandlerTest {
     @Test
     @DisplayName("1. ApiException becomes a ProblemDetail with code, title, detail and status")
     void apiException() throws Exception {
-        mvc.perform(get("/test/over-capacity"))
+        mvc.perform(get("/test/over-capacity").with(jwt()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.code").value("OVER_CAPACITY"))
@@ -45,11 +49,11 @@ class GlobalExceptionHandlerTest {
     @Test
     @DisplayName("2. HTTP status comes from the error code (404, 409)")
     void statusFromCode() throws Exception {
-        mvc.perform(get("/test/not-found"))
+        mvc.perform(get("/test/not-found").with(jwt()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
 
-        mvc.perform(get("/test/already-booked"))
+        mvc.perform(get("/test/already-booked").with(jwt()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("ROOM_ALREADY_BOOKED"));
     }
@@ -57,7 +61,7 @@ class GlobalExceptionHandlerTest {
     @Test
     @DisplayName("3. Invalid body becomes VALIDATION_FAILED with every bad field listed")
     void validation() throws Exception {
-        mvc.perform(post("/test/validate")
+        mvc.perform(post("/test/validate").with(jwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "name": " ", "capacity": 0 }
@@ -70,7 +74,7 @@ class GlobalExceptionHandlerTest {
     @Test
     @DisplayName("4. Optimistic lock failure becomes 409 CONCURRENT_UPDATE")
     void optimisticLock() throws Exception {
-        mvc.perform(get("/test/optimistic-lock"))
+        mvc.perform(get("/test/optimistic-lock").with(jwt()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"));
     }
@@ -78,7 +82,7 @@ class GlobalExceptionHandlerTest {
     @Test
     @DisplayName("5. Unknown URL becomes 404 NOT_FOUND in the same format")
     void unknownUrl() throws Exception {
-        mvc.perform(get("/test/does-not-exist"))
+        mvc.perform(get("/test/does-not-exist").with(jwt()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"))
                 .andExpect(jsonPath("$.title").value("Not found"));

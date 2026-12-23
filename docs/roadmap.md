@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: step 4.1a, `POST /api/auth/login` returns a JWT (A12, A24, A38–A40); `mvn verify` runs 71 tests.
-- Next: step 4.1b, Spring Security starter: check the token on every request, 401/403 as ProblemDetail, inactive users refused (A24), room admin endpoints ADMIN only (closes A36).
+- Done: login + token check on every request; role from the database (A41); room changes ADMIN only. `mvn verify` runs 82 tests.
+- Next: first admin from settings (A23): `APP_ADMIN_EMAIL` / `APP_ADMIN_PASSWORD`, created only when the users table is empty.
 - Open question: none.
 
 ## ✅ Phase 0 — Design
@@ -45,7 +45,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Available rooms search ("what's free at 14:00?")
 
 ## Phase 4 — Users and login
-- [ ] Spring Security, BCrypt, JWT login (A12, A24)
+- [x] Spring Security, BCrypt, JWT login (A12, A24, A38–A41)
 - [ ] First admin from settings (A23)
 - [ ] User admin endpoints, roles
 

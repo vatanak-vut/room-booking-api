@@ -1,20 +1,59 @@
 package com.scholarar.roombooking.auth;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
-// Step 4.1b adds the JwtDecoder and the URL rules here.
+import com.scholarar.roombooking.user.UserRepository;
+
 @Configuration
 public class SecurityConfig {
+
+    // Only in a web app; database-only tests still get the encoders below
+    @Bean
+    @ConditionalOnWebApplication
+    SecurityFilterChain securityFilterChain(HttpSecurity http, UserRepository users,
+            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver) throws Exception {
+        var errors = new SecurityErrorHandler(resolver);
+        http
+                // No cookies or sessions: every request sends its own token, so CSRF can't happen
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/rooms/**").authenticated()
+                        .requestMatchers("/api/rooms/**").hasRole("ADMIN")
+                        .anyRequest().authenticated())
+                .oauth2ResourceServer(rs -> rs
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(new JwtUserConverter(users)))
+                        .authenticationEntryPoint(errors)
+                        .accessDeniedHandler(errors))
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint(errors)
+                        .accessDeniedHandler(errors));
+        return http.build();
+    }
 
     @Bean
     PasswordEncoder passwordEncoder() {
@@ -26,7 +65,19 @@ public class SecurityConfig {
         return NimbusJwtEncoder.withSecretKey(secretKey(properties)).build();
     }
 
-    static SecretKey secretKey(AuthProperties properties) {
+    // Checks signature and expiry; expiry uses our Clock so tests can fix the time
+    @Bean
+    JwtDecoder jwtDecoder(AuthProperties properties, Clock clock) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(secretKey(properties))
+                .macAlgorithm(MacAlgorithm.HS256)
+                .build();
+        var expiry = new JwtTimestampValidator();
+        expiry.setClock(clock);
+        decoder.setJwtValidator(expiry);
+        return decoder;
+    }
+
+    private static SecretKey secretKey(AuthProperties properties) {
         return new SecretKeySpec(properties.jwtSecret().getBytes(StandardCharsets.UTF_8), "HmacSHA256");
     }
 }

@@ -21,6 +21,7 @@ import com.scholarar.roombooking.auth.dto.LoginResponse;
 
 // HTTP only: the service is a mock, so no database is needed.
 @WebMvcTest(AuthController.class)
+@WithAppSecurity
 class AuthControllerTest {
 
     @Autowired

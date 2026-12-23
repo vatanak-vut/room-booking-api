@@ -27,7 +27,7 @@ import com.scholarar.roombooking.room.dto.UpdateRoomRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 
-// Admin endpoints (create, edit, activate, deactivate) stay open until Phase 4 login (A36).
+// Who may call what is set in SecurityConfig: reads for any user, changes for ADMIN.
 @RestController
 @RequestMapping("/api/rooms")
 public class RoomController {
