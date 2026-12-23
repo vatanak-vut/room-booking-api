@@ -44,6 +44,9 @@ Status: **Accepted** = default kept · **Changed** = user picked something else 
 | A35 | PostgreSQL version | PostgreSQL 18 (`postgres:18` image) for docker compose and Testcontainers. | Has the `btree_gist` extension that A11 needs. Works with Spring Boot 4.2.1's Flyway 12.11 and JDBC driver 42.7.15. | Accepted |
 | A36 | Admin endpoints before login | In Phase 3, admin-only room endpoints (create, edit, activate, deactivate) have no access check. Phase 4 adds Spring Security and locks them by role (A6). The app is local only until then. | Lets the Rooms API be built and tested now, with no throwaway security code. | Accepted |
 | A37 | Available rooms search | `GET /api/rooms/available` checks the same time rules as booking (rules 1–6, A31) before it searches, so a Sunday search gives 400 `OUTSIDE_OFFICE_HOURS`. It returns active rooms with enough seats and no overlapping `PENDING` or `APPROVED` booking, sorted by name. | A room shown as free can really be booked; staff never pick a time the booking will refuse. | Accepted |
+| A38 | JWT library | Spring's `oauth2-resource-server` checks the token (signature, expiry). Tokens are signed with HS256 using `APP_JWT_SECRET` from `.env` (at least 32 characters). The token holds the user id and role; lifetime is `auth.token-lifetime` (8h, A24). | Spring does the risky checks for us, so we write less security code. | Accepted |
+| A39 | Temporary passwords | No forced password change after an admin creates a user or resets a password. Users change it themselves with `PUT /api/auth/me/password`. | No extra column or check on every request. Can be added later. | Accepted |
+| A40 | Email case | Emails are changed to lowercase before saving and before login. | `Dana@x.com` and `dana@x.com` are one account; no database change needed. | Accepted |
 
 ## Business flow (version 1)
 1. An admin adds rooms (name, capacity, location, equipment, active yes/no) and users (with a role).
