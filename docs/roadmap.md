@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: web layer + GlobalExceptionHandler, unknown URLs included (404 `NOT_FOUND`); `mvn verify` runs 40 tests.
-- Next: room endpoints (create/edit/list/activate/deactivate); the deactivate rule (A18) is your piece.
+- Done: room endpoints (create/edit/list/get/activate/deactivate, A18 error names the bookings); `mvn verify` runs 53 tests.
+- Next: available rooms search (A37: the same time rules as booking; add A37 to assumptions.md).
 - Open question: none.
 
 ## ✅ Phase 0 — Design
@@ -41,7 +41,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 
 ## ▶ Phase 3 — Rooms API
 - [x] Web layer + GlobalExceptionHandler (ProblemDetail)
-- [ ] Room create/edit/list, activate/deactivate (A18)
+- [x] Room create/edit/list, activate/deactivate (A18)
 - [ ] Available rooms search ("what's free at 14:00?")
 
 ## Phase 4 — Users and login

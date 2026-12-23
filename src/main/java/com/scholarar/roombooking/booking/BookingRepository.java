@@ -1,6 +1,8 @@
 package com.scholarar.roombooking.booking;
 
 import java.time.OffsetDateTime;
+import java.util.Collection;
+import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -18,4 +20,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
               and (:excludeId is null or b.id <> :excludeId)
             """)
     boolean existsOverlap(Long roomId, OffsetDateTime startAt, OffsetDateTime endAt, Long excludeId);
+
+    // Bookings still running or still to come ("ends after now"); used to deactivate a room (A18)
+    List<Booking> findByRoomIdAndStatusInAndEndAtAfterOrderByStartAt(
+            Long roomId, Collection<BookingStatus> statuses, OffsetDateTime now);
 }
