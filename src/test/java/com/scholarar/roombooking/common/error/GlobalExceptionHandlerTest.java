@@ -75,6 +75,15 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"));
     }
 
+    @Test
+    @DisplayName("5. Unknown URL becomes 404 NOT_FOUND in the same format")
+    void unknownUrl() throws Exception {
+        mvc.perform(get("/test/does-not-exist"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"))
+                .andExpect(jsonPath("$.title").value("Not found"));
+    }
+
     record SampleRequest(@NotBlank String name, @Positive int capacity) {
     }
 

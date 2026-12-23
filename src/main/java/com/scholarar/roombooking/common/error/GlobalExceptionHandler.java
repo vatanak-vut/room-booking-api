@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 // Turns every known error into one JSON shape: ProblemDetail + "code" (A22).
 @RestControllerAdvice
@@ -39,6 +40,12 @@ public class GlobalExceptionHandler {
             MissingServletRequestParameterException.class, HttpMessageNotReadableException.class})
     ProblemDetail handleBadRequest(Exception ex) {
         return problem(ErrorCode.VALIDATION_FAILED, "The request is invalid. Check the parameters and body.");
+    }
+
+    // Unknown URL; without this, Spring returns its own 404 JSON without "code"
+    @ExceptionHandler(NoResourceFoundException.class)
+    ProblemDetail handleUnknownUrl(NoResourceFoundException ex) {
+        return problem(ErrorCode.NOT_FOUND, "There is no endpoint at this URL.");
     }
 
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)

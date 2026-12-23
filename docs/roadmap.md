@@ -11,9 +11,9 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: web layer + GlobalExceptionHandler (ProblemDetail + `code`); `mvn verify` runs 39 tests.
+- Done: web layer + GlobalExceptionHandler, unknown URLs included (404 `NOT_FOUND`); `mvn verify` runs 40 tests.
 - Next: room endpoints (create/edit/list/activate/deactivate); the deactivate rule (A18) is your piece.
-- Open question: unknown URLs still return Spring's default 404 JSON, not ProblemDetail.
+- Open question: none.
 
 ## ✅ Phase 0 — Design
 - [x] Business flow and rules (docs/assumptions.md)
