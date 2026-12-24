@@ -17,9 +17,9 @@ Times use ISO 8601 with an offset, e.g. `2026-12-28T09:00:00+07:00`.
 | Method | Path | What | Success |
 |---|---|---|---|
 | GET | `/api/users?active=&page=&size=` | list users | 200 |
-| POST | `/api/users` | create a user with a temporary password | 201 |
-| PATCH | `/api/users/{id}` | change name, role, or active | 200 |
-| POST | `/api/users/{id}/reset-password` | set a new temporary password | 204 |
+| POST | `/api/users` | create a user; the admin types the temporary password, min 8 chars (A42) | 201 |
+| PATCH | `/api/users/{id}` | change name, role, or active; never email (A44), never the last admin (A43) | 200 |
+| POST | `/api/users/{id}/reset-password` | the admin types a new temporary password (A42) | 204 |
 
 ### Rooms
 | Method | Path | Who | What | Success |
@@ -114,6 +114,7 @@ In query strings, encode the offset's `+` as `%2B`, e.g. `start=2026-12-28T09:00
 | 409 | `ROOM_HAS_FUTURE_BOOKINGS` | deactivating a room that is still booked (A18) |
 | 409 | `CONCURRENT_UPDATE` | the `version` doesn't match: someone else edited first (A16) |
 | 409 | `EMAIL_TAKEN` / `ROOM_NAME_TAKEN` | unique value already used |
+| 409 | `LAST_ADMIN` | the change would leave no active admin (A43) |
 
 ## Security notes
 - Passwords are BCrypt hashes. The API never returns `password_hash`.

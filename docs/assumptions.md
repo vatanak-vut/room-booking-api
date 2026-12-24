@@ -48,6 +48,9 @@ Status: **Accepted** = default kept · **Changed** = user picked something else 
 | A39 | Temporary passwords | No forced password change after an admin creates a user or resets a password. Users change it themselves with `PUT /api/auth/me/password`. | No extra column or check on every request. Can be added later. | Accepted |
 | A41 | Role on each request | Every request loads the user by the token's `sub`. The role comes from the database, not the token. Unknown user → 401 `UNAUTHORIZED`; inactive user → 403 `USER_INACTIVE`. | A role change or switch-off works straight away, not after the token expires. | Accepted |
 | A40 | Email case | Emails are changed to lowercase before saving and before login. | `Dana@x.com` and `dana@x.com` are one account; no database change needed. | Accepted |
+| A42 | Who sets a temporary password | The admin types it when creating a user or resetting a password. At least 8 characters (same as A23). The API never returns it; the admin sends it to the person privately. | Simple, and no password ever appears in a response or a log. | Accepted |
+| A43 | Last admin | Refuse a change that would leave no active `ADMIN` (removing the role from, or deactivating, the last one): 409 `LAST_ADMIN`. Admins may change themselves while another active admin exists. | With no admin, nobody can manage users or rooms, and A23 only helps when the users table is empty. | Accepted |
+| A44 | Changing an email | Not possible in v1. `PATCH /api/users/{id}` changes only name, role and active. A wrong email: deactivate the user and create a new one. A duplicate email gives 409 `EMAIL_TAKEN`. | The email is the login ID; keeping it fixed means fewer edge cases. | Accepted |
 
 ## Business flow (version 1)
 1. An admin adds rooms (name, capacity, location, equipment, active yes/no) and users (with a role).
