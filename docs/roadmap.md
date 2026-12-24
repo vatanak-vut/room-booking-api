@@ -11,9 +11,9 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: login + token check on every request; role from the database (A41); room changes ADMIN only. `mvn verify` runs 82 tests.
-- Next: first admin from settings (A23): `APP_ADMIN_EMAIL` / `APP_ADMIN_PASSWORD`, created only when the users table is empty.
-- Open question: none.
+- Done: first admin from settings (A23), created on startup only when the users table is empty. `mvn verify` runs 88 tests.
+- Next: user admin endpoints (create, list, edit role, activate/deactivate), ADMIN only.
+- Open question: the user endpoint design (fields, who may change what) needs agreeing first.
 
 ## ✅ Phase 0 — Design
 - [x] Business flow and rules (docs/assumptions.md)
@@ -46,7 +46,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 
 ## Phase 4 — Users and login
 - [x] Spring Security, BCrypt, JWT login (A12, A24, A38–A41)
-- [ ] First admin from settings (A23)
+- [x] First admin from settings (A23)
 - [ ] User admin endpoints, roles
 
 ## Phase 5 — Bookings API

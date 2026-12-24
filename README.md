@@ -23,8 +23,12 @@ Create a file named `.env` in the project root with these variables:
 | `DB_HOST` | *(optional)* Database host, default `localhost` | |
 | `DB_PORT` | *(optional)* Database port, default `5432` | |
 | `APP_JWT_SECRET` | Signs login tokens; at least 32 characters. The app won't start without it. | a long random string |
+| `APP_ADMIN_EMAIL` | First admin's email. Used only when there are no users yet. | `admin@scholarar.com` |
+| `APP_ADMIN_PASSWORD` | First admin's password; at least 8 characters. | choose your own |
+| `APP_ADMIN_NAME` | *(optional)* First admin's name, default `Admin` | |
 
 Both Spring and docker compose read this file. **Never commit `.env`** (it is in `.gitignore`).
+Write values **without quotes** (`APP_ADMIN_EMAIL=admin@example.com`): Spring keeps quotes as part of the value.
 
 ## 2. Start the database
 
