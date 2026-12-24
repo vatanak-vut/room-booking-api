@@ -24,7 +24,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import com.scholarar.roombooking.AbstractPostgresIT;
 import com.scholarar.roombooking.booking.dto.BookingResponse;
+import com.scholarar.roombooking.booking.dto.CancelBookingRequest;
 import com.scholarar.roombooking.booking.dto.CreateBookingRequest;
+import com.scholarar.roombooking.booking.dto.UpdateBookingRequest;
+import com.scholarar.roombooking.booking.policy.BookingAccess;
 import com.scholarar.roombooking.booking.policy.BookingPolicy;
 import com.scholarar.roombooking.booking.policy.BookingProperties;
 import com.scholarar.roombooking.common.error.ApiException;
@@ -36,7 +39,7 @@ import com.scholarar.roombooking.user.User;
 import com.scholarar.roombooking.user.UserRepository;
 
 // "Now" is fixed to Mon 28 Dec 2026 10:00 Phnom Penh.
-@Import({BookingService.class, BookingPolicy.class, BookingServiceIT.FixedClock.class})
+@Import({BookingService.class, BookingPolicy.class, BookingAccess.class, BookingServiceIT.FixedClock.class})
 @EnableConfigurationProperties(BookingProperties.class)
 class BookingServiceIT extends AbstractPostgresIT {
 
@@ -180,11 +183,128 @@ class BookingServiceIT extends AbstractPostgresIT {
                 .extracting("code").isEqualTo(ErrorCode.ROOM_ALREADY_BOOKED);
     }
 
+    // ---------------------------------------------------------------- edit
+
+    @Test
+    @DisplayName("20. Valid edit -> 200, new times saved, version goes up")
+    void editValid() {
+        Booking booking = saveBooking(14, 0, 15, 0, BookingStatus.APPROVED);
+        // Read it now: the service changes this same object
+        long oldVersion = booking.getVersion();
+
+        BookingResponse edited = service.update(booking.getId(),
+                update(roomA, at(15, 0), at(16, 30), "Planning", oldVersion), member.getId());
+
+        assertThat(edited.startAt()).isEqualTo(at(15, 0));
+        assertThat(edited.endAt()).isEqualTo(at(16, 30));
+        assertThat(edited.purpose()).isEqualTo("Planning");
+        assertThat(edited.version()).isEqualTo(oldVersion + 1);
+        Booking saved = bookings.findById(booking.getId()).orElseThrow();
+        assertThat(saved.getStartAt()).isAtSameInstantAs(at(15, 0));
+        assertThat(saved.getEndAt()).isAtSameInstantAs(at(16, 30));
+    }
+
+    @Test
+    @DisplayName("21. Same slot, only purpose changes -> saved, the booking doesn't clash with itself")
+    void editSameSlot() {
+        Booking booking = saveBooking(14, 0, 15, 0, BookingStatus.APPROVED);
+
+        BookingResponse edited = service.update(booking.getId(),
+                update(roomA, at(14, 0), at(15, 0), "New purpose", booking.getVersion()), member.getId());
+
+        assertThat(edited.purpose()).isEqualTo("New purpose");
+    }
+
+    @Test
+    @DisplayName("22. Edit into another booking's slot -> ROOM_ALREADY_BOOKED naming that booking")
+    void editIntoClash() {
+        saveBooking(15, 0, 16, 0, BookingStatus.APPROVED);
+        Booking booking = saveBooking(14, 0, 15, 0, BookingStatus.APPROVED);
+
+        assertThatThrownBy(() -> service.update(booking.getId(),
+                update(roomA, at(14, 30), at(15, 30), "Meeting", booking.getVersion()), member.getId()))
+                .isInstanceOf(ApiException.class)
+                .hasMessage("Room A is booked from 15:00 to 16:00 on 2026-12-28.")
+                .extracting("code").isEqualTo(ErrorCode.ROOM_ALREADY_BOOKED);
+    }
+
+    @Test
+    @DisplayName("23. Edit to 3 hours long -> BOOKING_TOO_LONG")
+    void editBreaksPolicy() {
+        Booking booking = saveBooking(14, 0, 15, 0, BookingStatus.APPROVED);
+
+        assertError(() -> service.update(booking.getId(),
+                        update(roomA, at(13, 0), at(16, 0), "Meeting", booking.getVersion()), member.getId()),
+                ErrorCode.BOOKING_TOO_LONG);
+    }
+
+    @Test
+    @DisplayName("24. Edit with an old version -> CONCURRENT_UPDATE")
+    void editOldVersion() {
+        Booking booking = saveBooking(14, 0, 15, 0, BookingStatus.APPROVED);
+
+        assertError(() -> service.update(booking.getId(),
+                        update(roomA, at(15, 0), at(16, 0), "Meeting", booking.getVersion() - 1), member.getId()),
+                ErrorCode.CONCURRENT_UPDATE);
+    }
+
+    @Test
+    @DisplayName("25. Edit or cancel an id that doesn't exist -> NOT_FOUND")
+    void unknownBooking() {
+        assertError(() -> service.update(999_999L,
+                update(roomA, at(15, 0), at(16, 0), "Meeting", 0L), member.getId()), ErrorCode.NOT_FOUND);
+        assertError(() -> service.cancel(999_999L, new CancelBookingRequest(null, 0L), member.getId()),
+                ErrorCode.NOT_FOUND);
+    }
+
+    // ---------------------------------------------------------------- cancel
+
+    @Test
+    @DisplayName("27. Cancel -> CANCELLED; cancelled by, cancelled at and reason are saved")
+    void cancelValid() {
+        Booking booking = saveBooking(14, 0, 15, 0, BookingStatus.APPROVED);
+
+        BookingResponse cancelled = service.cancel(booking.getId(),
+                new CancelBookingRequest(" Plans changed ", booking.getVersion()), member.getId());
+
+        assertThat(cancelled.status()).isEqualTo(BookingStatus.CANCELLED);
+        Booking saved = bookings.findById(booking.getId()).orElseThrow();
+        assertThat(saved.getCancelReason()).isEqualTo("Plans changed");
+        assertThat(saved.getCancelledBy().getId()).isEqualTo(member.getId());
+        assertThat(saved.getCancelledAt()).isAtSameInstantAs(at(10, 0));
+    }
+
+    @Test
+    @DisplayName("28. After a cancel, a new booking for the same slot is saved")
+    void cancelFreesSlot() {
+        Booking booking = saveBooking(14, 0, 15, 0, BookingStatus.APPROVED);
+        service.cancel(booking.getId(), new CancelBookingRequest(null, booking.getVersion()), member.getId());
+
+        BookingResponse created = service.create(request(roomA, at(14, 0), at(15, 0), 5, null), member.getId());
+
+        assertThat(created.id()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("29. Cancel with an old version -> CONCURRENT_UPDATE")
+    void cancelOldVersion() {
+        Booking booking = saveBooking(14, 0, 15, 0, BookingStatus.APPROVED);
+
+        assertError(() -> service.cancel(booking.getId(),
+                        new CancelBookingRequest(null, booking.getVersion() - 1), member.getId()),
+                ErrorCode.CONCURRENT_UPDATE);
+    }
+
     // ---------------------------------------------------------------- helpers
 
-    private void saveBooking(int startHour, int startMinute, int endHour, int endMinute, BookingStatus status) {
-        bookings.saveAndFlush(new Booking(roomA, member, null, "Meeting", 5,
+    private Booking saveBooking(int startHour, int startMinute, int endHour, int endMinute, BookingStatus status) {
+        return bookings.saveAndFlush(new Booking(roomA, member, null, "Meeting", 5,
                 at(startHour, startMinute), at(endHour, endMinute), status));
+    }
+
+    private static UpdateBookingRequest update(Room room, OffsetDateTime startAt, OffsetDateTime endAt,
+                                               String purpose, long version) {
+        return new UpdateBookingRequest(room.getId(), startAt, endAt, purpose, 5, null, version);
     }
 
     private static CreateBookingRequest request(Room room, OffsetDateTime startAt, OffsetDateTime endAt,

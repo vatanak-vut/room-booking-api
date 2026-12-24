@@ -46,7 +46,7 @@ public class BookingPolicy {
         }
 
         // 2. Both ends on a slot step, with no seconds
-        if (!isOnSlot(start) || !isOnSlot(end)) {
+        if (!isOnSlot(start, properties.slotMinutes()) || !isOnSlot(end, properties.slotMinutes())) {
             throw new ApiException(ErrorCode.INVALID_TIME_STEP,
                     "Start and end must be on a " + properties.slotMinutes() + "-minute step, e.g. 09:00 or 09:30.");
         }
@@ -85,10 +85,10 @@ public class BookingPolicy {
                 && !end.toLocalTime().isAfter(properties.closeTime());
     }
 
-    /** True for times like 09:00:00 or 09:30:00 when slotMinutes is 30. */
-    private boolean isOnSlot(ZonedDateTime time) {
+    // True for 09:00 or 09:30 when slotMinutes is 30; BookingAccess uses it too
+    static boolean isOnSlot(ZonedDateTime time, int slotMinutes) {
         int minuteOfDay = time.getHour() * 60 + time.getMinute();
-        return minuteOfDay % properties.slotMinutes() == 0
+        return minuteOfDay % slotMinutes == 0
                 && time.getSecond() == 0
                 && time.getNano() == 0;
     }

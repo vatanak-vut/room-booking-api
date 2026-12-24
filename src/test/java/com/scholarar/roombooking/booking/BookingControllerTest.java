@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -102,5 +103,51 @@ class BookingControllerTest {
                 .andExpect(status().isCreated());
 
         verify(service).create(any(), eq(7L));
+    }
+
+    @Test
+    @DisplayName("PUT and cancel pass the booking id and the token's user to the service")
+    void editAndCancelUseToken() throws Exception {
+        when(service.update(eq(42L), any(), eq(7L))).thenReturn(BOOKING);
+        when(service.cancel(eq(42L), any(), eq(7L))).thenReturn(BOOKING);
+
+        mvc.perform(put("/api/bookings/42").with(DARA).contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY.replace("}", ", \"version\": 0}")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(42));
+        mvc.perform(post("/api/bookings/42/cancel").with(DARA).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"version\": 0}"))
+                .andExpect(status().isOk());
+
+        verify(service).update(eq(42L), any(), eq(7L));
+        verify(service).cancel(eq(42L), any(), eq(7L));
+    }
+
+    @Test
+    @DisplayName("26. PUT and cancel with no token -> 401 UNAUTHORIZED")
+    void editAndCancelNeedToken() throws Exception {
+        mvc.perform(put("/api/bookings/42").contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY.replace("}", ", \"version\": 0}")))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+        mvc.perform(post("/api/bookings/42/cancel").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"version\": 0}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    @DisplayName("30. Cancel with a reason over 255 characters -> 400 VALIDATION_FAILED")
+    void cancelReasonTooLong() throws Exception {
+        String body = "{\"reason\": \"" + "x".repeat(256) + "\", \"version\": 0}";
+
+        mvc.perform(post("/api/bookings/42/cancel").with(DARA).contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+
+        verifyNoInteractions(service);
     }
 }

@@ -28,6 +28,7 @@ public enum ErrorCode {
     // 409 — clashes with data that already exists
     ROOM_ALREADY_BOOKED(409),
     BOOKING_ALREADY_STARTED(409),
+    BOOKING_NOT_ACTIVE(409),
     ROOM_HAS_FUTURE_BOOKINGS(409),
     CONCURRENT_UPDATE(409),
     EMAIL_TAKEN(409),

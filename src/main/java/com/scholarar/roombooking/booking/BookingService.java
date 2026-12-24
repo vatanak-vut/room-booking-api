@@ -1,6 +1,7 @@
 package com.scholarar.roombooking.booking;
 
 import java.time.Clock;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -11,7 +12,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.scholarar.roombooking.booking.dto.BookingResponse;
+import com.scholarar.roombooking.booking.dto.CancelBookingRequest;
 import com.scholarar.roombooking.booking.dto.CreateBookingRequest;
+import com.scholarar.roombooking.booking.dto.UpdateBookingRequest;
+import com.scholarar.roombooking.booking.policy.BookingAccess;
 import com.scholarar.roombooking.booking.policy.BookingPolicy;
 import com.scholarar.roombooking.common.error.ApiException;
 import com.scholarar.roombooking.common.error.ErrorCode;
@@ -30,36 +34,84 @@ public class BookingService {
     private final RoomRepository rooms;
     private final UserRepository users;
     private final BookingPolicy policy;
+    private final BookingAccess access;
     private final Clock clock;
 
     public BookingService(BookingRepository bookings, RoomRepository rooms, UserRepository users,
-                          BookingPolicy policy, Clock clock) {
+                          BookingPolicy policy, BookingAccess access, Clock clock) {
         this.bookings = bookings;
         this.rooms = rooms;
         this.users = users;
         this.policy = policy;
+        this.access = access;
         this.clock = clock;
     }
 
     public BookingResponse create(CreateBookingRequest request, Long userId) {
-        Room room = rooms.findById(request.roomId())
-                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND,
-                        "Room " + request.roomId() + " does not exist."));
-        if (!room.isActive()) {
-            throw new ApiException(ErrorCode.ROOM_INACTIVE, room.getName() + " is switched off and can't be booked.");
-        }
-
-        policy.check(request.startAt(), request.endAt(), request.attendees(), room.getCapacity());
-
-        List<Booking> clashes = bookings.findOverlaps(room.getId(), request.startAt(), request.endAt(), null);
-        if (!clashes.isEmpty()) {
-            throw new ApiException(ErrorCode.ROOM_ALREADY_BOOKED, clashMessage(room, clashes.getFirst()));
-        }
+        Room room = checkRoomAndTime(request.roomId(), request.startAt(), request.endAt(),
+                request.attendees(), null);
 
         Booking booking = new Booking(room, findUser(userId), blankToNull(request.bookedFor()),
                 request.purpose().strip(), request.attendees(), request.startAt(), request.endAt(),
                 BookingStatus.APPROVED);
         return BookingResponse.from(save(booking), clock.getZone());
+    }
+
+    public BookingResponse update(Long id, UpdateBookingRequest request, Long userId) {
+        Booking booking = findBooking(id);
+        access.checkCanEdit(booking, findUser(userId), request);
+        checkVersion(booking, request.version());
+
+        // A started booking can only be shortened (A48), which can't break a rule or clash
+        Room room = access.hasStarted(booking)
+                ? booking.getRoom()
+                : checkRoomAndTime(request.roomId(), request.startAt(), request.endAt(),
+                        request.attendees(), booking.getId());
+
+        booking.update(room, blankToNull(request.bookedFor()), request.purpose().strip(),
+                request.attendees(), request.startAt(), request.endAt());
+        return BookingResponse.from(save(booking), clock.getZone());
+    }
+
+    public BookingResponse cancel(Long id, CancelBookingRequest request, Long userId) {
+        Booking booking = findBooking(id);
+        User actor = findUser(userId);
+        access.checkCanCancel(booking, actor, request.reason());
+        checkVersion(booking, request.version());
+
+        booking.cancel(actor, blankToNull(request.reason()), OffsetDateTime.now(clock));
+        return BookingResponse.from(save(booking), clock.getZone());
+    }
+
+    // Shared by create and edit; excludeId stops an edited booking clashing with itself
+    private Room checkRoomAndTime(Long roomId, OffsetDateTime startAt, OffsetDateTime endAt,
+                                  int attendees, Long excludeId) {
+        Room room = rooms.findById(roomId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Room " + roomId + " does not exist."));
+        if (!room.isActive()) {
+            throw new ApiException(ErrorCode.ROOM_INACTIVE, room.getName() + " is switched off and can't be booked.");
+        }
+
+        policy.check(startAt, endAt, attendees, room.getCapacity());
+
+        List<Booking> clashes = bookings.findOverlaps(room.getId(), startAt, endAt, excludeId);
+        if (!clashes.isEmpty()) {
+            throw new ApiException(ErrorCode.ROOM_ALREADY_BOOKED, clashMessage(room, clashes.getFirst()));
+        }
+        return room;
+    }
+
+    // @Version only catches clashes inside one transaction; the client's copy may already be old (A16)
+    private static void checkVersion(Booking booking, long version) {
+        if (booking.getVersion() != version) {
+            throw new ApiException(ErrorCode.CONCURRENT_UPDATE,
+                    "Someone else changed this booking first. Reload and try again.");
+        }
+    }
+
+    private Booking findBooking(Long id) {
+        return bookings.findById(id)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Booking " + id + " does not exist."));
     }
 
     // Map the database overlap error to ROOM_ALREADY_BOOKED (A11, A46)

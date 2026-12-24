@@ -11,9 +11,9 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: `POST /api/bookings` (A45–A47); a race caught by the database also gives `ROOM_ALREADY_BOOKED`. `mvn verify` runs 119 tests.
-- Next: Phase 5, edit / cancel with ownership rules (A5, A19, A25).
-- Open question: where `BookingAccess` lives and how edit reuses the create checks; agree before coding.
+- Done: `PUT /api/bookings/{id}` and `POST /api/bookings/{id}/cancel` with `BookingAccess` (A48–A50). `mvn verify` runs 150 tests.
+- Next: Phase 5, booking lists (A20, A26).
+- Open question: page shape for lists (Spring `Page` JSON or our own small record); agree before coding.
 
 ## ✅ Phase 0 — Design
 - [x] Business flow and rules (docs/assumptions.md)
@@ -51,7 +51,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 
 ## Phase 5 — Bookings API
 - [x] Create booking: policy + overlap check + database error mapping
-- [ ] Edit / cancel with ownership rules (A5, A19, A25)
+- [x] Edit / cancel with ownership rules (A5, A19, A25, A48–A50)
 - [ ] Booking lists (A20, A26)
 - [ ] Day schedule: all rooms and their bookings for one day *(proposed)*
 

@@ -84,6 +84,23 @@ public class Booking {
         this.status = status;
     }
 
+    public void update(Room room, String bookedFor, String purpose, int attendees,
+                       OffsetDateTime startAt, OffsetDateTime endAt) {
+        this.room = room;
+        this.bookedFor = bookedFor;
+        this.purpose = purpose;
+        this.attendees = attendees;
+        this.startAt = startAt;
+        this.endAt = endAt;
+    }
+
+    public void cancel(User cancelledBy, String reason, OffsetDateTime cancelledAt) {
+        this.status = BookingStatus.CANCELLED;
+        this.cancelledBy = cancelledBy;
+        this.cancelReason = reason;
+        this.cancelledAt = cancelledAt;
+    }
+
     public Long getId() {
         return id;
     }
