@@ -59,7 +59,8 @@ BookingController.create(@Valid CreateBookingRequest, currentUser)
        5. database exclusion constraint fails?          → 409 ROOM_ALREADY_BOOKED (general message, A46)
 ```
 
-Edit is the same flow plus `bookingAccess.checkCanModify(booking, user)` and `excludeId = booking.id`.
+Edit is the same flow plus `bookingAccess.checkCanEdit(booking, user, request)` and `excludeId = booking.id`.
+A started booking (admin only) skips steps 1–3: it can only be shortened (A48).
 
 ## What changes when a rule changes
 

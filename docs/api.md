@@ -40,7 +40,7 @@ Times use ISO 8601 with an offset, e.g. `2026-12-28T09:00:00+07:00`.
 | GET | `/api/bookings/{id}` | member | one booking | 200 |
 | POST | `/api/bookings` | member | create a booking (all checks, A3–A4) | 201 |
 | PUT | `/api/bookings/{id}` | owner before start / admin (A5, A19) | edit (checks run again, send `version`) | 200 |
-| POST | `/api/bookings/{id}/cancel` | owner before start / admin | cancel (reason rules: A25) | 200 |
+| POST | `/api/bookings/{id}/cancel` | owner before start / admin | cancel, body `{ reason?, version }` (A25, A50) | 200 |
 | *later* | `/api/bookings/{id}/approve`, `/reject` | approver | only when `approval.mode = MANUAL` | 200 |
 
 ## Example: create a booking
@@ -111,7 +111,8 @@ In query strings, encode the offset's `+` as `%2B`, e.g. `start=2026-12-28T09:00
 | 403 | `USER_INACTIVE` | the account is switched off |
 | 404 | `NOT_FOUND` | the id doesn't exist |
 | 409 | `ROOM_ALREADY_BOOKED` | overlap (Java check or the database constraint, A11) |
-| 409 | `BOOKING_ALREADY_STARTED` | a member tries to edit or cancel after the start (A19) |
+| 409 | `BOOKING_ALREADY_STARTED` | a member tries to edit or cancel after the start (A19), or an admin changes more than the end time (A48) |
+| 409 | `BOOKING_NOT_ACTIVE` | the booking is cancelled, rejected, or already finished (A49) |
 | 409 | `ROOM_HAS_FUTURE_BOOKINGS` | deactivating a room that is still booked (A18) |
 | 409 | `CONCURRENT_UPDATE` | the `version` doesn't match: someone else edited first (A16) |
 | 409 | `EMAIL_TAKEN` / `ROOM_NAME_TAKEN` | unique value already used |
