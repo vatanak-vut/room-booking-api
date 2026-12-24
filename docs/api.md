@@ -35,9 +35,9 @@ Times use ISO 8601 with an offset, e.g. `2026-12-28T09:00:00+07:00`.
 ### Bookings
 | Method | Path | Who | What | Success |
 |---|---|---|---|---|
-| GET | `/api/bookings?from=&to=&roomId=&status=` | member | all bookings in a range of at most 31 days (A20) | 200 |
-| GET | `/api/bookings/mine?upcoming=true` | member | bookings I made | 200 |
-| GET | `/api/bookings/{id}` | member | one booking | 200 |
+| GET | `/api/bookings?from=&to=&roomId=&status=&page=&size=` | member | bookings that overlap a range of at most 31 days; active only unless `status` is sent (A20, A51, A52) | 200 |
+| GET | `/api/bookings/mine?upcoming=true&page=&size=` | member | bookings I made, every status (A53) | 200 |
+| GET | `/api/bookings/{id}` | member | one booking (A53) | 200 |
 | POST | `/api/bookings` | member | create a booking (all checks, A3–A4) | 201 |
 | PUT | `/api/bookings/{id}` | owner before start / admin (A5, A19) | edit (checks run again, send `version`) | 200 |
 | POST | `/api/bookings/{id}/cancel` | owner before start / admin | cancel, body `{ reason?, version }` (A25, A50) | 200 |
