@@ -11,9 +11,9 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: first admin from settings (A23), created on startup only when the users table is empty. `mvn verify` runs 88 tests.
-- Next: user admin endpoints (create, list, edit role, activate/deactivate), ADMIN only.
-- Open question: the user endpoint design (fields, who may change what) needs agreeing first.
+- Done: user admin endpoints (A42–A44); the last active admin can't be demoted or switched off. `mvn verify` runs 106 tests.
+- Next: Phase 5, create booking (policy + overlap check + database error mapping).
+- Open question: none yet; agree the create-booking flow before coding.
 
 ## ✅ Phase 0 — Design
 - [x] Business flow and rules (docs/assumptions.md)
@@ -44,10 +44,10 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Room create/edit/list, activate/deactivate (A18)
 - [x] Available rooms search ("what's free at 14:00?")
 
-## Phase 4 — Users and login
+## ✅ Phase 4 — Users and login
 - [x] Spring Security, BCrypt, JWT login (A12, A24, A38–A41)
 - [x] First admin from settings (A23)
-- [ ] User admin endpoints, roles
+- [x] User admin endpoints, roles (A42–A44)
 
 ## Phase 5 — Bookings API
 - [ ] Create booking: policy + overlap check + database error mapping

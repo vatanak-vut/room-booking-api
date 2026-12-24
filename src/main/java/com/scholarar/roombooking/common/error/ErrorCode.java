@@ -31,7 +31,8 @@ public enum ErrorCode {
     ROOM_HAS_FUTURE_BOOKINGS(409),
     CONCURRENT_UPDATE(409),
     EMAIL_TAKEN(409),
-    ROOM_NAME_TAKEN(409);
+    ROOM_NAME_TAKEN(409),
+    LAST_ADMIN(409);
 
     private final int httpStatus;
 

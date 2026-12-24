@@ -1,0 +1,92 @@
+package com.scholarar.roombooking.user;
+
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.scholarar.roombooking.common.error.ApiException;
+import com.scholarar.roombooking.common.error.ErrorCode;
+import com.scholarar.roombooking.common.web.PageResponse;
+import com.scholarar.roombooking.user.dto.CreateUserRequest;
+import com.scholarar.roombooking.user.dto.ResetPasswordRequest;
+import com.scholarar.roombooking.user.dto.UpdateUserRequest;
+import com.scholarar.roombooking.user.dto.UserResponse;
+
+@Service
+@Transactional
+public class UserService {
+
+    private final UserRepository users;
+    private final PasswordEncoder passwordEncoder;
+    private final int minPasswordLength;
+
+    // Same minimum as the first admin (A23, A42)
+    public UserService(UserRepository users, PasswordEncoder passwordEncoder, FirstAdminProperties settings) {
+        this.users = users;
+        this.passwordEncoder = passwordEncoder;
+        this.minPasswordLength = settings.minPasswordLength();
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<UserResponse> list(Boolean active, Pageable pageable) {
+        var page = active == null ? users.findAll(pageable) : users.findByActive(active, pageable);
+        return PageResponse.from(page.map(UserResponse::from));
+    }
+
+    public UserResponse create(CreateUserRequest request) {
+        checkPassword(request.password());
+        String email = User.normalizeEmail(request.email());
+        if (users.existsByEmail(email)) {
+            throw new ApiException(ErrorCode.EMAIL_TAKEN, "A user with email " + email + " already exists.");
+        }
+        User user = new User(request.fullName().strip(), email, passwordEncoder.encode(request.password()),
+                request.role());
+        return UserResponse.from(users.saveAndFlush(user));
+    }
+
+    public UserResponse update(Long id, UpdateUserRequest request) {
+        User user = findUser(id);
+        Role newRole = request.role() != null ? request.role() : user.getRole();
+        boolean newActive = request.active() != null ? request.active() : user.isActive();
+        checkNotLastAdmin(user, newRole, newActive);
+
+        if (request.fullName() != null) {
+            user.setFullName(request.fullName().strip());
+        }
+        user.setRole(newRole);
+        user.setActive(newActive);
+        return UserResponse.from(users.saveAndFlush(user));
+    }
+
+    public void resetPassword(Long id, ResetPasswordRequest request) {
+        User user = findUser(id);
+        checkPassword(request.password());
+        user.setPasswordHash(passwordEncoder.encode(request.password()));
+    }
+
+    // A43: refuse a change that would leave no active ADMIN
+    private void checkNotLastAdmin(User user, Role newRole, boolean newActive) {
+        boolean isAdminNow = user.getRole() == Role.ADMIN && user.isActive();
+        boolean staysAdmin = newRole == Role.ADMIN && newActive;
+        if (!isAdminNow || staysAdmin) {
+            return;
+        }
+        if (users.countByRoleAndActiveTrue(Role.ADMIN) <= 1) {
+            throw new ApiException(ErrorCode.LAST_ADMIN,
+                    user.getFullName() + " is the last active admin. Make someone else an admin first.");
+        }
+    }
+
+    private void checkPassword(String password) {
+        if (password.length() < minPasswordLength) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED,
+                    "Password must be at least " + minPasswordLength + " characters.");
+        }
+    }
+
+    private User findUser(Long id) {
+        return users.findById(id)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "User " + id + " does not exist."));
+    }
+}
