@@ -56,6 +56,7 @@ Request `POST /api/bookings`
   "bookedFor": "Sokha (Counselling team)"
 }
 ```
+`bookedFor` is optional; leave it out when the booking is for yourself (A47).
 
 Response `201 Created`
 ```json

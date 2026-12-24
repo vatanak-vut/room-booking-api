@@ -17,7 +17,7 @@ src/main/java/com/scholarar/roombooking/
     policy/     BookingProperties  (@ConfigurationProperties "booking.*")
                 BookingPolicy      (time rules + capacity, no database)
                 BookingAccess      (who can edit / cancel: A5, A19, A25)
-    approval/   ApprovalRule (interface), AutoApprovalRule, ManualApprovalRule (A2)
+    approval/   later, with MANUAL mode: ApprovalRule, AutoApprovalRule, ManualApprovalRule (A2, A45)
   notification/ Notifier (interface), TelegramNotifier (A9): posts after the booking is saved
 
 src/main/resources/
@@ -42,7 +42,7 @@ call booking internals by accident.
 | **DTO** | "Is the input well-formed?": `@NotNull`, `@Positive`, `@Size` | rules that need data, settings, or the user |
 | **Service** | Runs the use case in one transaction: load → check → save. Translates errors | HTTP details |
 | **BookingPolicy / BookingAccess** | "Is this booking allowed?": pure rules using `BookingProperties` + `Clock` | database access |
-| **Repository** | Asks questions: `existsOverlap(roomId, start, end, excludeId)` | decisions |
+| **Repository** | Asks questions: `findOverlaps(roomId, start, end, excludeId)` | decisions |
 | **Database** | Final safety net: exclusion constraint (A11), foreign keys, checks | — |
 
 ## Create booking flow
@@ -54,10 +54,9 @@ BookingController.create(@Valid CreateBookingRequest, currentUser)
           room inactive?                                → 400 ROOM_INACTIVE
        2. bookingPolicy.check(start, end, attendees, room.getCapacity())
                                                         → 400 first failed rule, in A31 order
-       3. bookingRepository.existsOverlap(...)          → 409 ROOM_ALREADY_BOOKED
-       4. status = approvalRule.initialStatus()         (AUTO → APPROVED)
-       5. save
-       6. database exclusion constraint fails?          → 409 ROOM_ALREADY_BOOKED (same message)
+       3. bookingRepository.findOverlaps(...)           → 409 ROOM_ALREADY_BOOKED (names the clash, A46)
+       4. save as APPROVED                              (A45)
+       5. database exclusion constraint fails?          → 409 ROOM_ALREADY_BOOKED (general message, A46)
 ```
 
 Edit is the same flow plus `bookingAccess.checkCanModify(booking, user)` and `excludeId = booking.id`.
