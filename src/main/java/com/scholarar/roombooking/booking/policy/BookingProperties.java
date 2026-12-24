@@ -18,6 +18,7 @@ public record BookingProperties(
         @DateTimeFormat(pattern = "HH:mm") LocalTime closeTime,
         int slotMinutes,
         Duration maxDuration,
-        int maxDaysAhead
+        int maxDaysAhead,
+        int maxListDays
 ) {
 }

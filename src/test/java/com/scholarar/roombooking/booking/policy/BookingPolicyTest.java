@@ -15,6 +15,8 @@ import java.time.ZonedDateTime;
 import java.util.EnumSet;
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -40,7 +42,8 @@ class BookingPolicyTest {
             LocalTime.of(17, 0),
             30,
             Duration.ofHours(2),
-            30);
+            30,
+            31);
 
     private final BookingPolicy policy = new BookingPolicy(properties, NOW);
 
@@ -131,6 +134,34 @@ class BookingPolicyTest {
                  ErrorCode expected) {
         ApiException error = assertThrows(ApiException.class,
                 () -> policy.check(start, end, attendees, seats));
+
+        assertEquals(expected, error.getCode());
+    }
+
+    // ---------------------------------------------------------------- list range (A51)
+
+    @Test
+    @DisplayName("L8. Range of exactly 31 days is allowed")
+    void listRangeExactly31Days() {
+        OffsetDateTime from = at(2026, 12, 1, 0, 0);
+
+        assertDoesNotThrow(() -> policy.checkListRange(from, from.plusDays(31)));
+    }
+
+    // Columns: name, from, to, expected error code.
+    static Stream<Arguments> refusedListRanges() {
+        OffsetDateTime from = at(2026, 12, 1, 0, 0);
+        return Stream.of(
+                Arguments.of("L8. 31 days and 30 minutes", from, from.plusDays(31).plusMinutes(30),
+                        ErrorCode.DATE_RANGE_TOO_LARGE),
+                Arguments.of("L9. 'to' equal to 'from'", from, from, ErrorCode.INVALID_TIME_RANGE),
+                Arguments.of("L9. 'to' before 'from'", from, from.minusHours(1), ErrorCode.INVALID_TIME_RANGE));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("refusedListRanges")
+    void refusedListRange(String name, OffsetDateTime from, OffsetDateTime to, ErrorCode expected) {
+        ApiException error = assertThrows(ApiException.class, () -> policy.checkListRange(from, to));
 
         assertEquals(expected, error.getCode());
     }

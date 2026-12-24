@@ -8,6 +8,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +23,7 @@ import com.scholarar.roombooking.booking.policy.BookingAccess;
 import com.scholarar.roombooking.booking.policy.BookingPolicy;
 import com.scholarar.roombooking.common.error.ApiException;
 import com.scholarar.roombooking.common.error.ErrorCode;
+import com.scholarar.roombooking.common.web.PageResponse;
 import com.scholarar.roombooking.room.Room;
 import com.scholarar.roombooking.room.RoomRepository;
 import com.scholarar.roombooking.user.User;
@@ -29,6 +34,7 @@ import com.scholarar.roombooking.user.UserRepository;
 public class BookingService {
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
+    private static final List<BookingStatus> ACTIVE = List.of(BookingStatus.PENDING, BookingStatus.APPROVED);
 
     private final BookingRepository bookings;
     private final RoomRepository rooms;
@@ -81,6 +87,43 @@ public class BookingService {
 
         booking.cancel(actor, blankToNull(request.reason()), OffsetDateTime.now(clock));
         return BookingResponse.from(save(booking), clock.getZone());
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<BookingResponse> list(OffsetDateTime from, OffsetDateTime to, Long roomId,
+                                              BookingStatus status, Pageable pageable) {
+        policy.checkListRange(from, to);
+        List<BookingStatus> statuses = status == null ? ACTIVE : List.of(status);
+
+        // The query sets the order (A51), so drop any sort the client sent
+        Page<Booking> page = bookings.findInRange(from, to, roomId, statuses, pageOnly(pageable));
+        return PageResponse.from(page.map(this::toResponse));
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<BookingResponse> mine(Long userId, boolean upcoming, Pageable pageable) {
+        // Upcoming -> soonest first, past -> newest first (A53, tests L13 and L14)
+        Sort sort = upcoming ? Sort.by("startAt").ascending() : Sort.by("startAt").descending();
+
+        Pageable sorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        Page<Booking> page = upcoming
+                ? bookings.findByBookedByIdAndEndAtAfter(userId, now, sorted)
+                : bookings.findByBookedByIdAndEndAtLessThanEqual(userId, now, sorted);
+        return PageResponse.from(page.map(this::toResponse));
+    }
+
+    @Transactional(readOnly = true)
+    public BookingResponse get(Long id) {
+        return toResponse(findBooking(id));
+    }
+
+    private BookingResponse toResponse(Booking booking) {
+        return BookingResponse.from(booking, clock.getZone());
+    }
+
+    private static Pageable pageOnly(Pageable pageable) {
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
     }
 
     // Shared by create and edit; excludeId stops an edited booking clashing with itself

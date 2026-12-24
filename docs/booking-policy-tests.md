@@ -48,6 +48,17 @@ Cases marked ✏️ were changed when closing moved from 17:30 to 17:00 and the 
 **Not a BookingPolicy test:** 0 or negative attendees. That's the input's *shape*, so the DTO
 checks it with `@Positive` (A28).
 
+## List range: `checkListRange(from, to)` (A51)
+Used by `GET /api/bookings`, not by booking. `to` not after `from` → `INVALID_TIME_RANGE`;
+then over `booking.max-list-days` (31) → `DATE_RANGE_TOO_LARGE`.
+
+| # | from → to | Expected |
+|---|---|---|
+| L8 ✅ | 1 Dec 00:00 → +31 days | allowed |
+| L8 ✅ | 1 Dec 00:00 → +31 days 30 min | `DATE_RANGE_TOO_LARGE` |
+| L9 ✅ | 1 Dec 00:00 → 1 Dec 00:00 | `INVALID_TIME_RANGE` |
+| L9 ✅ | 1 Dec 00:00 → 30 Nov 23:00 | `INVALID_TIME_RANGE` |
+
 ## Check order (A31)
 When a booking breaks several rules, the policy stops at the **first** one, in this order:
 

@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -14,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,6 +29,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import com.scholarar.roombooking.auth.WithAppSecurity;
 import com.scholarar.roombooking.booking.dto.BookingResponse;
+import com.scholarar.roombooking.common.web.PageResponse;
 
 // HTTP only: the service is a mock, so no database is needed.
 @WebMvcTest(BookingController.class)
@@ -136,6 +139,74 @@ class BookingControllerTest {
                 .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
 
         verifyNoInteractions(service);
+    }
+
+    // ---------------------------------------------------------------- lists (A51-A53)
+
+    @Test
+    @DisplayName("GET list -> 200, PageResponse shape, times and filters reach the service")
+    void listValid() throws Exception {
+        when(service.list(any(), any(), eq(3L), eq(BookingStatus.CANCELLED), any()))
+                .thenReturn(new PageResponse<>(List.of(BOOKING), 0, 20, 1, 1));
+
+        mvc.perform(get("/api/bookings").with(DARA)
+                        .param("from", "2026-12-28T08:00:00+07:00")
+                        .param("to", "2026-12-29T08:00:00+07:00")
+                        .param("roomId", "3")
+                        .param("status", "CANCELLED"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(42))
+                .andExpect(jsonPath("$.totalElements").value(1));
+
+        verify(service).list(eq(OffsetDateTime.parse("2026-12-28T08:00:00+07:00")),
+                eq(OffsetDateTime.parse("2026-12-29T08:00:00+07:00")), eq(3L), eq(BookingStatus.CANCELLED), any());
+    }
+
+    @Test
+    @DisplayName("L10. GET list with no 'from' or no 'to' -> 400 VALIDATION_FAILED, service never called")
+    void listNeedsFromAndTo() throws Exception {
+        mvc.perform(get("/api/bookings").with(DARA).param("to", "2026-12-29T08:00:00+07:00"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+        mvc.perform(get("/api/bookings").with(DARA).param("from", "2026-12-28T08:00:00+07:00"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    @DisplayName("L11. GET list, mine and one booking with no token -> 401 UNAUTHORIZED")
+    void readsNeedToken() throws Exception {
+        mvc.perform(get("/api/bookings").param("from", "2026-12-28T08:00:00+07:00")
+                        .param("to", "2026-12-29T08:00:00+07:00"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/bookings/mine")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/bookings/42")).andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    @DisplayName("GET mine -> uses the token's user, upcoming=true by default")
+    void mineUsesTokenAndDefault() throws Exception {
+        when(service.mine(eq(7L), eq(true), any())).thenReturn(new PageResponse<>(List.of(BOOKING), 0, 20, 1, 1));
+
+        mvc.perform(get("/api/bookings/mine").with(DARA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(42));
+
+        verify(service).mine(eq(7L), eq(true), any());
+    }
+
+    @Test
+    @DisplayName("GET one booking -> 200 with the booking")
+    void getOne() throws Exception {
+        when(service.get(42L)).thenReturn(BOOKING);
+
+        mvc.perform(get("/api/bookings/42").with(DARA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(42));
     }
 
     @Test

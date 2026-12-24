@@ -20,6 +20,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import com.scholarar.roombooking.AbstractPostgresIT;
@@ -32,6 +33,7 @@ import com.scholarar.roombooking.booking.policy.BookingPolicy;
 import com.scholarar.roombooking.booking.policy.BookingProperties;
 import com.scholarar.roombooking.common.error.ApiException;
 import com.scholarar.roombooking.common.error.ErrorCode;
+import com.scholarar.roombooking.common.web.PageResponse;
 import com.scholarar.roombooking.room.Room;
 import com.scholarar.roombooking.room.RoomRepository;
 import com.scholarar.roombooking.user.Role;
@@ -293,6 +295,68 @@ class BookingServiceIT extends AbstractPostgresIT {
         assertError(() -> service.cancel(booking.getId(),
                         new CancelBookingRequest(null, booking.getVersion() - 1), member.getId()),
                 ErrorCode.CONCURRENT_UPDATE);
+    }
+
+    // ---------------------------------------------------------------- lists (A51-A53)
+
+    @Test
+    @DisplayName("L4. List with no status -> only active bookings (A52)")
+    void listDefaultsToActive() {
+        Booking approved = saveBooking(11, 0, 12, 0, BookingStatus.APPROVED);
+        saveBooking(14, 0, 15, 0, BookingStatus.CANCELLED);
+
+        PageResponse<BookingResponse> page = service.list(at(8, 0), at(17, 0), null, null, PageRequest.of(0, 20));
+
+        assertThat(page.content()).extracting(BookingResponse::id).containsExactly(approved.getId());
+    }
+
+    @Test
+    @DisplayName("L8. List over 31 days -> DATE_RANGE_TOO_LARGE")
+    void listRangeTooLarge() {
+        assertError(() -> service.list(at(8, 0), at(8, 0).plusDays(32), null, null, PageRequest.of(0, 20)),
+                ErrorCode.DATE_RANGE_TOO_LARGE);
+    }
+
+    @Test
+    @DisplayName("L13. Mine upcoming -> running now first, then soonest")
+    void mineUpcomingSoonestFirst() {
+        Booking later = saveBooking(14, 0, 15, 0, BookingStatus.APPROVED);
+        Booking soon = saveBooking(11, 0, 12, 0, BookingStatus.APPROVED);
+        Booking running = saveBooking(9, 30, 10, 30, BookingStatus.APPROVED);
+
+        PageResponse<BookingResponse> page = service.mine(member.getId(), true, PageRequest.of(0, 20));
+
+        assertThat(page.content()).extracting(BookingResponse::id)
+                .containsExactly(running.getId(), soon.getId(), later.getId());
+    }
+
+    @Test
+    @DisplayName("L14. Mine past -> newest first")
+    void minePastNewestFirst() {
+        Booking older = saveBooking(8, 0, 9, 0, BookingStatus.APPROVED);
+        Booking newer = saveBooking(9, 0, 10, 0, BookingStatus.APPROVED);
+
+        PageResponse<BookingResponse> page = service.mine(member.getId(), false, PageRequest.of(0, 20));
+
+        assertThat(page.content()).extracting(BookingResponse::id).containsExactly(newer.getId(), older.getId());
+    }
+
+    @Test
+    @DisplayName("L16. A member can see another person's booking (A20)")
+    void getOthersBooking() {
+        User other = users.save(new User("Sokha", "sokha@example.com", "hash", Role.MEMBER));
+        Booking theirs = bookings.saveAndFlush(new Booking(roomA, other, null, "Meeting", 5,
+                at(14, 0), at(15, 0), BookingStatus.APPROVED));
+
+        BookingResponse found = service.get(theirs.getId());
+
+        assertThat(found.bookedBy().fullName()).isEqualTo("Sokha");
+    }
+
+    @Test
+    @DisplayName("L17. Get an id that doesn't exist -> NOT_FOUND")
+    void getUnknown() {
+        assertError(() -> service.get(999_999L), ErrorCode.NOT_FOUND);
     }
 
     // ---------------------------------------------------------------- helpers

@@ -78,6 +78,17 @@ public class BookingPolicy {
         }
     }
 
+    // Booking lists (A51); exactly the max is allowed
+    public void checkListRange(OffsetDateTime from, OffsetDateTime to) {
+        if (!to.isAfter(from)) {
+            throw new ApiException(ErrorCode.INVALID_TIME_RANGE, "'to' must be after 'from'.");
+        }
+        if (Duration.between(from, to).compareTo(Duration.ofDays(properties.maxListDays())) > 0) {
+            throw new ApiException(ErrorCode.DATE_RANGE_TOO_LARGE,
+                    "A booking list can cover at most " + properties.maxListDays() + " days.");
+        }
+    }
+
     private boolean isInsideOfficeHours(ZonedDateTime start, ZonedDateTime end) {
         return properties.openDays().contains(start.getDayOfWeek())
                 && start.toLocalDate().equals(end.toLocalDate())

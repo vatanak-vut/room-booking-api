@@ -40,7 +40,8 @@ class BookingAccessTest {
             LocalTime.of(17, 0),
             30,
             Duration.ofHours(2),
-            30);
+            30,
+            31);
 
     private final BookingAccess access = new BookingAccess(properties, NOW);
 

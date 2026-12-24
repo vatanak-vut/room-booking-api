@@ -28,6 +28,8 @@ booking:
   slot-minutes: 30
   max-duration: 2h
   max-days-ahead: 30
+  # Longest range one booking list request may cover (A51)
+  max-list-days: 31
 
 # Login (A24, A38). The JWT secret comes from .env (APP_JWT_SECRET).
 auth:
