@@ -104,39 +104,40 @@ class BookingRepositoryIT extends AbstractPostgresIT {
     }
 
     @Nested
-    @DisplayName("existsOverlap query")
-    class ExistsOverlap {
+    @DisplayName("findOverlaps query")
+    class FindOverlaps {
 
         @Test
-        @DisplayName("7. True when an active booking overlaps")
-        void trueWhenOverlap() {
-            save(roomA, 9, 0, 10, 0, BookingStatus.APPROVED);
+        @DisplayName("7. Finds the active booking that overlaps")
+        void findsOverlap() {
+            Booking existing = save(roomA, 9, 0, 10, 0, BookingStatus.APPROVED);
 
-            assertThat(bookings.existsOverlap(roomA.getId(), at(9, 30), at(10, 30), null)).isTrue();
+            assertThat(bookings.findOverlaps(roomA.getId(), at(9, 30), at(10, 30), null))
+                    .extracting(Booking::getId).containsExactly(existing.getId());
         }
 
         @Test
-        @DisplayName("8. False when the booking only touches end to end")
-        void falseWhenTouching() {
+        @DisplayName("8. Empty when the booking only touches end to end")
+        void emptyWhenTouching() {
             save(roomA, 9, 0, 10, 0, BookingStatus.APPROVED);
 
-            assertThat(bookings.existsOverlap(roomA.getId(), at(10, 0), at(11, 0), null)).isFalse();
+            assertThat(bookings.findOverlaps(roomA.getId(), at(10, 0), at(11, 0), null)).isEmpty();
         }
 
         @Test
-        @DisplayName("9. False when the only overlapping booking is cancelled")
-        void falseWhenCancelled() {
+        @DisplayName("9. Empty when the only overlapping booking is cancelled")
+        void emptyWhenCancelled() {
             save(roomA, 9, 0, 10, 0, BookingStatus.CANCELLED);
 
-            assertThat(bookings.existsOverlap(roomA.getId(), at(9, 0), at(10, 0), null)).isFalse();
+            assertThat(bookings.findOverlaps(roomA.getId(), at(9, 0), at(10, 0), null)).isEmpty();
         }
 
         @Test
-        @DisplayName("10. False when the overlapping booking is in another room")
-        void falseForOtherRoom() {
+        @DisplayName("10. Empty when the overlapping booking is in another room")
+        void emptyForOtherRoom() {
             save(roomB, 9, 0, 10, 0, BookingStatus.APPROVED);
 
-            assertThat(bookings.existsOverlap(roomA.getId(), at(9, 0), at(10, 0), null)).isFalse();
+            assertThat(bookings.findOverlaps(roomA.getId(), at(9, 0), at(10, 0), null)).isEmpty();
         }
 
         @Test
@@ -144,7 +145,7 @@ class BookingRepositoryIT extends AbstractPostgresIT {
         void ignoresItselfWhenEditing() {
             Booking existing = save(roomA, 9, 0, 10, 0, BookingStatus.APPROVED);
 
-            assertThat(bookings.existsOverlap(roomA.getId(), at(9, 0), at(10, 30), existing.getId())).isFalse();
+            assertThat(bookings.findOverlaps(roomA.getId(), at(9, 0), at(10, 30), existing.getId())).isEmpty();
         }
     }
 

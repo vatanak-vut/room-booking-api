@@ -17,7 +17,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
 
     Page<Room> findByActive(boolean active, Pageable pageable);
 
-    // Same overlap rule as existsOverlap: touching bookings don't clash
+    // Same overlap rule as findOverlaps: touching bookings don't clash
     @Query("""
             select r from Room r
             where r.active = true
