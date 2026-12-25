@@ -11,9 +11,9 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: booking lists `GET /api/bookings`, `/mine`, `/{id}` (A51–A53). `mvn verify` runs 176 tests.
-- Next: Phase 5, day schedule (all rooms and their bookings for one day).
-- Open question: do we build the day schedule, or is `GET /api/bookings` for one day enough?
+- Done: day schedule `GET /api/schedule` (A54), so Phase 5 is finished. `mvn verify` runs 187 tests.
+- Next: Phase 6, Telegram notifications (`Notifier` + bot).
+- Open question: do we want the morning post with the day's schedule?
 
 ## ✅ Phase 0 — Design
 - [x] Business flow and rules (docs/assumptions.md)
@@ -49,11 +49,11 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] First admin from settings (A23)
 - [x] User admin endpoints, roles (A42–A44)
 
-## Phase 5 — Bookings API
+## ✅ Phase 5 — Bookings API
 - [x] Create booking: policy + overlap check + database error mapping
 - [x] Edit / cancel with ownership rules (A5, A19, A25, A48–A50)
 - [x] Booking lists (A20, A26, A51–A53)
-- [ ] Day schedule: all rooms and their bookings for one day *(proposed)*
+- [x] Day schedule `GET /api/schedule` (A54)
 
 ## Phase 6 — Telegram notifications (A9)
 - [ ] `Notifier` interface + Telegram bot implementation
@@ -78,5 +78,5 @@ Approval mode MANUAL · repeating bookings · public holidays · usage reports f
 - [x] New error code INVALID_TIME_RANGE: kept (A31)
 - [x] Check order: accepted (A31)
 - [x] A booking that starts exactly "now" is allowed (A32)
-- [ ] Day schedule endpoint (Phase 5)
+- [x] Day schedule endpoint: build it (A54)
 - [ ] Morning schedule post (Phase 6)

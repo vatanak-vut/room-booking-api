@@ -1,0 +1,75 @@
+package com.scholarar.roombooking.booking;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.scholarar.roombooking.booking.dto.DayScheduleResponse;
+import com.scholarar.roombooking.booking.dto.DayScheduleResponse.OfficeHours;
+import com.scholarar.roombooking.booking.dto.DayScheduleResponse.RoomSchedule;
+import com.scholarar.roombooking.booking.dto.DayScheduleResponse.ScheduleBooking;
+import com.scholarar.roombooking.booking.policy.BookingProperties;
+import com.scholarar.roombooking.room.Room;
+import com.scholarar.roombooking.room.RoomRepository;
+
+@Service
+@Transactional(readOnly = true)
+public class ScheduleService {
+
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
+    private static final List<BookingStatus> ACTIVE = List.of(BookingStatus.PENDING, BookingStatus.APPROVED);
+
+    private final BookingRepository bookings;
+    private final RoomRepository rooms;
+    private final BookingProperties properties;
+    private final Clock clock;
+
+    public ScheduleService(BookingRepository bookings, RoomRepository rooms, BookingProperties properties,
+                           Clock clock) {
+        this.bookings = bookings;
+        this.rooms = rooms;
+        this.properties = properties;
+        this.clock = clock;
+    }
+
+    public DayScheduleResponse forDay(LocalDate date) {
+        ZoneId zone = clock.getZone();
+        LocalDate day = date != null ? date : LocalDate.now(clock);
+        // Midnight to midnight in Phnom Penh, not UTC (A15)
+        OffsetDateTime from = day.atStartOfDay(zone).toOffsetDateTime();
+        OffsetDateTime to = day.plusDays(1).atStartOfDay(zone).toOffsetDateTime();
+
+        List<Room> activeRooms = rooms.findByActiveTrueOrderByName();
+        // Two queries in total, however many rooms there are
+        List<Booking> dayBookings = bookings.findInRange(from, to, null, ACTIVE, Pageable.unpaged()).getContent();
+
+        return new DayScheduleResponse(day, officeHours(day), groupByRoom(activeRooms, dayBookings, zone));
+    }
+
+    private OfficeHours officeHours(LocalDate day) {
+        if (!properties.openDays().contains(day.getDayOfWeek())) {
+            return null;
+        }
+        return new OfficeHours(properties.openTime().format(TIME), properties.closeTime().format(TIME));
+    }
+
+    // Loop over rooms, not the map, so rooms with no bookings still appear
+    private List<RoomSchedule> groupByRoom(List<Room> activeRooms, List<Booking> dayBookings, ZoneId zone) {
+        Map<Long, List<ScheduleBooking>> byRoomId = dayBookings.stream()
+                .collect(Collectors.groupingBy(booking -> booking.getRoom().getId(),
+                        Collectors.mapping(booking -> ScheduleBooking.from(booking, zone), Collectors.toList())));
+
+        return activeRooms.stream()
+                .map(room -> RoomSchedule.of(room, byRoomId.getOrDefault(room.getId(), List.of())))
+                .toList();
+    }
+}

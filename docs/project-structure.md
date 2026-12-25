@@ -13,7 +13,8 @@ src/main/java/com/scholarar/roombooking/
   auth/         AuthController, AuthService, JwtService, JwtUserConverter, SecurityErrorHandler, SecurityConfig, dto/
   user/         User, Role, UserRepository, UserService, UserController, AdminBootstrap (A23), dto/
   room/         Room, RoomRepository, RoomService, RoomController, dto/
-  booking/      Booking, BookingStatus, BookingRepository, BookingService, BookingController, dto/
+  booking/      Booking, BookingStatus, BookingRepository, BookingService, BookingController,
+                ScheduleService, ScheduleController (A54), dto/
     policy/     BookingProperties  (@ConfigurationProperties "booking.*")
                 BookingPolicy      (time rules + capacity, no database)
                 BookingAccess      (who can edit / cancel: A5, A19, A25)
