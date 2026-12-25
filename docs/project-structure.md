@@ -14,12 +14,13 @@ src/main/java/com/scholarar/roombooking/
   user/         User, Role, UserRepository, UserService, UserController, AdminBootstrap (A23), dto/
   room/         Room, RoomRepository, RoomService, RoomController, dto/
   booking/      Booking, BookingStatus, BookingRepository, BookingService, BookingController,
-                ScheduleService, ScheduleController (A54), dto/
+                ScheduleService, ScheduleController (A54), BookingChangedEvent (A58), dto/
     policy/     BookingProperties  (@ConfigurationProperties "booking.*")
                 BookingPolicy      (time rules + capacity, no database)
                 BookingAccess      (who can edit / cancel: A5, A19, A25)
     approval/   later, with MANUAL mode: ApprovalRule, AutoApprovalRule, ManualApprovalRule (A2, A45)
-  notification/ Notifier (interface), TelegramNotifier (A9): posts after the booking is saved
+  notification/ BookingNotificationListener (runs after the booking is saved, A58), BookingMessageFormatter (A55),
+                Notifier (interface), TelegramNotifier, LogNotifier (no bot token)
 
 src/main/resources/
   application.yml

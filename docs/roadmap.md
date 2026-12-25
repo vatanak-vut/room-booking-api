@@ -12,8 +12,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 
 ## Next step
 - Done: day schedule `GET /api/schedule` (A54), so Phase 5 is finished. `mvn verify` runs 187 tests.
-- Next: Phase 6, Telegram notifications (`Notifier` + bot).
-- Open question: do we want the morning post with the day's schedule?
+- Next: Phase 6, Telegram notifications. Design agreed (A55–A58); start with `BookingMessageFormatter`.
+- Open question: none. The morning post is approved (A57) and built last.
 
 ## ✅ Phase 0 — Design
 - [x] Business flow and rules (docs/assumptions.md)
@@ -59,7 +59,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [ ] `Notifier` interface + Telegram bot implementation
 - [ ] Post after the booking is saved; a failed post never blocks a booking
 - [ ] Bot token and chat id in .env
-- [ ] Morning post: today's schedule for all rooms *(proposed)*
+- [ ] Morning post: today's schedule for all rooms (A57)
 
 ## Phase 7 — Staff client (A30)
 - [ ] Choose: simple web page, or booking inside Telegram
@@ -79,4 +79,4 @@ Approval mode MANUAL · repeating bookings · public holidays · usage reports f
 - [x] Check order: accepted (A31)
 - [x] A booking that starts exactly "now" is allowed (A32)
 - [x] Day schedule endpoint: build it (A54)
-- [ ] Morning schedule post (Phase 6)
+- [x] Morning schedule post: yes, 07:30 on open days (A57)
