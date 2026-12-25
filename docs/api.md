@@ -43,6 +43,26 @@ Times use ISO 8601 with an offset, e.g. `2026-12-28T09:00:00+07:00`.
 | POST | `/api/bookings/{id}/cancel` | owner before start / admin | cancel, body `{ reason?, version }` (A25, A50) | 200 |
 | *later* | `/api/bookings/{id}/approve`, `/reject` | approver | only when `approval.mode = MANUAL` | 200 |
 
+### Schedule
+| Method | Path | Who | What | Success |
+|---|---|---|---|---|
+| GET | `/api/schedule?date=2026-12-28` | member | every active room and its active bookings for one day; `date` defaults to today (A54) | 200 |
+
+Response (a closed day gives `"officeHours": null`; a room with no bookings gives `"bookings": []`):
+```json
+{
+  "date": "2026-12-28",
+  "officeHours": { "open": "08:00", "close": "17:00" },
+  "rooms": [
+    { "id": 3, "name": "Meeting Room A", "capacity": 8,
+      "bookings": [ { "id": 41, "startAt": "2026-12-28T09:00:00+07:00", "endAt": "2026-12-28T10:30:00+07:00",
+                      "purpose": "Team meeting", "bookedFor": null,
+                      "bookedBy": { "id": 2, "fullName": "Dara" } } ] },
+    { "id": 5, "name": "Small Room", "capacity": 4, "bookings": [] }
+  ]
+}
+```
+
 ## Example: create a booking
 
 Request `POST /api/bookings`
