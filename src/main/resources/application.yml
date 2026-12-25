@@ -42,3 +42,10 @@ auth:
     password: ${APP_ADMIN_PASSWORD:}
     name: ${APP_ADMIN_NAME:}
     min-password-length: 8
+
+# Telegram posts (A9). If the token or chat id is empty, messages only go to the log (A58).
+notification:
+  telegram:
+    bot-token: ${APP_TELEGRAM_BOT_TOKEN:}
+    chat-id: ${APP_TELEGRAM_CHAT_ID:}
+    timeout: 5s
