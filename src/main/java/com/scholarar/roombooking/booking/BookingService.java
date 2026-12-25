@@ -7,6 +7,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -15,6 +16,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.scholarar.roombooking.booking.BookingChangedEvent.Details;
+import com.scholarar.roombooking.booking.BookingChangedEvent.Type;
 import com.scholarar.roombooking.booking.dto.BookingResponse;
 import com.scholarar.roombooking.booking.dto.CancelBookingRequest;
 import com.scholarar.roombooking.booking.dto.CreateBookingRequest;
@@ -42,30 +45,37 @@ public class BookingService {
     private final BookingPolicy policy;
     private final BookingAccess access;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public BookingService(BookingRepository bookings, RoomRepository rooms, UserRepository users,
-                          BookingPolicy policy, BookingAccess access, Clock clock) {
+                          BookingPolicy policy, BookingAccess access, Clock clock,
+                          ApplicationEventPublisher events) {
         this.bookings = bookings;
         this.rooms = rooms;
         this.users = users;
         this.policy = policy;
         this.access = access;
         this.clock = clock;
+        this.events = events;
     }
 
     public BookingResponse create(CreateBookingRequest request, Long userId) {
         Room room = checkRoomAndTime(request.roomId(), request.startAt(), request.endAt(),
                 request.attendees(), null);
 
-        Booking booking = new Booking(room, findUser(userId), blankToNull(request.bookedFor()),
+        User actor = findUser(userId);
+        Booking booking = new Booking(room, actor, blankToNull(request.bookedFor()),
                 request.purpose().strip(), request.attendees(), request.startAt(), request.endAt(),
                 BookingStatus.APPROVED);
-        return BookingResponse.from(save(booking), clock.getZone());
+        Booking saved = save(booking);
+        publish(Type.CREATED, null, details(saved), actor, null);
+        return toResponse(saved);
     }
 
     public BookingResponse update(Long id, UpdateBookingRequest request, Long userId) {
         Booking booking = findBooking(id);
-        access.checkCanEdit(booking, findUser(userId), request);
+        User actor = findUser(userId);
+        access.checkCanEdit(booking, actor, request);
         checkVersion(booking, request.version());
 
         // A started booking can only be shortened (A48), which can't break a rule or clash
@@ -74,9 +84,16 @@ public class BookingService {
                 : checkRoomAndTime(request.roomId(), request.startAt(), request.endAt(),
                         request.attendees(), booking.getId());
 
+        // Copy the old values now: update() changes this same object
+        Details before = details(booking);
         booking.update(room, blankToNull(request.bookedFor()), request.purpose().strip(),
                 request.attendees(), request.startAt(), request.endAt());
-        return BookingResponse.from(save(booking), clock.getZone());
+        Booking saved = save(booking);
+        Details after = details(saved);
+        if (!before.equals(after)) {
+            publish(Type.UPDATED, before, after, actor, null);
+        }
+        return toResponse(saved);
     }
 
     public BookingResponse cancel(Long id, CancelBookingRequest request, Long userId) {
@@ -86,7 +103,9 @@ public class BookingService {
         checkVersion(booking, request.version());
 
         booking.cancel(actor, blankToNull(request.reason()), OffsetDateTime.now(clock));
-        return BookingResponse.from(save(booking), clock.getZone());
+        Booking saved = save(booking);
+        publish(Type.CANCELLED, null, details(saved), actor, saved.getCancelReason());
+        return toResponse(saved);
     }
 
     @Transactional(readOnly = true)
@@ -116,6 +135,14 @@ public class BookingService {
     @Transactional(readOnly = true)
     public BookingResponse get(Long id) {
         return toResponse(findBooking(id));
+    }
+
+    private void publish(Type type, Details before, Details after, User actor, String reason) {
+        events.publishEvent(new BookingChangedEvent(type, before, after, actor.getFullName(), reason));
+    }
+
+    private Details details(Booking booking) {
+        return Details.from(booking, clock.getZone());
     }
 
     private BookingResponse toResponse(Booking booking) {

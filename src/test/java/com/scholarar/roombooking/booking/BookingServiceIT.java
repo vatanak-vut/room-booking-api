@@ -22,8 +22,12 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 
 import com.scholarar.roombooking.AbstractPostgresIT;
+import com.scholarar.roombooking.booking.BookingChangedEvent.Details;
+import com.scholarar.roombooking.booking.BookingChangedEvent.Type;
 import com.scholarar.roombooking.booking.dto.BookingResponse;
 import com.scholarar.roombooking.booking.dto.CancelBookingRequest;
 import com.scholarar.roombooking.booking.dto.CreateBookingRequest;
@@ -43,6 +47,7 @@ import com.scholarar.roombooking.user.UserRepository;
 // "Now" is fixed to Mon 28 Dec 2026 10:00 Phnom Penh.
 @Import({BookingService.class, BookingPolicy.class, BookingAccess.class, BookingServiceIT.FixedClock.class})
 @EnableConfigurationProperties(BookingProperties.class)
+@RecordApplicationEvents
 class BookingServiceIT extends AbstractPostgresIT {
 
     private static final ZoneId PHNOM_PENH = ZoneId.of("Asia/Phnom_Penh");
@@ -67,6 +72,9 @@ class BookingServiceIT extends AbstractPostgresIT {
 
     @Autowired
     private UserRepository users;
+
+    @Autowired
+    private ApplicationEvents events;
 
     private User member;
     private Room roomA;
@@ -297,6 +305,67 @@ class BookingServiceIT extends AbstractPostgresIT {
                 ErrorCode.CONCURRENT_UPDATE);
     }
 
+    // ---------------------------------------------------------------- events (A58)
+
+    @Test
+    @DisplayName("E1. Create -> one CREATED event with the booking's details")
+    void createPublishesEvent() {
+        service.create(request(roomA, at(14, 0), at(15, 0), 5, "Sokha"), member.getId());
+
+        assertThat(publishedEvents()).containsExactly(new BookingChangedEvent(Type.CREATED, null,
+                new Details("Room A", at(14, 0), at(15, 0), "Meeting", 5, "Dara", "Sokha"), "Dara", null));
+    }
+
+    @Test
+    @DisplayName("E2. Edit -> one UPDATED event with the old and new values")
+    void editPublishesEvent() {
+        Booking booking = saveBooking(14, 0, 15, 0, BookingStatus.APPROVED);
+
+        service.update(booking.getId(),
+                update(roomA, at(15, 0), at(16, 0), "Planning", booking.getVersion()), member.getId());
+
+        assertThat(publishedEvents()).containsExactly(new BookingChangedEvent(Type.UPDATED,
+                new Details("Room A", at(14, 0), at(15, 0), "Meeting", 5, "Dara", null),
+                new Details("Room A", at(15, 0), at(16, 0), "Planning", 5, "Dara", null), "Dara", null));
+    }
+
+    @Test
+    @DisplayName("E3. Edit that changes nothing, same times sent in UTC -> no event (A55)")
+    void editWithoutChangePublishesNothing() {
+        Booking booking = saveBooking(14, 0, 15, 0, BookingStatus.APPROVED);
+        OffsetDateTime startUtc = at(14, 0).withOffsetSameInstant(ZoneOffset.UTC);
+        OffsetDateTime endUtc = at(15, 0).withOffsetSameInstant(ZoneOffset.UTC);
+
+        service.update(booking.getId(),
+                update(roomA, startUtc, endUtc, "Meeting", booking.getVersion()), member.getId());
+
+        assertThat(publishedEvents()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("E4. Admin cancels a member's booking -> one CANCELLED event with the admin's name and reason")
+    void cancelPublishesEvent() {
+        User admin = users.save(new User("Admin", "admin@example.com", "hash", Role.ADMIN));
+        Booking booking = saveBooking(14, 0, 15, 0, BookingStatus.APPROVED);
+
+        service.cancel(booking.getId(),
+                new CancelBookingRequest("Room needed for an exam", booking.getVersion()), admin.getId());
+
+        assertThat(publishedEvents()).containsExactly(new BookingChangedEvent(Type.CANCELLED, null,
+                new Details("Room A", at(14, 0), at(15, 0), "Meeting", 5, "Dara", null),
+                "Admin", "Room needed for an exam"));
+    }
+
+    @Test
+    @DisplayName("E5. Booking refused because of a clash -> no event")
+    void refusedBookingPublishesNothing() {
+        saveBooking(14, 0, 15, 0, BookingStatus.APPROVED);
+
+        assertError(() -> service.create(request(roomA, at(14, 0), at(15, 0), 5, null), member.getId()),
+                ErrorCode.ROOM_ALREADY_BOOKED);
+        assertThat(publishedEvents()).isEmpty();
+    }
+
     // ---------------------------------------------------------------- lists (A51-A53)
 
     @Test
@@ -360,6 +429,10 @@ class BookingServiceIT extends AbstractPostgresIT {
     }
 
     // ---------------------------------------------------------------- helpers
+
+    private List<BookingChangedEvent> publishedEvents() {
+        return events.stream(BookingChangedEvent.class).toList();
+    }
 
     private Booking saveBooking(int startHour, int startMinute, int endHour, int endMinute, BookingStatus status) {
         return bookings.saveAndFlush(new Booking(roomA, member, null, "Meeting", 5,
