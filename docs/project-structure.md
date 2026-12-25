@@ -21,7 +21,8 @@ src/main/java/com/scholarar/roombooking/
     approval/   later, with MANUAL mode: ApprovalRule, AutoApprovalRule, ManualApprovalRule (A2, A45)
   notification/ BookingNotificationListener (runs after the booking is saved, A58), BookingMessageFormatter (A55),
                 Notifier (interface), TelegramNotifier, LogNotifier (no bot token),
-                NotificationConfig (picks the notifier, one background thread), TelegramProperties
+                NotificationConfig (picks the notifier, one background thread), TelegramProperties,
+                MorningPostJob (@Scheduled), ScheduleMessageFormatter (A57)
 
 src/main/resources/
   application.yml

@@ -11,9 +11,9 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: every new, changed or cancelled booking is posted to Telegram (A55, A56, A58). `mvn verify` runs 210 tests.
-- Next: the morning post (A57), the last part of Phase 6. Its text is approved.
-- Open question: none.
+- Done: booking posts and the morning post (A55–A58), so Phase 6 is finished. `mvn verify` runs 219 tests.
+- Next: Phase 7, the staff client.
+- Open question: a simple web page, or booking inside Telegram?
 
 ## ✅ Phase 0 — Design
 - [x] Business flow and rules (docs/assumptions.md)
@@ -55,11 +55,11 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Booking lists (A20, A26, A51–A53)
 - [x] Day schedule `GET /api/schedule` (A54)
 
-## Phase 6 — Telegram notifications (A9)
+## ✅ Phase 6 — Telegram notifications (A9)
 - [x] `Notifier` interface + Telegram bot implementation
 - [x] Post after the booking is saved; a failed post never blocks a booking
 - [x] Bot token and chat id in .env
-- [ ] Morning post: today's schedule for all rooms (A57)
+- [x] Morning post: today's schedule for all rooms (A57)
 
 ## Phase 7 — Staff client (A30)
 - [ ] Choose: simple web page, or booking inside Telegram
