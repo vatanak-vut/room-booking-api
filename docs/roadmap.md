@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: My bookings with cancel, and change password (A63). `mvn verify` runs 253 tests.
-- Next: try the page on a real phone, then Phase 8.
+- Done: Phase 7, the staff web page, tried on a real phone. `mvn verify` runs 253 tests.
+- Next: Phase 8, starting with the demo.
 - Open question: how admins manage rooms and users, and which server the app will run on.
 
 ## ✅ Phase 0 — Design
@@ -61,13 +61,13 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Bot token and chat id in .env
 - [x] Morning post: today's schedule for all rooms (A57)
 
-## Phase 7 — Staff client (A30)
+## ✅ Phase 7 — Staff client (A30)
 - [x] Choose: simple web page, or booking inside Telegram → web page (A59)
 - [x] `GET /api/auth/me` and change my password (A60; in the API design since Phase 4, but not built then)
 - [x] Login screen and day view (A61); page files load without a token
 - [x] Booking rules endpoint and booking form (A62)
 - [x] My bookings with cancel, and a change password screen (A63)
-- [ ] Try the whole page on a real phone
+- [x] Try the whole page on a real phone
 
 ## Phase 8 — Go live
 - [ ] Swagger UI, CORS, README updated
