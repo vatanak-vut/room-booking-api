@@ -12,8 +12,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 
 ## Next step
 - Done: booking posts and the morning post (A55–A58), so Phase 6 is finished. `mvn verify` runs 219 tests.
-- Next: Phase 7, the staff client.
-- Open question: a simple web page, or booking inside Telegram?
+- Next: Phase 7, a web page in plain HTML, CSS and JavaScript (A59).
+- Open question: the day view layout, and how long a login lasts (A24).
 
 ## ✅ Phase 0 — Design
 - [x] Business flow and rules (docs/assumptions.md)
@@ -62,7 +62,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Morning post: today's schedule for all rooms (A57)
 
 ## Phase 7 — Staff client (A30)
-- [ ] Choose: simple web page, or booking inside Telegram
+- [x] Choose: simple web page, or booking inside Telegram → web page (A59)
 - [ ] Find a free room, book, see my bookings, cancel, all on a phone
 
 ## Phase 8 — Go live
