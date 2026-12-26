@@ -9,6 +9,13 @@ export function el(tag, options = {}, ...children) {
   return node;
 }
 
+export function showProblem(container, message, onRetry) {
+  container.classList.remove('is-loading');
+  container.replaceChildren(el('div', { className: 'message' },
+    el('p', { className: 'error', text: message }),
+    el('button', { className: 'primary', text: 'Try again', onClick: onRetry })));
+}
+
 let noticeTimer;
 
 export function showNotice(text) {

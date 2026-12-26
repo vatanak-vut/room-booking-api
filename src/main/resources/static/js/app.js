@@ -1,16 +1,22 @@
-import { isLoggedIn, logIn, logOut, request } from './api.js';
-import { forgetDay, refresh, showDay, showNextDay, showPreviousDay, showProblem } from './day.js';
-import { closeBookingForm } from './booking-form.js';
-import { byId } from './dom.js';
+import { isLoggedIn, logIn, logOut, requestOnce } from './api.js';
+import './change-password.js';
+import { forgetDay, refresh, showNextDay, showPreviousDay } from './day.js';
+import { byId, showProblem } from './dom.js';
+import { forgetMyBookings, showMyBookings } from './my-bookings.js';
 
 const REFRESH_EVERY_MS = 60_000;
+const VIEWS = ['login-view', 'day-view', 'my-view'];
+
+function showView(shown) {
+  for (const view of VIEWS) byId(view).hidden = view !== shown;
+}
 
 function openLogin(message) {
   logOut();
   forgetDay();
-  closeBookingForm();
-  byId('day-view').hidden = true;
-  byId('login-view').hidden = false;
+  forgetMyBookings();
+  document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close());
+  showView('login-view');
   showLoginError(message);
 }
 
@@ -19,21 +25,33 @@ function showLoginError(message) {
   byId('login-error').textContent = message ?? '';
 }
 
-async function openDay() {
-  byId('login-view').hidden = true;
-  byId('day-view').hidden = false;
-  await run(async () => {
-    const [me] = await Promise.all([request('/api/auth/me'), showDay()]);
-    byId('my-name').textContent = me.fullName;
-  });
+// The page is in the address (#my-bookings), so the phone's back button works
+const onMyBookings = () => location.hash === '#my-bookings';
+
+async function openPage() {
+  if (!isLoggedIn()) {
+    openLogin();
+    return;
+  }
+  showView(onMyBookings() ? 'my-view' : 'day-view');
+  scrollTo(0, 0);
+  await reload();
+}
+
+const reload = () => run(onMyBookings() ? showMyBookings : loadDay);
+
+async function loadDay() {
+  const [me] = await Promise.all([requestOnce('/api/auth/me'), refresh()]);
+  byId('my-name').textContent = me.fullName;
 }
 
 // If the login has ended, the login screen is already open and there is nothing to show here
 async function run(action, retry = action) {
+  const container = byId(onMyBookings() ? 'my-list' : 'rooms');
   try {
     await action();
   } catch (error) {
-    if (isLoggedIn()) showProblem(error.message, () => run(retry));
+    if (isLoggedIn()) showProblem(container, error.message, () => run(retry));
   }
 }
 
@@ -46,7 +64,7 @@ byId('login-form').addEventListener('submit', async (event) => {
   try {
     await logIn(form.email.value, form.password.value);
     form.reset();
-    await openDay();
+    await openPage();
   } catch (error) {
     showLoginError(error.message);
   } finally {
@@ -55,17 +73,21 @@ byId('login-form').addEventListener('submit', async (event) => {
 });
 
 document.addEventListener('login-ended', (event) => openLogin(event.detail));
-document.addEventListener('day-changed', () => run(refresh));
-byId('log-out').addEventListener('click', () => openLogin());
+document.addEventListener('bookings-changed', reload);
+window.addEventListener('hashchange', openPage);
+byId('log-out').addEventListener('click', () => {
+  // The next person starts on the day view
+  history.replaceState(null, '', '/');
+  openLogin();
+});
 byId('next-day').addEventListener('click', () => run(showNextDay, refresh));
 byId('previous-day').addEventListener('click', () => run(showPreviousDay, refresh));
 
 // Keep the page fresh while someone looks at it, and when they come back to it
-function refreshIfVisible() {
-  if (isLoggedIn() && !document.hidden && !byId('day-view').hidden) run(refresh);
+function reloadIfVisible() {
+  if (isLoggedIn() && !document.hidden) reload();
 }
-setInterval(refreshIfVisible, REFRESH_EVERY_MS);
-document.addEventListener('visibilitychange', refreshIfVisible);
+setInterval(reloadIfVisible, REFRESH_EVERY_MS);
+document.addEventListener('visibilitychange', reloadIfVisible);
 
-if (isLoggedIn()) openDay();
-else openLogin();
+openPage();

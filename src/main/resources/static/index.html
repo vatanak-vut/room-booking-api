@@ -30,7 +30,8 @@
   <header class="top">
     <div class="top-inner">
       <div class="account">
-        <h1>Room booking</h1>
+        <h1 class="for-readers">Room booking</h1>
+        <a href="#my-bookings">My bookings</a>
         <span id="my-name"></span>
         <button id="log-out" type="button">Log out</button>
       </div>
@@ -49,9 +50,24 @@
   <main id="rooms" class="rooms"></main>
 </div>
 
-<dialog id="booking" class="booking" aria-labelledby="booking-room">
+<div id="my-view" hidden>
+  <header class="top">
+    <div class="top-inner page-head">
+      <a href="#" class="round" aria-label="Back to the rooms">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </a>
+      <h1>My bookings</h1>
+    </div>
+  </header>
+  <main class="rooms">
+    <div id="my-list"></div>
+    <button id="change-password" type="button" class="link">Change password</button>
+  </main>
+</div>
+
+<dialog id="booking" class="sheet" aria-labelledby="booking-room">
   <form id="booking-form" novalidate>
-    <div class="booking-head">
+    <div class="sheet-head">
       <div>
         <h2 id="booking-room" tabindex="-1" autofocus></h2>
         <p id="booking-date"></p>
@@ -82,6 +98,34 @@
     <input id="booked-for" name="bookedFor" maxlength="150" autocomplete="off">
     <p id="booking-error" class="error" role="alert" hidden></p>
     <button type="submit" class="primary">Book</button>
+  </form>
+</dialog>
+
+<dialog id="cancel-dialog" class="sheet" aria-labelledby="cancel-title">
+  <form id="cancel-form">
+    <h2 id="cancel-title" tabindex="-1" autofocus>Cancel this booking?</h2>
+    <p id="cancel-what"></p>
+    <p id="cancel-error" class="error" role="alert" hidden></p>
+    <button type="submit" class="primary is-danger">Cancel booking</button>
+    <button id="cancel-keep" type="button" class="secondary">Keep it</button>
+  </form>
+</dialog>
+
+<dialog id="password-dialog" class="sheet" aria-labelledby="password-title">
+  <form id="password-form" novalidate>
+    <div class="sheet-head">
+      <h2 id="password-title" tabindex="-1" autofocus>Change password</h2>
+      <button id="password-close" type="button" class="round" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <label for="current-password">Current password</label>
+    <input id="current-password" name="currentPassword" type="password" autocomplete="current-password">
+    <label for="new-password">New password</label>
+    <input id="new-password" name="newPassword" type="password" maxlength="72" autocomplete="new-password">
+    <label class="check"><input name="show" type="checkbox"> Show passwords</label>
+    <p id="password-error" class="error" role="alert" hidden></p>
+    <button type="submit" class="primary">Change password</button>
   </form>
 </dialog>
 

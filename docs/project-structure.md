@@ -30,7 +30,8 @@ src/main/resources/
   application.yml
   db/migration/V1__init.sql        (Flyway, A10)
   static/                          the staff web page (A59): index.html, css/, img/, fonts/
-    js/   app.js (login, buttons), day.js (day view), booking-form.js, api.js (requests, token), dom.js
+    js/   app.js (login, which screen shows), day.js (day view), booking-form.js, my-bookings.js,
+          change-password.js, api.js (requests, token), dom.js, time.js
 
 src/test/java/com/scholarar/roombooking/
   booking/policy/BookingPolicyTest     plain unit test, no Spring, fixed Clock

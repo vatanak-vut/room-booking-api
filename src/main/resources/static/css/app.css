@@ -146,9 +146,20 @@ form .error {
   font-size: 0.875rem;
 }
 
-.account h1 {
-  font-size: inherit;
-  font-weight: 400;
+.account a {
+  padding: 0.75rem 0;
+  color: #fff;
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
+/* Hidden on screen, still read aloud */
+.for-readers {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 #my-name {
@@ -343,9 +354,69 @@ form .error {
   font-size: 0.875rem;
 }
 
-/* Booking form: a sheet at the bottom on a phone, in the middle on a computer */
+/* My bookings */
 
-.booking {
+.my-day {
+  padding: 1.25rem 0 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.my-day h3 {
+  font-size: 1.125rem;
+}
+
+.my-day ul {
+  list-style: none;
+}
+
+.my-booking {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.75rem;
+}
+
+.my-booking .when {
+  font-weight: 600;
+  white-space: pre-wrap;
+}
+
+.my-booking .why {
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+.my-booking.is-cancelled {
+  color: var(--text-soft);
+}
+
+.my-booking.is-cancelled .when {
+  text-decoration: line-through;
+}
+
+.cancel, .link {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.cancel {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.link {
+  margin: 1.25rem 0;
+}
+
+/* Forms that open over the page: at the bottom on a phone, in the middle on a computer */
+
+.sheet {
   width: 100%;
   max-width: 30rem;
   max-height: 92vh;
@@ -356,18 +427,18 @@ form .error {
   color: inherit;
 }
 
-.booking::backdrop {
+.sheet::backdrop {
   background: rgb(27 42 92 / 0.55);
 }
 
-.booking-head {
+.sheet-head {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 1.25rem;
 }
 
-.booking h2 {
+.sheet h2 {
   font-size: 1.5rem;
   line-height: 1.2;
   outline: none;
@@ -385,6 +456,22 @@ form .error {
 .round {
   flex: none;
   background: var(--track);
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.75rem;
+}
+
+.page-head h1 {
+  font-size: 1.625rem;
+}
+
+.page-head .round {
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
 }
 
 .pair {
@@ -417,8 +504,38 @@ form .error {
   display: none;
 }
 
-.booking .primary {
+.sheet .primary, .secondary {
   width: 100%;
+}
+
+.primary.is-danger {
+  margin-top: 1.25rem;
+  background: var(--error);
+}
+
+.secondary {
+  min-height: 3rem;
+  margin-top: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--track);
+  font-weight: 600;
+}
+
+.sheet .check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-bottom: 1rem;
+  font-weight: 400;
+}
+
+.check input {
+  width: 1.25rem;
+  min-height: 1.25rem;
+  margin: 0;
+  accent-color: var(--navy);
 }
 
 .notice {
@@ -440,7 +557,7 @@ form .error {
 }
 
 @media (min-width: 40rem) {
-  .booking {
+  .sheet {
     margin: auto;
     border-radius: 1rem;
   }

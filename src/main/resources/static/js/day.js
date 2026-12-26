@@ -1,10 +1,11 @@
-import { request } from './api.js';
+import { request, requestOnce } from './api.js';
 import { openBookingForm } from './booking-form.js';
 import { byId, el, showNotice } from './dom.js';
+import { clockTime, formatDate, minutes, offsetOf, timeRange } from './time.js';
 
 let today; // the server's date, so a phone with a wrong date can't change it
 let shown;
-let roomInfo; // rooms and rules rarely change, so load them once
+let roomInfo;
 let rules;
 let latestLoad = 0;
 
@@ -19,8 +20,8 @@ export async function showDay(date) {
   }
   const [schedule, rooms, bookingRules] = await Promise.all([
     request(date ? `/api/schedule?date=${date}` : '/api/schedule'),
-    roomInfo ?? request('/api/rooms?size=100'),
-    rules ?? request('/api/booking-rules'),
+    requestOnce('/api/rooms?size=100'),
+    requestOnce('/api/booking-rules'),
   ]);
   // A slow older answer must not replace a newer one
   if (load !== latestLoad) return;
@@ -38,15 +39,8 @@ export const refresh = () => showDay(shown === today ? undefined : shown);
 
 export function forgetDay() {
   latestLoad++;
-  today = shown = roomInfo = rules = undefined;
+  today = shown = undefined;
   byId('rooms').replaceChildren();
-}
-
-export function showProblem(message, onRetry) {
-  byId('rooms').classList.remove('is-loading');
-  byId('rooms').replaceChildren(el('div', { className: 'message' },
-    el('p', { className: 'error', text: message }),
-    el('button', { className: 'primary', text: 'Try again', onClick: onRetry })));
 }
 
 function render(schedule) {
@@ -121,7 +115,7 @@ function renderStrip(times, schedule) {
 }
 
 function renderTime(time, room) {
-  const range = `${clockTime(time.startAt)}–${clockTime(time.endAt)}`;
+  const range = timeRange(time);
   if (time.free) {
     return el('li', {}, el('button', { className: 'free-time', onClick: () => startBooking(room, time) },
       el('span', { text: range }), el('span', { text: 'Free' }), el('span', { className: 'book', text: 'Book' })));
@@ -133,12 +127,12 @@ function renderTime(time, room) {
 }
 
 function startBooking(room, time) {
-  const reload = () => document.dispatchEvent(new CustomEvent('day-changed'));
+  const reload = () => document.dispatchEvent(new CustomEvent('bookings-changed'));
   openBookingForm({
     room, time, rules,
     onRefused: reload,
     onBooked: (booking) => {
-      showNotice(`Booked: ${room.name}, ${clockTime(booking.startAt)}–${clockTime(booking.endAt)}`);
+      showNotice(`Booked: ${room.name}, ${timeRange(booking)}`);
       reload();
     },
   });
@@ -161,7 +155,7 @@ function roomStatus(room, schedule) {
   const next = room.freeTimes[0];
   if (!next) return { text: 'Nothing free today' };
 
-  const open = Date.parse(schedule.date + 'T' + schedule.officeHours.open + ':00' + offset(next.startAt));
+  const open = Date.parse(schedule.date + 'T' + schedule.officeHours.open + ':00' + offsetOf(next.startAt));
   const bookedBeforeNext = room.bookings.some((b) => Date.parse(b.endAt) > now && b.startAt < next.startAt);
   return now >= open && !bookedBeforeNext
     ? { text: 'Free now', free: true }
@@ -170,29 +164,16 @@ function roomStatus(room, schedule) {
 
 function nowInMinutes(times, date) {
   if (date !== today || times.length === 0) return null;
-  const midnight = Date.parse(`${date}T00:00:00${offset(times[0].startAt)}`);
+  const midnight = Date.parse(`${date}T00:00:00${offsetOf(times[0].startAt)}`);
   return (Date.now() - midnight) / 60000;
 }
 
 const message = (title, text) => el('div', { className: 'message' }, el('h3', { text: title }), el('p', { text }));
 
-// The API already sends Phnom Penh time: "2026-12-28T09:00:00+07:00" -> "09:00" and "+07:00"
-const clockTime = (dateTime) => dateTime.slice(11, 16);
-const offset = (dateTime) => dateTime.slice(19);
-
-function minutes(time) {
-  const [hour, minute] = time.split(':').map(Number);
-  return hour * 60 + minute;
-}
-
 function percent(minute, hours) {
   const open = minutes(hours.open);
   return `${((minute - open) / (minutes(hours.close) - open)) * 100}%`;
 }
-
-// Work in UTC, so the phone's own time zone can't move the date
-const formatDate = (date, format) =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { ...format, timeZone: 'UTC' });
 
 function addDays(date, days) {
   const result = new Date(`${date}T00:00:00Z`);

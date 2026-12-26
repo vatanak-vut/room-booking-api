@@ -15,6 +15,7 @@ export const isLoggedIn = () => localStorage.getItem(TOKEN_KEY) !== null;
 
 export function logOut() {
   localStorage.removeItem(TOKEN_KEY);
+  loadedOnce.clear();
 }
 
 export async function logIn(email, password) {
@@ -22,6 +23,18 @@ export async function logIn(email, password) {
   logOut();
   const { token } = await request('/api/auth/login', { method: 'POST', body: { email, password } });
   localStorage.setItem(TOKEN_KEY, token);
+}
+
+const loadedOnce = new Map();
+
+// For things that rarely change, such as rooms and booking rules; kept until log out
+export function requestOnce(path) {
+  if (!loadedOnce.has(path)) {
+    const answer = request(path);
+    loadedOnce.set(path, answer);
+    answer.catch(() => loadedOnce.delete(path));
+  }
+  return loadedOnce.get(path);
 }
 
 export async function request(path, { method = 'GET', body } = {}) {

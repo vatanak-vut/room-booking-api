@@ -1,5 +1,6 @@
 import { request } from './api.js';
 import { byId, el } from './dom.js';
+import { clockTime, dateOf, formatDate, minutes, offsetOf } from './time.js';
 
 const USUAL_MINUTES = 60;
 const USUAL_PEOPLE = 2;
@@ -13,8 +14,7 @@ export function openBookingForm(options) {
   form.reset();
   showError();
   byId('booking-room').textContent = room.name;
-  byId('booking-date').textContent = new Date(`${dateOf(time.startAt)}T00:00:00Z`)
-    .toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  byId('booking-date').textContent = formatDate(dateOf(time.startAt));
 
   const { stepMinutes } = options.rules;
   fillTimes(form.from, minutesOf(time.startAt), minutesOf(time.endAt) - stepMinutes);
@@ -24,7 +24,7 @@ export function openBookingForm(options) {
   byId('booking').showModal();
 }
 
-export const closeBookingForm = () => byId('booking').close();
+const closeBookingForm = () => byId('booking').close();
 
 // Only ends that fit both the free time and the longest booking
 function fillEndTimes(length) {
@@ -104,10 +104,7 @@ byId('booking-form').people.addEventListener('change', ({ target }) => setPeople
 byId('fewer-people').addEventListener('click', () => setPeople(Number(byId('booking-form').people.value) - 1));
 byId('more-people').addEventListener('click', () => setPeople(Number(byId('booking-form').people.value) + 1));
 
-// "2026-12-28T09:30:00+07:00" -> "2026-12-28", 570 and "+07:00"
-const dateOf = (dateTime) => dateTime.slice(0, 10);
-const minutesOf = (dateTime) => Number(dateTime.slice(11, 13)) * 60 + Number(dateTime.slice(14, 16));
-const offsetOf = (dateTime) => dateTime.slice(19);
+const minutesOf = (dateTime) => minutes(clockTime(dateTime));
 
 function clock(minute) {
   const two = (number) => String(number).padStart(2, '0');
