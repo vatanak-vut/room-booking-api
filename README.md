@@ -3,7 +3,7 @@
 Spring Boot backend for booking meeting rooms at Scholarar, built to replace booking
 rooms in a Telegram group chat.
 
-**Status:** booking rules and database done; Rooms API in progress (see [docs/roadmap.md](docs/roadmap.md)).
+**Status:** the API and Telegram posts are done; the staff web page is in progress (see [docs/roadmap.md](docs/roadmap.md)).
 
 ## Requirements
 
@@ -49,9 +49,9 @@ mvn spring-boot:run
 ```
 
 On start, Flyway applies the migrations in `src/main/resources/db/migration`.
-The API then runs on http://localhost:8080 until you press Ctrl+C.
+Open the web page at http://localhost:8080. The API runs there too, until you press Ctrl+C.
 
-> ⚠️ **Local use only.** Admin endpoints have no login yet (A36). Don't put the app online before Phase 4.
+> ⚠️ **Local use only for now.** Going online needs HTTPS, because the page sends passwords and login tokens.
 
 ## 4. Run the tests
 

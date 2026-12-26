@@ -30,6 +30,9 @@ import com.scholarar.roombooking.user.UserRepository;
 @Configuration
 public class SecurityConfig {
 
+    // The web page's own files (A59); they hold no data, so no login is needed
+    private static final String[] PAGE_FILES = {"/", "/index.html", "/css/**", "/js/**", "/img/**", "/fonts/**"};
+
     // Only in a web app; database-only tests still get the encoders below
     @Bean
     @ConditionalOnWebApplication
@@ -41,6 +44,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, PAGE_FILES).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/rooms/**").authenticated()
                         .requestMatchers("/api/rooms/**").hasRole("ADMIN")

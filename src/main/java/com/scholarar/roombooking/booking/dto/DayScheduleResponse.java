@@ -7,6 +7,7 @@ import java.util.List;
 
 import com.scholarar.roombooking.booking.Booking;
 import com.scholarar.roombooking.booking.dto.BookingResponse.UserSummary;
+import com.scholarar.roombooking.booking.policy.TimeRange;
 import com.scholarar.roombooking.room.Room;
 
 // officeHours is null on a closed day (A54)
@@ -15,10 +16,11 @@ public record DayScheduleResponse(LocalDate date, OfficeHours officeHours, List<
     public record OfficeHours(String open, String close) {
     }
 
-    public record RoomSchedule(Long id, String name, int capacity, List<ScheduleBooking> bookings) {
+    public record RoomSchedule(Long id, String name, int capacity, List<ScheduleBooking> bookings,
+                               List<TimeRange> freeTimes) {
 
-        public static RoomSchedule of(Room room, List<ScheduleBooking> bookings) {
-            return new RoomSchedule(room.getId(), room.getName(), room.getCapacity(), bookings);
+        public static RoomSchedule of(Room room, List<ScheduleBooking> bookings, List<TimeRange> freeTimes) {
+            return new RoomSchedule(room.getId(), room.getName(), room.getCapacity(), bookings, freeTimes);
         }
     }
 

@@ -14,6 +14,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.HttpHeaders;
@@ -161,6 +163,20 @@ class SecurityConfigTest {
                                 {"email": "admin@example.com", "password": "correct-password"}
                                 """))
                 .andExpect(status().isOk());
+    }
+
+    @ParameterizedTest
+    @DisplayName("W1. The page's own files load without a token")
+    @ValueSource(strings = {"/", "/index.html", "/css/app.css", "/js/app.js", "/img/icon.svg"})
+    void pageFilesAreOpen(String path) throws Exception {
+        mvc.perform(get(path)).andExpect(status().isOk());
+    }
+
+    @ParameterizedTest
+    @DisplayName("W2. Every other URL without a token -> 401")
+    @ValueSource(strings = {"/api/schedule", "/api/auth/me", "/application.yml", "/something-else"})
+    void otherUrlsStayLocked(String path) throws Exception {
+        mvc.perform(get(path)).andExpect(status().isUnauthorized());
     }
 
     private void givenUser(long id, Role role, boolean active) {

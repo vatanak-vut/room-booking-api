@@ -11,9 +11,9 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: `GET /me`, change my password (A60) and 30-day login (A24). `mvn verify` runs 227 tests.
-- Next: the login screen and day view (A59, A61), and let the page files load without a token.
-- Open question: none.
+- Done: login screen and day view with free times (A61). `mvn verify` runs 246 tests.
+- Next: the booking rules endpoint and the booking form.
+- Open question: at 11:35, may someone book the room from 11:30? Today the first step is 12:00.
 
 ## ✅ Phase 0 — Design
 - [x] Business flow and rules (docs/assumptions.md)
@@ -64,7 +64,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 ## Phase 7 — Staff client (A30)
 - [x] Choose: simple web page, or booking inside Telegram → web page (A59)
 - [x] `GET /api/auth/me` and change my password (A60; in the API design since Phase 4, but not built then)
-- [ ] Login screen and day view (A61); page files load without a token
+- [x] Login screen and day view (A61); page files load without a token
 - [ ] Booking rules endpoint and booking form
 - [ ] My bookings with cancel, and a change password screen
 

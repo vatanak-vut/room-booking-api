@@ -18,6 +18,7 @@ src/main/java/com/scholarar/roombooking/
     policy/     BookingProperties  (@ConfigurationProperties "booking.*")
                 BookingPolicy      (time rules + capacity, no database)
                 BookingAccess      (who can edit / cancel: A5, A19, A25)
+                FreeTimes          (what can still be booked in a room: A61)
     approval/   later, with MANUAL mode: ApprovalRule, AutoApprovalRule, ManualApprovalRule (A2, A45)
   notification/ BookingNotificationListener (runs after the booking is saved, A58), BookingMessageFormatter (A55),
                 Notifier (interface), TelegramNotifier, LogNotifier (no bot token),
@@ -27,6 +28,8 @@ src/main/java/com/scholarar/roombooking/
 src/main/resources/
   application.yml
   db/migration/V1__init.sql        (Flyway, A10)
+  static/                          the staff web page (A59): index.html, css/, img/, fonts/
+    js/   app.js (login, buttons), day.js (day view), api.js (requests, token), dom.js
 
 src/test/java/com/scholarar/roombooking/
   booking/policy/BookingPolicyTest     plain unit test, no Spring, fixed Clock

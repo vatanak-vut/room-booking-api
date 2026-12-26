@@ -22,6 +22,8 @@ import com.scholarar.roombooking.booking.dto.DayScheduleResponse;
 import com.scholarar.roombooking.booking.dto.DayScheduleResponse.RoomSchedule;
 import com.scholarar.roombooking.booking.dto.DayScheduleResponse.ScheduleBooking;
 import com.scholarar.roombooking.booking.policy.BookingProperties;
+import com.scholarar.roombooking.booking.policy.FreeTimes;
+import com.scholarar.roombooking.booking.policy.TimeRange;
 import com.scholarar.roombooking.room.Room;
 import com.scholarar.roombooking.room.RoomRepository;
 import com.scholarar.roombooking.user.Role;
@@ -29,7 +31,7 @@ import com.scholarar.roombooking.user.User;
 import com.scholarar.roombooking.user.UserRepository;
 
 // "Now" is fixed to Mon 28 Dec 2026 10:00 Phnom Penh.
-@Import({ScheduleService.class, ScheduleServiceIT.FixedClock.class})
+@Import({ScheduleService.class, FreeTimes.class, ScheduleServiceIT.FixedClock.class})
 @EnableConfigurationProperties(BookingProperties.class)
 class ScheduleServiceIT extends AbstractPostgresIT {
 
@@ -172,6 +174,20 @@ class ScheduleServiceIT extends AbstractPostgresIT {
 
         assertThat(schedule.officeHours()).isNull();
         assertThat(schedule.rooms()).extracting(RoomSchedule::name).containsExactly("Room A", "Room B");
+    }
+
+    @Test
+    @DisplayName("F9. Each room gets its own free times (A61)")
+    void freeTimesPerRoom() {
+        save(roomA, MONDAY, 14, 15, BookingStatus.APPROVED);
+
+        DayScheduleResponse schedule = service.forDay(MONDAY);
+
+        assertThat(schedule.rooms().get(0).freeTimes()).containsExactly(
+                new TimeRange(at(MONDAY, 10, 0), at(MONDAY, 14, 0)),
+                new TimeRange(at(MONDAY, 15, 0), at(MONDAY, 17, 0)));
+        assertThat(schedule.rooms().get(1).freeTimes()).containsExactly(
+                new TimeRange(at(MONDAY, 10, 0), at(MONDAY, 17, 0)));
     }
 
     private Booking save(Room room, LocalDate day, int startHour, int endHour, BookingStatus status) {

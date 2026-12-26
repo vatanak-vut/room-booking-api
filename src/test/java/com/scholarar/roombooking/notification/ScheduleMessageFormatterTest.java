@@ -79,7 +79,8 @@ class ScheduleMessageFormatterTest {
     void longMessageIsSplit() {
         ScheduleBooking longBooking = booking(9, 10, "x".repeat(200), null);
         RoomSchedule[] rooms = IntStream.rangeClosed(1, 10)
-                .mapToObj(i -> new RoomSchedule((long) i, "Room " + i, 10, Collections.nCopies(9, longBooking)))
+                .mapToObj(i -> new RoomSchedule((long) i, "Room " + i, 10,
+                        Collections.nCopies(9, longBooking), List.of()))
                 .toArray(RoomSchedule[]::new);
 
         List<String> messages = formatter.format(schedule(rooms));
@@ -97,7 +98,7 @@ class ScheduleMessageFormatterTest {
     }
 
     private static RoomSchedule room(String name, ScheduleBooking... bookings) {
-        return new RoomSchedule(1L, name, 10, List.of(bookings));
+        return new RoomSchedule(1L, name, 10, List.of(bookings), List.of());
     }
 
     private static ScheduleBooking booking(int startHour, int endHour, String purpose, String bookedFor) {

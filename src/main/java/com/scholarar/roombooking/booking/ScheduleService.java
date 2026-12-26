@@ -18,6 +18,8 @@ import com.scholarar.roombooking.booking.dto.DayScheduleResponse.OfficeHours;
 import com.scholarar.roombooking.booking.dto.DayScheduleResponse.RoomSchedule;
 import com.scholarar.roombooking.booking.dto.DayScheduleResponse.ScheduleBooking;
 import com.scholarar.roombooking.booking.policy.BookingProperties;
+import com.scholarar.roombooking.booking.policy.FreeTimes;
+import com.scholarar.roombooking.booking.policy.TimeRange;
 import com.scholarar.roombooking.room.Room;
 import com.scholarar.roombooking.room.RoomRepository;
 
@@ -31,13 +33,15 @@ public class ScheduleService {
     private final BookingRepository bookings;
     private final RoomRepository rooms;
     private final BookingProperties properties;
+    private final FreeTimes freeTimes;
     private final Clock clock;
 
     public ScheduleService(BookingRepository bookings, RoomRepository rooms, BookingProperties properties,
-                           Clock clock) {
+                           FreeTimes freeTimes, Clock clock) {
         this.bookings = bookings;
         this.rooms = rooms;
         this.properties = properties;
+        this.freeTimes = freeTimes;
         this.clock = clock;
     }
 
@@ -52,7 +56,7 @@ public class ScheduleService {
         // Two queries in total, however many rooms there are
         List<Booking> dayBookings = bookings.findInRange(from, to, null, ACTIVE, Pageable.unpaged()).getContent();
 
-        return new DayScheduleResponse(day, officeHours(day), groupByRoom(activeRooms, dayBookings, zone));
+        return new DayScheduleResponse(day, officeHours(day), groupByRoom(day, activeRooms, dayBookings, zone));
     }
 
     private OfficeHours officeHours(LocalDate day) {
@@ -63,13 +67,21 @@ public class ScheduleService {
     }
 
     // Loop over rooms, not the map, so rooms with no bookings still appear
-    private List<RoomSchedule> groupByRoom(List<Room> activeRooms, List<Booking> dayBookings, ZoneId zone) {
+    private List<RoomSchedule> groupByRoom(LocalDate day, List<Room> activeRooms, List<Booking> dayBookings,
+                                           ZoneId zone) {
         Map<Long, List<ScheduleBooking>> byRoomId = dayBookings.stream()
                 .collect(Collectors.groupingBy(booking -> booking.getRoom().getId(),
                         Collectors.mapping(booking -> ScheduleBooking.from(booking, zone), Collectors.toList())));
 
         return activeRooms.stream()
-                .map(room -> RoomSchedule.of(room, byRoomId.getOrDefault(room.getId(), List.of())))
+                .map(room -> roomSchedule(day, room, byRoomId.getOrDefault(room.getId(), List.of())))
                 .toList();
+    }
+
+    private RoomSchedule roomSchedule(LocalDate day, Room room, List<ScheduleBooking> roomBookings) {
+        List<TimeRange> booked = roomBookings.stream()
+                .map(booking -> new TimeRange(booking.startAt(), booking.endAt()))
+                .toList();
+        return RoomSchedule.of(room, roomBookings, freeTimes.find(day, booked));
     }
 }

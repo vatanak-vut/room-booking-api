@@ -35,7 +35,7 @@ import com.scholarar.roombooking.booking.dto.DayScheduleResponse.RoomSchedule;
 class MorningPostJobTest {
 
     private static final OfficeHours OPEN = new OfficeHours("08:00", "17:00");
-    private static final RoomSchedule ROOM_A = new RoomSchedule(1L, "Room A", 10, List.of());
+    private static final RoomSchedule ROOM_A = new RoomSchedule(1L, "Room A", 10, List.of(), List.of());
 
     private final ScheduleService schedule = mock(ScheduleService.class);
     private final Notifier notifier = mock(Notifier.class);
