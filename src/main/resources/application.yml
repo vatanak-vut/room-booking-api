@@ -35,7 +35,7 @@ booking:
 auth:
   # Empty if missing, so the app stops with a clear "size must be at least 32" error
   jwt-secret: ${APP_JWT_SECRET:}
-  token-lifetime: 8h
+  token-lifetime: 30d
   # Created on startup only if the users table is empty (A23)
   first-admin:
     email: ${APP_ADMIN_EMAIL:}

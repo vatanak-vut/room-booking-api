@@ -63,12 +63,12 @@ class AuthServiceIT extends AbstractPostgresIT {
     }
 
     @Test
-    @DisplayName("1. Correct email and password: token, expires 8 hours from now")
+    @DisplayName("1. Correct email and password: token, expires 30 days from now (A24)")
     void correctLogin() {
         LoginResponse response = authService.login(new LoginRequest("admin@example.com", "correct-password"));
 
         assertThat(response.token()).isNotBlank();
-        assertThat(response.expiresAt()).isEqualTo(NOW.plusHours(8).toOffsetDateTime());
+        assertThat(response.expiresAt()).isEqualTo(NOW.plusDays(30).toOffsetDateTime());
     }
 
     @Test
