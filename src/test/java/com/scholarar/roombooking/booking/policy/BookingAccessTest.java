@@ -229,7 +229,27 @@ class BookingAccessTest {
         assertError(() -> access.checkCanCancel(booking, admin, "Duplicate"), ErrorCode.BOOKING_NOT_ACTIVE);
     }
 
+    @Test
+    @DisplayName("H6. At 11:35, the owner cancels their 11:30 booking -> allowed (A19)")
+    void ownerCancelsInTheFirstHalfHour() {
+        Booking booking = booking(owner, 11, 30, 12, 30, BookingStatus.APPROVED);
+
+        assertThatCode(() -> accessAt(11, 35).checkCanCancel(booking, owner, null)).doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("H7. At 12:00, the owner cancels it -> BOOKING_ALREADY_STARTED")
+    void ownerCancelsAfterTheFirstHalfHour() {
+        Booking booking = booking(owner, 11, 30, 12, 30, BookingStatus.APPROVED);
+
+        assertError(() -> accessAt(12, 0).checkCanCancel(booking, owner, null), ErrorCode.BOOKING_ALREADY_STARTED);
+    }
+
     // ---------------------------------------------------------------- helpers
+
+    private BookingAccess accessAt(int hour, int minute) {
+        return new BookingAccess(properties, Clock.fixed(at(hour, minute).toInstant(), PHNOM_PENH));
+    }
 
     private Booking booking(User bookedBy, int startHour, int startMinute, int endHour, int endMinute,
                             BookingStatus status) {

@@ -54,9 +54,9 @@ class FreeTimesTest {
     }
 
     @Test
-    @DisplayName("F5. Today at 10:10 -> free from 10:30; at exactly 10:00 -> free from 10:00 (A32)")
-    void todayStartsAtTheNextStep() {
-        assertThat(at("10:10").find(MONDAY, List.of())).containsExactly(range(MONDAY, "10:30", "17:00"));
+    @DisplayName("F5, H4. Today at 11:35 -> free from 11:30; at exactly 10:00 -> free from 10:00 (A32)")
+    void todayStartsAtTheRunningStep() {
+        assertThat(at("11:35").find(MONDAY, List.of())).containsExactly(range(MONDAY, "11:30", "17:00"));
         assertThat(at("10:00").find(MONDAY, List.of())).containsExactly(range(MONDAY, "10:00", "17:00"));
     }
 
@@ -68,10 +68,11 @@ class FreeTimesTest {
     }
 
     @Test
-    @DisplayName("F6. A past day, or today after the last step -> nothing free")
+    @DisplayName("F6, H5. A past day, or today after closing -> nothing free; at 16:45 the last step is still free")
     void past() {
         assertThat(at("10:00").find(MONDAY.minusDays(2), List.of())).isEmpty();
-        assertThat(at("16:45").find(MONDAY, List.of())).isEmpty();
+        assertThat(at("16:45").find(MONDAY, List.of())).containsExactly(range(MONDAY, "16:30", "17:00"));
+        assertThat(at("17:00").find(MONDAY, List.of())).isEmpty();
     }
 
     @Test

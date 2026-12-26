@@ -166,7 +166,38 @@ class BookingPolicyTest {
         assertEquals(expected, error.getCode());
     }
 
+    // ---------------------------------------------------------------- the running half hour (A32)
+
+    @Test
+    @DisplayName("H1. At 11:35, book 11:30-12:30 -> allowed")
+    void runningStepIsAllowed() {
+        assertDoesNotThrow(() -> policyAt(11, 35).check(
+                at(2026, 12, 22, 11, 30), at(2026, 12, 22, 12, 30), 5, 10));
+    }
+
+    @Test
+    @DisplayName("H2. At 12:00 exactly, book 11:30 -> BOOKING_IN_PAST")
+    void finishedStepIsPast() {
+        ApiException error = assertThrows(ApiException.class, () -> policyAt(12, 0).check(
+                at(2026, 12, 22, 11, 30), at(2026, 12, 22, 12, 30), 5, 10));
+
+        assertEquals(ErrorCode.BOOKING_IN_PAST, error.getCode());
+    }
+
+    @Test
+    @DisplayName("H3. At 11:35, book 11:00 -> BOOKING_IN_PAST")
+    void earlierStepIsPast() {
+        ApiException error = assertThrows(ApiException.class, () -> policyAt(11, 35).check(
+                at(2026, 12, 22, 11, 0), at(2026, 12, 22, 12, 0), 5, 10));
+
+        assertEquals(ErrorCode.BOOKING_IN_PAST, error.getCode());
+    }
+
     // ---------------------------------------------------------------- helpers
+
+    private BookingPolicy policyAt(int hour, int minute) {
+        return new BookingPolicy(properties, Clock.fixed(at(2026, 12, 22, hour, minute).toInstant(), PHNOM_PENH));
+    }
 
     /** A time in Phnom Penh. Example: at(2026, 12, 28, 9, 30) = Mon 28 Dec 09:30. */
     private static OffsetDateTime at(int year, int month, int day, int hour, int minute) {

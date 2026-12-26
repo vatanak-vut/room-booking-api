@@ -1,10 +1,10 @@
 package com.scholarar.roombooking.booking.policy;
 
 import java.time.Clock;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,7 +31,7 @@ public class FreeTimes {
         ZoneId zone = clock.getZone();
         OffsetDateTime close = day.atTime(properties.closeTime()).atZone(zone).toOffsetDateTime();
         OffsetDateTime freeFrom = later(day.atTime(properties.openTime()).atZone(zone).toOffsetDateTime(),
-                nextStep(day, zone));
+                BookingPolicy.currentStep(ZonedDateTime.now(clock), properties.slotMinutes()).toOffsetDateTime());
 
         List<TimeRange> free = new ArrayList<>();
         for (TimeRange booking : booked) {
@@ -40,14 +40,6 @@ public class FreeTimes {
         }
         addIfNotEmpty(free, freeFrom, close);
         return free;
-    }
-
-    // First step that has not started yet, e.g. 10:10 -> 10:30, and exactly 10:00 stays 10:00 (A32)
-    private OffsetDateTime nextStep(LocalDate day, ZoneId zone) {
-        OffsetDateTime midnight = day.atStartOfDay(zone).toOffsetDateTime();
-        long step = Duration.ofMinutes(properties.slotMinutes()).toMillis();
-        long sinceMidnight = Duration.between(midnight, OffsetDateTime.now(clock)).toMillis();
-        return midnight.plus(Duration.ofMillis(Math.ceilDiv(sinceMidnight, step) * step));
     }
 
     private static void addIfNotEmpty(List<TimeRange> free, OffsetDateTime start, OffsetDateTime end) {

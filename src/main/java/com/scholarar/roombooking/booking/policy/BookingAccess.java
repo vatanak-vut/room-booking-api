@@ -40,8 +40,9 @@ public class BookingAccess {
     public void checkCanCancel(Booking booking, User actor, String reason) {
         checkOwnerOrAdmin(booking, actor);
         checkActive(booking);
-        // Admins may cancel a started booking to free the room (A19)
-        if (hasStarted(booking) && !isAdmin(actor)) {
+        // Owners may undo a booking in its first step; admins may always free the room (A19)
+        OffsetDateTime firstStepEnd = booking.getStartAt().plusMinutes(properties.slotMinutes());
+        if (!now().isBefore(firstStepEnd) && !isAdmin(actor)) {
             throw alreadyStarted();
         }
         if (!isOwner(booking, actor) && (reason == null || reason.isBlank())) {

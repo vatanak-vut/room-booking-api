@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 
 import org.springframework.stereotype.Component;
 
@@ -51,8 +52,8 @@ public class BookingPolicy {
                     "Start and end must be on a " + properties.slotMinutes() + "-minute step, e.g. 09:00 or 09:30.");
         }
 
-        // 3. Starting exactly now is allowed (A32)
-        if (start.isBefore(now)) {
+        // 3. The step that is running now is allowed: at 11:35, 11:30 is fine (A32)
+        if (start.isBefore(currentStep(now, properties.slotMinutes()))) {
             throw new ApiException(ErrorCode.BOOKING_IN_PAST, "The start time is in the past.");
         }
 
@@ -94,6 +95,12 @@ public class BookingPolicy {
                 && start.toLocalDate().equals(end.toLocalDate())
                 && !start.toLocalTime().isBefore(properties.openTime())
                 && !end.toLocalTime().isAfter(properties.closeTime());
+    }
+
+    // 11:35 -> 11:30, and exactly 11:30 stays 11:30; FreeTimes uses it too
+    static ZonedDateTime currentStep(ZonedDateTime now, int slotMinutes) {
+        int minuteOfDay = now.getHour() * 60 + now.getMinute();
+        return now.truncatedTo(ChronoUnit.DAYS).plusMinutes(minuteOfDay / slotMinutes * slotMinutes);
     }
 
     // True for 09:00 or 09:30 when slotMinutes is 30; BookingAccess uses it too
