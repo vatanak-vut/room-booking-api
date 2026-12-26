@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.scholarar.roombooking.common.error.ApiException;
 import com.scholarar.roombooking.common.error.ErrorCode;
 import com.scholarar.roombooking.common.web.PageResponse;
+import com.scholarar.roombooking.user.dto.ChangePasswordRequest;
 import com.scholarar.roombooking.user.dto.CreateUserRequest;
 import com.scholarar.roombooking.user.dto.ResetPasswordRequest;
 import com.scholarar.roombooking.user.dto.UpdateUserRequest;
@@ -63,6 +64,21 @@ public class UserService {
         User user = findUser(id);
         checkPassword(request.password());
         user.setPasswordHash(passwordEncoder.encode(request.password()));
+    }
+
+    @Transactional(readOnly = true)
+    public UserResponse me(Long userId) {
+        return UserResponse.from(findUser(userId));
+    }
+
+    public void changePassword(Long userId, ChangePasswordRequest request) {
+        User user = findUser(userId);
+        // 400, not 401: the page treats a 401 as "logged out" (A60)
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw new ApiException(ErrorCode.WRONG_PASSWORD, "Your current password is wrong.");
+        }
+        checkPassword(request.newPassword());
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
     }
 
     // A43: refuse a change that would leave no active ADMIN

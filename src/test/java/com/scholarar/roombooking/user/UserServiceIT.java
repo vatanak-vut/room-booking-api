@@ -34,6 +34,7 @@ import com.scholarar.roombooking.auth.dto.LoginRequest;
 import com.scholarar.roombooking.common.error.ApiException;
 import com.scholarar.roombooking.common.error.ErrorCode;
 import com.scholarar.roombooking.common.web.PageResponse;
+import com.scholarar.roombooking.user.dto.ChangePasswordRequest;
 import com.scholarar.roombooking.user.dto.CreateUserRequest;
 import com.scholarar.roombooking.user.dto.ResetPasswordRequest;
 import com.scholarar.roombooking.user.dto.UpdateUserRequest;
@@ -244,6 +245,49 @@ class UserServiceIT extends AbstractPostgresIT {
             assertThatThrownBy(() -> service.resetPassword(dara.getId(), new ResetPasswordRequest("short")))
                     .isInstanceOf(ApiException.class)
                     .extracting("code").isEqualTo(ErrorCode.VALIDATION_FAILED);
+        }
+    }
+
+    @Nested
+    @DisplayName("Change my password (A60)")
+    class ChangePassword {
+
+        private User dara;
+
+        @BeforeEach
+        void setUp() {
+            dara = users.save(new User("Dara", "dara@example.com",
+                    passwordEncoder.encode("old-password"), Role.MEMBER));
+        }
+
+        @Test
+        @DisplayName("P3. Current password is right -> the new one logs in, the old one fails")
+        void changed() {
+            service.changePassword(dara.getId(), new ChangePasswordRequest("old-password", "new-password"));
+
+            assertThat(authService.login(new LoginRequest("dara@example.com", "new-password")).token()).isNotBlank();
+            assertThatThrownBy(() -> authService.login(new LoginRequest("dara@example.com", "old-password")))
+                    .isInstanceOf(ApiException.class)
+                    .extracting("code").isEqualTo(ErrorCode.INVALID_CREDENTIALS);
+        }
+
+        @Test
+        @DisplayName("P4. Current password is wrong -> WRONG_PASSWORD, nothing changes")
+        void wrongCurrentPassword() {
+            assertRefused(new ChangePasswordRequest("not-my-password", "new-password"), ErrorCode.WRONG_PASSWORD);
+        }
+
+        @Test
+        @DisplayName("P5. New password under 8 characters -> VALIDATION_FAILED, nothing changes")
+        void shortNewPassword() {
+            assertRefused(new ChangePasswordRequest("old-password", "short"), ErrorCode.VALIDATION_FAILED);
+        }
+
+        private void assertRefused(ChangePasswordRequest request, ErrorCode code) {
+            assertThatThrownBy(() -> service.changePassword(dara.getId(), request))
+                    .isInstanceOf(ApiException.class)
+                    .extracting("code").isEqualTo(code);
+            assertThat(authService.login(new LoginRequest("dara@example.com", "old-password")).token()).isNotBlank();
         }
     }
 

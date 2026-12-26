@@ -11,9 +11,9 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: booking posts and the morning post (A55–A58), so Phase 6 is finished. `mvn verify` runs 219 tests.
-- Next: Phase 7, a web page in plain HTML, CSS and JavaScript (A59).
-- Open question: the day view layout, and how long a login lasts (A24).
+- Done: `GET /me`, change my password (A60) and 30-day login (A24). `mvn verify` runs 227 tests.
+- Next: the login screen and day view (A59, A61), and let the page files load without a token.
+- Open question: none.
 
 ## ✅ Phase 0 — Design
 - [x] Business flow and rules (docs/assumptions.md)
@@ -63,7 +63,10 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 
 ## Phase 7 — Staff client (A30)
 - [x] Choose: simple web page, or booking inside Telegram → web page (A59)
-- [ ] Find a free room, book, see my bookings, cancel, all on a phone
+- [x] `GET /api/auth/me` and change my password (A60; in the API design since Phase 4, but not built then)
+- [ ] Login screen and day view (A61); page files load without a token
+- [ ] Booking rules endpoint and booking form
+- [ ] My bookings with cancel, and a change password screen
 
 ## Phase 8 — Go live
 - [ ] Swagger UI, CORS, README updated

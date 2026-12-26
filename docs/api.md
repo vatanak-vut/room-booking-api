@@ -11,7 +11,7 @@ Times use ISO 8601 with an offset, e.g. `2026-12-28T09:00:00+07:00`.
 |---|---|---|---|---|
 | POST | `/api/auth/login` | anyone | email + password → token | 200 |
 | GET | `/api/auth/me` | logged in | my profile and role | 200 |
-| PUT | `/api/auth/me/password` | logged in | change my own password (needs the current one) | 204 |
+| PUT | `/api/auth/me/password` | logged in | change my own password: `currentPassword`, `newPassword` (A60) | 204 |
 
 ### Users — ADMIN only
 | Method | Path | What | Success |
@@ -125,6 +125,7 @@ In query strings, encode the offset's `+` as `%2B`, e.g. `start=2026-12-28T09:00
 | 400 | `ROOM_INACTIVE` | the room is switched off |
 | 400 | `CANCEL_REASON_REQUIRED` | an admin cancels someone else's booking without a reason |
 | 400 | `DATE_RANGE_TOO_LARGE` | the list range is over 31 days |
+| 400 | `WRONG_PASSWORD` | changing my password: the current one is wrong (A60) |
 | 401 | `UNAUTHORIZED` | no token, or the token is invalid or expired |
 | 401 | `INVALID_CREDENTIALS` | wrong email or password (same message for both) |
 | 403 | `FORBIDDEN` | the role or owner isn't allowed |

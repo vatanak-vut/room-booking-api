@@ -15,6 +15,7 @@ public enum ErrorCode {
     ROOM_INACTIVE(400),
     CANCEL_REASON_REQUIRED(400),
     DATE_RANGE_TOO_LARGE(400),
+    WRONG_PASSWORD(400),
 
     // 401 / 403 — who you are, and what you may do
     UNAUTHORIZED(401),
