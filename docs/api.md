@@ -46,6 +46,7 @@ Times use ISO 8601 with an offset, e.g. `2026-12-28T09:00:00+07:00`.
 ### Schedule
 | Method | Path | Who | What | Success |
 |---|---|---|---|---|
+| GET | `/api/booking-rules` | member | limits for the booking form: `stepMinutes`, `maxMinutes`, `maxDaysAhead` (A62) | 200 |
 | GET | `/api/schedule?date=2026-12-28` | member | every active room, its active bookings and its free times for one day; `date` defaults to today (A54, A61) | 200 |
 
 Response (a closed day gives `"officeHours": null`; a room with no bookings gives `"bookings": []`).

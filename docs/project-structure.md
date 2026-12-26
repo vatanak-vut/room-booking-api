@@ -14,7 +14,8 @@ src/main/java/com/scholarar/roombooking/
   user/         User, Role, UserRepository, UserService, UserController, MeController (A60), AdminBootstrap (A23), dto/
   room/         Room, RoomRepository, RoomService, RoomController, dto/
   booking/      Booking, BookingStatus, BookingRepository, BookingService, BookingController,
-                ScheduleService, ScheduleController (A54), BookingChangedEvent (A58), dto/
+                ScheduleService, ScheduleController (A54), BookingChangedEvent (A58),
+                BookingRulesController (A62), dto/
     policy/     BookingProperties  (@ConfigurationProperties "booking.*")
                 BookingPolicy      (time rules + capacity, no database)
                 BookingAccess      (who can edit / cancel: A5, A19, A25)
@@ -29,7 +30,7 @@ src/main/resources/
   application.yml
   db/migration/V1__init.sql        (Flyway, A10)
   static/                          the staff web page (A59): index.html, css/, img/, fonts/
-    js/   app.js (login, buttons), day.js (day view), api.js (requests, token), dom.js
+    js/   app.js (login, buttons), day.js (day view), booking-form.js, api.js (requests, token), dom.js
 
 src/test/java/com/scholarar/roombooking/
   booking/policy/BookingPolicyTest     plain unit test, no Spring, fixed Clock

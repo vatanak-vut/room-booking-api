@@ -1,9 +1,11 @@
 import { request } from './api.js';
-import { byId, el } from './dom.js';
+import { openBookingForm } from './booking-form.js';
+import { byId, el, showNotice } from './dom.js';
 
 let today; // the server's date, so a phone with a wrong date can't change it
 let shown;
-let roomInfo; // seats and place never change during the day, so load them once
+let roomInfo; // rooms and rules rarely change, so load them once
+let rules;
 let latestLoad = 0;
 
 // No date means today
@@ -15,9 +17,10 @@ export async function showDay(date) {
     renderDate(date);
     byId('rooms').classList.add('is-loading');
   }
-  const [schedule, rooms] = await Promise.all([
+  const [schedule, rooms, bookingRules] = await Promise.all([
     request(date ? `/api/schedule?date=${date}` : '/api/schedule'),
     roomInfo ?? request('/api/rooms?size=100'),
+    rules ?? request('/api/booking-rules'),
   ]);
   // A slow older answer must not replace a newer one
   if (load !== latestLoad) return;
@@ -25,6 +28,7 @@ export async function showDay(date) {
   if (!date) today = schedule.date;
   shown = schedule.date;
   roomInfo = rooms;
+  rules = bookingRules;
   render(schedule);
 }
 
@@ -34,7 +38,7 @@ export const refresh = () => showDay(shown === today ? undefined : shown);
 
 export function forgetDay() {
   latestLoad++;
-  today = shown = roomInfo = undefined;
+  today = shown = roomInfo = rules = undefined;
   byId('rooms').replaceChildren();
 }
 
@@ -83,7 +87,7 @@ function renderHours(hours) {
 
 function renderRoom(room, schedule) {
   const info = roomInfo.content.find((r) => r.id === room.id);
-  const seats = `${room.capacity} seats`;
+  const seats = `${room.capacity} ${room.capacity === 1 ? 'seat' : 'seats'}`;
   const status = roomStatus(room, schedule);
   const times = [
     ...room.freeTimes.map((time) => ({ ...time, free: true })),
@@ -96,7 +100,7 @@ function renderRoom(room, schedule) {
       status && el('span', { className: status.free ? 'status is-free' : 'status', text: status.text })),
     el('p', { className: 'room-info', text: info?.location ? `${seats}, ${info.location}` : seats }),
     renderStrip(times, schedule),
-    el('ul', { className: 'times' }, ...times.map(renderTime)));
+    el('ul', { className: 'times' }, ...times.map((time) => renderTime(time, room))));
 }
 
 function renderStrip(times, schedule) {
@@ -116,15 +120,28 @@ function renderStrip(times, schedule) {
   return strip;
 }
 
-function renderTime(time) {
+function renderTime(time, room) {
   const range = `${clockTime(time.startAt)}–${clockTime(time.endAt)}`;
   if (time.free) {
-    return el('li', { className: 'is-free' }, el('span', { text: range }), el('span', { text: 'Free' }));
+    return el('li', {}, el('button', { className: 'free-time', onClick: () => startBooking(room, time) },
+      el('span', { text: range }), el('span', { text: 'Free' }), el('span', { className: 'book', text: 'Book' })));
   }
   const who = time.bookedFor ? `${time.bookedBy.fullName}, for ${time.bookedFor}` : time.bookedBy.fullName;
   return el('li', {},
     el('span', { text: range }),
     el('span', { className: 'what', text: time.purpose }, el('span', { className: 'who', text: who })));
+}
+
+function startBooking(room, time) {
+  const reload = () => document.dispatchEvent(new CustomEvent('day-changed'));
+  openBookingForm({
+    room, time, rules,
+    onRefused: reload,
+    onBooked: (booking) => {
+      showNotice(`Booked: ${room.name}, ${clockTime(booking.startAt)}–${clockTime(booking.endAt)}`);
+      reload();
+    },
+  });
 }
 
 // What people ask first: can I use this room right now?

@@ -1,13 +1,14 @@
 import { isLoggedIn, logIn, logOut, request } from './api.js';
 import { forgetDay, refresh, showDay, showNextDay, showPreviousDay, showProblem } from './day.js';
+import { closeBookingForm } from './booking-form.js';
 import { byId } from './dom.js';
 
 const REFRESH_EVERY_MS = 60_000;
-const LOGGED_OUT_CODES = ['UNAUTHORIZED', 'USER_INACTIVE'];
 
 function openLogin(message) {
   logOut();
   forgetDay();
+  closeBookingForm();
   byId('day-view').hidden = true;
   byId('login-view').hidden = false;
   showLoginError(message);
@@ -27,14 +28,12 @@ async function openDay() {
   });
 }
 
-// Shows the problem, or goes back to the login screen if the login has ended
+// If the login has ended, the login screen is already open and there is nothing to show here
 async function run(action, retry = action) {
   try {
     await action();
   } catch (error) {
-    if (error.code === 'USER_INACTIVE') openLogin('Your account is switched off. Ask an admin for help.');
-    else if (LOGGED_OUT_CODES.includes(error.code)) openLogin('Your login has ended. Log in again.');
-    else showProblem(error.message, () => run(retry));
+    if (isLoggedIn()) showProblem(error.message, () => run(retry));
   }
 }
 
@@ -55,6 +54,8 @@ byId('login-form').addEventListener('submit', async (event) => {
   }
 });
 
+document.addEventListener('login-ended', (event) => openLogin(event.detail));
+document.addEventListener('day-changed', () => run(refresh));
 byId('log-out').addEventListener('click', () => openLogin());
 byId('next-day').addEventListener('click', () => run(showNextDay, refresh));
 byId('previous-day').addEventListener('click', () => run(showPreviousDay, refresh));

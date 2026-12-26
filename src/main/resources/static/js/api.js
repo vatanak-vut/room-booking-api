@@ -1,4 +1,8 @@
 const TOKEN_KEY = 'room-booking-token';
+const LOGIN_ENDED = {
+  UNAUTHORIZED: 'Your login has ended. Log in again.',
+  USER_INACTIVE: 'Your account is switched off. Ask an admin for help.',
+};
 
 export class ApiError extends Error {
   constructor(code, message) {
@@ -36,6 +40,10 @@ export async function request(path, { method = 'GET', body } = {}) {
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
+    // app.js then opens the login screen, whichever request found out first
+    if (LOGIN_ENDED[data.code]) {
+      document.dispatchEvent(new CustomEvent('login-ended', { detail: LOGIN_ENDED[data.code] }));
+    }
     throw new ApiError(data.code ?? 'UNKNOWN', data.detail ?? 'Something went wrong on the server. Try again.');
   }
   return data;

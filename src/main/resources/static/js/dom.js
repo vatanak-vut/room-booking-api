@@ -9,4 +9,12 @@ export function el(tag, options = {}, ...children) {
   return node;
 }
 
+let noticeTimer;
+
+export function showNotice(text) {
+  clearTimeout(noticeTimer);
+  byId('notice').textContent = text;
+  noticeTimer = setTimeout(() => { byId('notice').textContent = ''; }, 5000);
+}
+
 export const byId = (id) => document.getElementById(id);

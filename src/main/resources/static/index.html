@@ -49,5 +49,43 @@
   <main id="rooms" class="rooms"></main>
 </div>
 
+<dialog id="booking" class="booking" aria-labelledby="booking-room">
+  <form id="booking-form" novalidate>
+    <div class="booking-head">
+      <div>
+        <h2 id="booking-room" tabindex="-1" autofocus></h2>
+        <p id="booking-date"></p>
+      </div>
+      <button id="booking-close" type="button" class="round" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="pair">
+      <div>
+        <label for="from">From</label>
+        <select id="from" name="from"></select>
+      </div>
+      <div>
+        <label for="to">To</label>
+        <select id="to" name="to"></select>
+      </div>
+    </div>
+    <label for="purpose">What is it for?</label>
+    <input id="purpose" name="purpose" maxlength="255" autocomplete="off">
+    <label for="people">How many people?</label>
+    <div class="stepper">
+      <button id="fewer-people" type="button" aria-label="One less">−</button>
+      <input id="people" name="people" type="number" inputmode="numeric" min="1">
+      <button id="more-people" type="button" aria-label="One more">+</button>
+    </div>
+    <label for="booked-for">Who is it for? <span class="optional">Leave empty if it’s for you</span></label>
+    <input id="booked-for" name="bookedFor" maxlength="150" autocomplete="off">
+    <p id="booking-error" class="error" role="alert" hidden></p>
+    <button type="submit" class="primary">Book</button>
+  </form>
+</dialog>
+
+<p id="notice" class="notice" role="status"></p>
+
 </body>
 </html>
