@@ -39,6 +39,7 @@ class TelegramNotifierTest {
         telegram.expect(requestTo(URL))
                 .andExpect(method(HttpMethod.POST))
                 .andExpect(jsonPath("$.chat_id").value("-100200"))
+                .andExpect(jsonPath("$.parse_mode").value("HTML"))
                 .andExpect(jsonPath("$.text").value("✅ New booking\nRoom <A> & B"))
                 .andRespond(withSuccess("{\"ok\":true}", MediaType.APPLICATION_JSON));
 

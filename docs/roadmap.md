@@ -11,7 +11,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: Phase 7, the staff web page, tried on a real phone. `mvn verify` runs 253 tests.
+- Done: Phase 7, the staff web page, tried on a real phone. `mvn verify` runs 256 tests.
 - Next: Phase 8, starting with the demo.
 - Open question: how admins manage rooms and users, and which server the app will run on.
 

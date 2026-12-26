@@ -1,5 +1,10 @@
 package com.scholarar.roombooking.notification;
 
+import static com.scholarar.roombooking.notification.TelegramHtml.bold;
+import static com.scholarar.roombooking.notification.TelegramHtml.crossedOut;
+import static com.scholarar.roombooking.notification.TelegramHtml.quote;
+import static com.scholarar.roombooking.notification.TelegramHtml.safe;
+
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -18,6 +23,8 @@ public class BookingMessageFormatter {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH);
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH);
 
+    private static final String EMPTY = "-";
+
     private final ZoneId zone;
 
     public BookingMessageFormatter(Clock clock) {
@@ -33,10 +40,11 @@ public class BookingMessageFormatter {
     }
 
     private String created(Details details) {
-        return "✅ New booking\n"
-                + roomAndDate(details) + ", " + timeRange(details) + "\n"
-                + "Purpose: " + details.purpose() + "\n"
-                + "Booked by: " + bookedBy(details);
+        return "✅ " + bold("New booking") + "\n\n"
+                + safe(details.roomName()) + "\n"
+                + date(details) + ", " + timeRange(details) + "\n\n"
+                + quote(details.purpose()) + "\n\n"
+                + "Booked by " + bookedBy(details);
     }
 
     private String updated(Details before, Details after, String changedBy) {
@@ -45,28 +53,32 @@ public class BookingMessageFormatter {
         // A changed time gets its own line below, so don't show it twice
         String unchangedTime = oldTime.equals(newTime) ? ", " + newTime : "";
 
-        return "✏️ Booking changed (by " + changedBy + ")\n"
-                + roomAndDate(after) + unchangedTime
-                + changeLine("Room", before.roomName(), after.roomName())
+        return "✏️ " + bold("Booking changed") + "\n\n"
+                + safe(after.roomName()) + "\n"
+                + date(after) + unchangedTime + "\n\n"
+                + changeLine("Room", safe(before.roomName()), safe(after.roomName()))
                 + changeLine("Date", date(before), date(after))
                 + changeLine("Time", oldTime, newTime)
-                + changeLine("Purpose", before.purpose(), after.purpose())
+                + changeLine("Purpose", safe(before.purpose()), safe(after.purpose()))
                 + changeLine("People", String.valueOf(before.attendees()), String.valueOf(after.attendees()))
-                + changeLine("Booked for", dashIfEmpty(before.bookedFor()), dashIfEmpty(after.bookedFor()));
+                + changeLine("Booked for", nameOrDash(before.bookedFor()), nameOrDash(after.bookedFor()))
+                + "\nChanged by " + bold(changedBy);
     }
 
     private String cancelled(Details details, String cancelledBy, String reason) {
-        return "❌ Booking cancelled (by " + cancelledBy + ")\n"
-                + roomAndDate(details) + ", " + timeRange(details)
-                + (reason == null ? "" : "\nReason: " + reason);
+        return "❌ " + bold("Booking cancelled") + "\n\n"
+                + safe(details.roomName()) + "\n"
+                + crossedOut(date(details) + ", " + timeRange(details)) + "\n\n"
+                + (reason == null ? "" : "Reason: " + safe(reason) + "\n")
+                + "Cancelled by " + bold(cancelledBy);
     }
 
     private static String changeLine(String label, String before, String after) {
-        return before.equals(after) ? "" : "\n" + label + ": " + before + " → " + after;
-    }
-
-    private String roomAndDate(Details details) {
-        return details.roomName() + " · " + date(details);
+        if (before.equals(after)) {
+            return "";
+        }
+        String old = before.equals(EMPTY) ? EMPTY : crossedOut(before);
+        return label + ": " + old + " → " + after + "\n";
     }
 
     private String date(Details details) {
@@ -83,11 +95,11 @@ public class BookingMessageFormatter {
 
     private static String bookedBy(Details details) {
         return details.bookedFor() == null
-                ? details.bookedBy()
-                : details.bookedBy() + " (for " + details.bookedFor() + ")";
+                ? bold(details.bookedBy())
+                : bold(details.bookedBy()) + ", for " + bold(details.bookedFor());
     }
 
-    private static String dashIfEmpty(String text) {
-        return text == null ? "-" : text;
+    private static String nameOrDash(String name) {
+        return name == null ? EMPTY : bold(name);
     }
 }

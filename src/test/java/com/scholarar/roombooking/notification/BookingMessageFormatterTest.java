@@ -43,18 +43,22 @@ class BookingMessageFormatterTest {
         String message = formatter.format(created(at(9, 0), at(10, 0), "Mr. Sok"));
 
         assertThat(message).isEqualTo("""
-                ✅ New booking
-                Meeting Room A · Mon 28 Dec, 09:00–10:00
-                Purpose: Student consultation
-                Booked by: Dana (for Mr. Sok)""");
+                ✅ <b>New booking</b>
+
+                Meeting Room A
+                Mon 28 Dec, 09:00–10:00
+
+                <blockquote>Student consultation</blockquote>
+
+                Booked by <b>Dana</b>, for <b>Mr. Sok</b>""");
     }
 
     @Test
-    @DisplayName("M2. New booking, bookedFor empty -> no brackets")
+    @DisplayName("M2. New booking, bookedFor empty -> only the booker")
     void createdForSelf() {
         String message = formatter.format(created(at(9, 0), at(10, 0), null));
 
-        assertThat(message).endsWith("Booked by: Dana");
+        assertThat(message).endsWith("\nBooked by <b>Dana</b>");
     }
 
     @Test
@@ -84,9 +88,14 @@ class BookingMessageFormatterTest {
                 details("Meeting Room A", at(10, 0), at(11, 0))));
 
         assertThat(message).isEqualTo("""
-                ✏️ Booking changed (by Dana)
-                Meeting Room A · Mon 28 Dec
-                Time: 09:00–10:00 → 10:00–11:00""");
+                ✏️ <b>Booking changed</b>
+
+                Meeting Room A
+                Mon 28 Dec
+
+                Time: <s>09:00–10:00</s> → 10:00–11:00
+
+                Changed by <b>Dana</b>""");
     }
 
     @Test
@@ -97,9 +106,14 @@ class BookingMessageFormatterTest {
                 details("Meeting Room A", at(9, 0).plusDays(1), at(10, 0).plusDays(1))));
 
         assertThat(message).isEqualTo("""
-                ✏️ Booking changed (by Dana)
-                Meeting Room A · Tue 29 Dec, 09:00–10:00
-                Date: Mon 28 Dec → Tue 29 Dec""");
+                ✏️ <b>Booking changed</b>
+
+                Meeting Room A
+                Tue 29 Dec, 09:00–10:00
+
+                Date: <s>Mon 28 Dec</s> → Tue 29 Dec
+
+                Changed by <b>Dana</b>""");
     }
 
     @Test
@@ -110,24 +124,34 @@ class BookingMessageFormatterTest {
                 details("Meeting Room B", at(9, 0), at(10, 0))));
 
         assertThat(message).isEqualTo("""
-                ✏️ Booking changed (by Dana)
-                Meeting Room B · Mon 28 Dec, 09:00–10:00
-                Room: Meeting Room A → Meeting Room B""");
+                ✏️ <b>Booking changed</b>
+
+                Meeting Room B
+                Mon 28 Dec, 09:00–10:00
+
+                Room: <s>Meeting Room A</s> → Meeting Room B
+
+                Changed by <b>Dana</b>""");
     }
 
     @Test
-    @DisplayName("M8. Purpose, people and booked for changed -> one line each, empty shows as -")
+    @DisplayName("M8. Purpose, people and booked for changed -> one line each, empty shows as -, not crossed out")
     void otherDetailsChanged() {
         String message = formatter.format(updated(
                 new Details("Meeting Room A", at(9, 0), at(10, 0), "Student consultation", 5, "Dana", null),
                 new Details("Meeting Room A", at(9, 0), at(10, 0), "Staff meeting", 8, "Dana", "Mr. Sok")));
 
         assertThat(message).isEqualTo("""
-                ✏️ Booking changed (by Dana)
-                Meeting Room A · Mon 28 Dec, 09:00–10:00
-                Purpose: Student consultation → Staff meeting
-                People: 5 → 8
-                Booked for: - → Mr. Sok""");
+                ✏️ <b>Booking changed</b>
+
+                Meeting Room A
+                Mon 28 Dec, 09:00–10:00
+
+                Purpose: <s>Student consultation</s> → Staff meeting
+                People: <s>5</s> → 8
+                Booked for: - → <b>Mr. Sok</b>
+
+                Changed by <b>Dana</b>""");
     }
 
     @Test
@@ -136,9 +160,13 @@ class BookingMessageFormatterTest {
         String message = formatter.format(cancelled("Room needed for an exam"));
 
         assertThat(message).isEqualTo("""
-                ❌ Booking cancelled (by Admin)
-                Meeting Room A · Mon 28 Dec, 10:00–11:00
-                Reason: Room needed for an exam""");
+                ❌ <b>Booking cancelled</b>
+
+                Meeting Room A
+                <s>Mon 28 Dec, 10:00–11:00</s>
+
+                Reason: Room needed for an exam
+                Cancelled by <b>Admin</b>""");
     }
 
     @Test
@@ -147,8 +175,36 @@ class BookingMessageFormatterTest {
         String message = formatter.format(cancelled(null));
 
         assertThat(message).isEqualTo("""
-                ❌ Booking cancelled (by Admin)
-                Meeting Room A · Mon 28 Dec, 10:00–11:00""");
+                ❌ <b>Booking cancelled</b>
+
+                Meeting Room A
+                <s>Mon 28 Dec, 10:00–11:00</s>
+
+                Cancelled by <b>Admin</b>""");
+    }
+
+    @Test
+    @DisplayName("M11. <, > or & in what people typed -> made safe for Telegram")
+    void specialCharacters() {
+        Details details = new Details("R&D <1>", at(9, 0), at(10, 0), "Q&A <new staff>", 5, "Dana <IT>", "A & B");
+
+        String created = formatter.format(new BookingChangedEvent(Type.CREATED, null, details, "Dana <IT>", null));
+        String cancelled = formatter.format(
+                new BookingChangedEvent(Type.CANCELLED, null, details, "Admin & co", "Exam > meeting"));
+
+        assertThat(created).contains("\nR&amp;D &lt;1&gt;\n", "<blockquote>Q&amp;A &lt;new staff&gt;</blockquote>",
+                "Booked by <b>Dana &lt;IT&gt;</b>, for <b>A &amp; B</b>");
+        assertThat(cancelled).contains("Reason: Exam &gt; meeting\n", "Cancelled by <b>Admin &amp; co</b>");
+    }
+
+    @Test
+    @DisplayName("M12. <, > or & in a changed purpose -> both sides made safe")
+    void specialCharactersInAChange() {
+        String message = formatter.format(updated(
+                new Details("Meeting Room A", at(9, 0), at(10, 0), "Q&A", 5, "Dana", null),
+                new Details("Meeting Room A", at(9, 0), at(10, 0), "Budget <draft>", 5, "Dana", null)));
+
+        assertThat(message).contains("Purpose: <s>Q&amp;A</s> → Budget &lt;draft&gt;");
     }
 
     private static BookingChangedEvent updated(Details before, Details after) {

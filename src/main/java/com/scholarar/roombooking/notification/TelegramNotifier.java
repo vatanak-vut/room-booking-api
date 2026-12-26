@@ -28,7 +28,7 @@ class TelegramNotifier implements Notifier {
             client.post()
                     .uri("https://api.telegram.org/bot" + properties.botToken() + "/sendMessage")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(Map.of("chat_id", properties.chatId(), "text", text))
+                    .body(Map.of("chat_id", properties.chatId(), "text", text, "parse_mode", "HTML"))
                     .retrieve()
                     .toBodilessEntity();
         } catch (RestClientResponseException ex) {

@@ -48,7 +48,7 @@ class MorningPostJobTest {
 
         job.postToday();
 
-        verify(notifier, times(1)).send(contains("Room A\nFree all day"));
+        verify(notifier, times(1)).send(contains("Room A\n🟢 Free all day"));
     }
 
     @Test

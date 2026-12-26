@@ -1,5 +1,8 @@
 package com.scholarar.roombooking.notification;
 
+import static com.scholarar.roombooking.notification.TelegramHtml.bold;
+import static com.scholarar.roombooking.notification.TelegramHtml.safe;
+
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,23 +44,24 @@ public class ScheduleMessageFormatter {
     }
 
     private static String title(DayScheduleResponse schedule) {
-        return "📅 Today's rooms · " + DATE.format(schedule.date())
-                + " (" + schedule.officeHours().open() + "–" + schedule.officeHours().close() + ")";
+        return "📅 " + bold("Today's rooms") + "\n"
+                + DATE.format(schedule.date()) + ", "
+                + schedule.officeHours().open() + "–" + schedule.officeHours().close();
     }
 
     private static String roomText(RoomSchedule room) {
         String bookings = room.bookings().isEmpty()
-                ? "Free all day"
+                ? "🟢 Free all day"
                 : room.bookings().stream()
                         .map(ScheduleMessageFormatter::bookingLine)
                         .collect(Collectors.joining("\n"));
-        return room.name() + "\n" + bookings;
+        return safe(room.name()) + "\n" + bookings;
     }
 
     // ScheduleService already changed the times to Phnom Penh time
     private static String bookingLine(ScheduleBooking booking) {
         String bookedFor = booking.bookedFor() == null ? "" : ", for " + booking.bookedFor();
-        return TIME.format(booking.startAt()) + "–" + TIME.format(booking.endAt()) + " " + booking.purpose()
-                + " (" + booking.bookedBy().fullName() + bookedFor + ")";
+        return TIME.format(booking.startAt()) + "–" + TIME.format(booking.endAt()) + "  "
+                + safe(booking.purpose() + " (" + booking.bookedBy().fullName() + bookedFor + ")");
     }
 }

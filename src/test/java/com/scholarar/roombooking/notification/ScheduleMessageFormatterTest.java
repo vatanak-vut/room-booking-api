@@ -49,14 +49,24 @@ class ScheduleMessageFormatterTest {
                 room("Meeting Room B")));
 
         assertThat(messages).containsExactly("""
-                📅 Today's rooms · Mon 28 Dec (08:00–17:00)
+                📅 <b>Today's rooms</b>
+                Mon 28 Dec, 08:00–17:00
 
                 Meeting Room A
-                09:00–10:00 Student consultation (Dana)
-                14:00–15:00 Staff meeting (Dana, for Mr. Sok)
+                09:00–10:00  Student consultation (Dana)
+                14:00–15:00  Staff meeting (Dana, for Mr. Sok)
 
                 Meeting Room B
-                Free all day""");
+                🟢 Free all day""");
+    }
+
+    @Test
+    @DisplayName("S10. <, > or & in a room name, purpose or name -> made safe for Telegram")
+    void specialCharacters() {
+        List<String> messages = formatter.format(schedule(room("R&D", booking(9, 10, "Budget <draft>", "A & B"))));
+
+        assertThat(messages.getFirst()).endsWith(
+                "\nR&amp;D\n09:00–10:00  Budget &lt;draft&gt; (Dana, for A &amp; B)");
     }
 
     @Test

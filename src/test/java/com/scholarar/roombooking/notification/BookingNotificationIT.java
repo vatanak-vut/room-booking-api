@@ -111,10 +111,14 @@ class BookingNotificationIT extends AbstractPostgresIT {
 
         waitForNotifications();
         verify(notifier).send("""
-                ✅ New booking
-                Room A · Mon 28 Dec, 14:00–15:00
-                Purpose: Meeting
-                Booked by: Dara""");
+                ✅ <b>New booking</b>
+
+                Room A
+                Mon 28 Dec, 14:00–15:00
+
+                <blockquote>Meeting</blockquote>
+
+                Booked by <b>Dara</b>""");
     }
 
     @Test

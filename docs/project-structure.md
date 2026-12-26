@@ -21,7 +21,7 @@ src/main/java/com/scholarar/roombooking/
                 BookingAccess      (who can edit / cancel: A5, A19, A25)
                 FreeTimes          (what can still be booked in a room: A61)
     approval/   later, with MANUAL mode: ApprovalRule, AutoApprovalRule, ManualApprovalRule (A2, A45)
-  notification/ BookingNotificationListener (runs after the booking is saved, A58), BookingMessageFormatter (A55),
+  notification/ BookingNotificationListener (runs after the booking is saved, A58), BookingMessageFormatter (A55), TelegramHtml,
                 Notifier (interface), TelegramNotifier, LogNotifier (no bot token),
                 NotificationConfig (picks the notifier, one background thread), TelegramProperties,
                 MorningPostJob (@Scheduled), ScheduleMessageFormatter (A57)
