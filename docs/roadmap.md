@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: free rooms come first in the day view, and "Free at" shows which rooms are free at a picked time.
-- Next: the rest of the first Phase 8 line: date picker, Today button, finished bookings folded. Details in HANDOFF.md.
+- Done: the first Phase 8 line. The day view now has a date picker, a Today button, folded finished bookings and a button to the next open day.
+- Next: the second Phase 8 line: keep the schedule when a refresh fails, keep typed text, keyboard focus. Details in HANDOFF.md.
 - Open question: how admins manage rooms and users, and which server the app will run on.
 
 ## ✅ Phase 0 — Design
@@ -70,8 +70,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Try the whole page on a real phone
 
 ## Phase 8 — Go live
-- [ ] Day view: free rooms first, "Free at" choice, date picker, Today button, finished bookings folded (A64)
-- [ ] Day view: keep the schedule when a refresh fails, correct "Tomorrow", keep typed text, keyboard focus
+- [x] Day view: free rooms first, "Free at" choice, date picker, Today button, finished bookings folded, correct "Tomorrow" (A64, A65)
+- [ ] Day view: keep the schedule when a refresh fails, keep typed text, keyboard focus
 - [ ] Booking form shows the free range, seats and 2-hour limit; logo and final design check
 - [ ] Swagger UI, CORS, README updated
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected

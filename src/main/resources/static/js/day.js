@@ -5,6 +5,8 @@ import { timeChoices } from './free-at.js';
 import { FREE, includes, roomGroup, sortRooms } from './room-order.js';
 import { clockTime, formatDate, minutes, offsetOf, timeRange } from './time.js';
 
+const DAY_CONTROLS = ['previous-day', 'pick-day', 'next-day']; // off until the first schedule is here
+
 let today; // the server's date, so a phone with a wrong date can't change it
 let shown;
 let latest; // the schedule on the screen
@@ -13,6 +15,7 @@ let rules;
 let latestLoad = 0;
 let roomOrder = []; // room ids, top to bottom
 let pickedTime = ''; // "14:00", or empty for "Now" and "Any time"
+const openedRooms = new Set(); // rooms whose earlier bookings are open, so a refresh doesn't close them
 
 // No date means today
 export async function showDay(date, { keepOrder = false } = {}) {
@@ -31,7 +34,7 @@ export async function showDay(date, { keepOrder = false } = {}) {
   // A slow older answer must not replace a newer one
   if (load !== latestLoad) return;
 
-  if (!date) today = schedule.date;
+  today = schedule.today;
   shown = schedule.date;
   roomInfo = rooms;
   rules = bookingRules;
@@ -59,7 +62,10 @@ export function forgetDay() {
   latestLoad++;
   today = shown = latest = undefined;
   pickedTime = '';
+  openedRooms.clear();
   byId('free-at-bar').hidden = true;
+  byId('go-today').hidden = true;
+  for (const id of DAY_CONTROLS) byId(id).disabled = true;
   byId('rooms').replaceChildren();
 }
 
@@ -73,11 +79,15 @@ function render(keepOrder) {
 
   if (!hours) {
     const weekday = formatDate(schedule.date, { weekday: 'long' });
-    byId('rooms').replaceChildren(message(`Closed on ${weekday}`, 'Choose another day to see free rooms.'));
+    byId('rooms').replaceChildren(
+      message(`Closed on ${weekday}`, 'Choose another day to see free rooms.', nextOpenDayButton()));
   } else if (schedule.rooms.length === 0) {
     byId('rooms').replaceChildren(message('No rooms yet', 'An admin needs to add the rooms first.'));
   } else {
-    byId('rooms').replaceChildren(...schedule.rooms.map((room) => renderRoom(room, schedule)));
+    schedule.isOver = isOver(schedule);
+    const note = schedule.isOver
+      && message('No more bookings today', `Booking for today ended at ${hours.close}.`, nextOpenDayButton());
+    byId('rooms').replaceChildren(...[note, ...schedule.rooms.map((room) => renderRoom(room, schedule))].filter(Boolean));
   }
 }
 
@@ -104,12 +114,55 @@ byId('free-at').addEventListener('change', ({ target }) => {
   if (latest?.date === shown) render();
 });
 
+const openDay = (date) => document.dispatchEvent(new CustomEvent('day-picked', { detail: date }));
+const lastDay = () => addDays(today, rules.maxDaysAhead);
+const hasEnded = (booking) => Date.parse(booking.endAt) <= Date.now();
+
+// Until closing time, every room has a free time or a booking that is still running
+const isOver = ({ date, rooms }) => date === today
+  && rooms.every((room) => room.freeTimes.length === 0 && room.bookings.every(hasEnded));
+
+function nextOpenDayButton() {
+  const date = latest.nextOpenDay;
+  return date && el('button', { className: 'primary', text: `See ${formatDate(date)}`, onClick: () => openDay(date) });
+}
+
+byId('go-today').addEventListener('click', () => openDay(today));
+
+const dayPicker = byId('pick-day');
+dayPicker.addEventListener('change', () => {
+  // Some phones offer "Clear", and older ones ignore max
+  if (!dayPicker.value) dayPicker.value = shown ?? '';
+  else openDay(dayPicker.value > lastDay() ? lastDay() : dayPicker.value);
+});
+// On a computer, only the small calendar icon would open it
+dayPicker.addEventListener('click', openCalendar);
+dayPicker.addEventListener('keydown', (event) => {
+  if (event.key === 'Tab') return;
+  // The input is invisible, so nobody could see what they type
+  event.preventDefault();
+  if (event.key === 'Enter' || event.key === ' ') openCalendar();
+});
+
+function openCalendar() {
+  try {
+    dayPicker.showPicker();
+  } catch {
+    // Older phones open it themselves
+  }
+}
+
 function renderDate(date) {
   const weekday = formatDate(date, { weekday: 'long' });
   const dayAndMonth = formatDate(date, { day: 'numeric', month: 'long' });
   const special = date === today ? 'Today' : date === addDays(today, 1) ? 'Tomorrow' : null;
   byId('day-name').textContent = special ?? weekday;
   byId('day-date').textContent = special ? `${weekday} ${dayAndMonth}` : dayAndMonth;
+  byId('go-today').hidden = date === today;
+  for (const id of DAY_CONTROLS) byId(id).disabled = false;
+  byId('next-day').disabled = date >= lastDay();
+  dayPicker.max = lastDay();
+  dayPicker.value = date;
 }
 
 function renderHours(hours) {
@@ -127,11 +180,14 @@ function renderHours(hours) {
 function renderRoom(room, schedule) {
   const info = roomInfo.content.find((r) => r.id === room.id);
   const seats = `${room.capacity} ${room.capacity === 1 ? 'seat' : 'seats'}`;
-  const status = roomStatus(room, schedule);
+  const status = schedule.isOver ? null : roomStatus(room, schedule);
   const times = [
     ...room.freeTimes.map((time) => ({ ...time, free: true })),
     ...room.bookings,
   ].sort((a, b) => a.startAt.localeCompare(b.startAt));
+  // On a past day every booking has ended, so there they stay open
+  const earlier = schedule.date === today ? room.bookings.filter(hasEnded) : [];
+  const rows = times.filter((time) => !earlier.includes(time)).map((time) => renderTime(time, room, schedule.choice));
 
   return el('section', { className: 'room' },
     el('div', { className: 'room-head' },
@@ -139,7 +195,18 @@ function renderRoom(room, schedule) {
       status && el('span', { className: status.free ? 'status is-free' : 'status', text: status.text })),
     el('p', { className: 'room-info', text: info?.location ? `${seats}, ${info.location}` : seats }),
     renderStrip(times, schedule),
-    el('ul', { className: 'times' }, ...times.map((time) => renderTime(time, room, schedule.choice))));
+    earlier.length > 0 && renderEarlier(earlier, room),
+    rows.length > 0 && el('ul', { className: 'times' }, ...rows));
+}
+
+function renderEarlier(bookings, room) {
+  const text = `${bookings.length} earlier ${bookings.length === 1 ? 'booking' : 'bookings'}`;
+  const details = el('details', { className: 'earlier' },
+    el('summary', { text }),
+    el('ul', { className: 'times' }, ...bookings.map((booking) => renderTime(booking, room))));
+  details.open = openedRooms.has(room.id);
+  details.addEventListener('toggle', () => (details.open ? openedRooms.add(room.id) : openedRooms.delete(room.id)));
+  return details;
 }
 
 function renderStrip(times, schedule) {
@@ -193,10 +260,7 @@ function roomStatus(room, schedule) {
       ? { text: `Free at ${choice.time}`, free: true }
       : { text: `Busy at ${choice.time}` };
   }
-  if (schedule.date !== today) {
-    const nothingToShow = room.freeTimes.length === 0 && room.bookings.length === 0;
-    return nothingToShow && schedule.date > today ? { text: 'Too far ahead to book' } : null;
-  }
+  if (schedule.date !== today) return null;
   const now = Date.now();
   let busyUntil = null;
   for (const booking of room.bookings) {
@@ -221,7 +285,8 @@ function nowInMinutes(times, date) {
   return (Date.now() - midnight) / 60000;
 }
 
-const message = (title, text) => el('div', { className: 'message' }, el('h3', { text: title }), el('p', { text }));
+const message = (title, text, button) =>
+  el('div', { className: 'message' }, el('h3', { text: title }), el('p', { text }), button);
 
 function percent(minute, hours) {
   const open = minutes(hours.open);

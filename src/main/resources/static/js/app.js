@@ -1,6 +1,6 @@
 import { isLoggedIn, logIn, logOut, requestOnce } from './api.js';
 import './change-password.js';
-import { forgetDay, refresh, showNextDay, showPreviousDay } from './day.js';
+import { forgetDay, refresh, showDay, showNextDay, showPreviousDay } from './day.js';
 import { byId, showProblem } from './dom.js';
 import { forgetMyBookings, showMyBookings } from './my-bookings.js';
 
@@ -75,6 +75,7 @@ byId('login-form').addEventListener('submit', async (event) => {
 
 document.addEventListener('login-ended', (event) => openLogin(event.detail));
 document.addEventListener('bookings-changed', reload);
+document.addEventListener('day-picked', ({ detail }) => run(() => showDay(detail), refresh));
 window.addEventListener('hashchange', openPage);
 byId('log-out').addEventListener('click', () => {
   // The next person starts on the day view

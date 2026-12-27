@@ -132,7 +132,7 @@ form .error {
   color: #fff;
 }
 
-.top-inner, .free-at, .rooms {
+.top-inner, .day-tools, .rooms {
   max-width: 44rem;
   margin: 0 auto;
   padding: 0 var(--side);
@@ -198,6 +198,35 @@ form .error {
   color: var(--navy-soft);
   font-size: 1rem;
   font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.day-title {
+  position: relative;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+}
+
+#pick-day {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* The input is invisible, so its focus ring goes around the date */
+.day-title:has(:focus-visible) {
+  outline: 3px solid var(--now);
+}
+
+.day-nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .day-nav button, .round {
@@ -233,11 +262,24 @@ form .error {
   transform: translateX(-50%);
 }
 
-.free-at {
+.day-tools, .free-at {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+}
+
+.day-tools {
   padding-top: 1rem;
+}
+
+#go-today {
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--track);
+  font-weight: 600;
 }
 
 .free-at label, .free-at select {
@@ -327,6 +369,13 @@ form .error {
   margin-left: -2px;
   border-color: var(--navy);
   background: var(--now);
+}
+
+.earlier summary {
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  color: var(--text-soft);
+  cursor: pointer;
 }
 
 .times {

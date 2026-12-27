@@ -36,11 +36,15 @@
         <button id="log-out" type="button">Log out</button>
       </div>
       <nav class="day-nav" aria-label="Choose a day">
-        <button id="previous-day" type="button" aria-label="Previous day">
+        <button id="previous-day" type="button" aria-label="Previous day" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
-        <h2 aria-live="polite"><span id="day-name"></span> <span id="day-date"></span></h2>
-        <button id="next-day" type="button" aria-label="Next day">
+        <div class="day-title">
+          <h2 aria-live="polite"><span id="day-name"></span> <span id="day-date"></span></h2>
+          <!-- Invisible, on top of the date: a tap opens the phone's own calendar -->
+          <input id="pick-day" type="date" aria-label="Choose a date" disabled>
+        </div>
+        <button id="next-day" type="button" aria-label="Next day" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
       </nav>
@@ -48,9 +52,12 @@
     </div>
   </header>
   <main>
-    <div id="free-at-bar" class="free-at" hidden>
-      <label for="free-at">Free at</label>
-      <select id="free-at"></select>
+    <div class="day-tools">
+      <div id="free-at-bar" class="free-at" hidden>
+        <label for="free-at">Free at</label>
+        <select id="free-at"></select>
+      </div>
+      <button id="go-today" type="button" hidden>Today</button>
     </div>
     <div id="rooms" class="rooms"></div>
   </main>
