@@ -132,7 +132,7 @@ form .error {
   color: #fff;
 }
 
-.top-inner, .day-tools, .rooms {
+.top-inner, .day-tools, .refresh-problem, .rooms {
   max-width: 44rem;
   margin: 0 auto;
   padding: 0 var(--side);
@@ -289,6 +289,20 @@ form .error {
 .free-at select {
   width: 8rem;
   min-height: 2.75rem;
+}
+
+.refresh-problem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.5rem;
+  color: var(--error);
+}
+
+.refresh-problem .link {
+  margin: 0;
+  font-weight: 600;
 }
 
 .rooms.is-loading {

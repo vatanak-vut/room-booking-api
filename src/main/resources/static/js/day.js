@@ -13,6 +13,8 @@ let latest; // the schedule on the screen
 let roomInfo;
 let rules;
 let latestLoad = 0;
+let shownLoad = 0; // the load that is on the screen
+let updatedAt;
 let roomOrder = []; // room ids, top to bottom
 let pickedTime = ''; // "14:00", or empty for "Now" and "Any time"
 const openedRooms = new Set(); // rooms whose earlier bookings are open, so a refresh doesn't close them
@@ -25,21 +27,42 @@ export async function showDay(date, { keepOrder = false } = {}) {
     shown = date;
     renderDate(date);
     byId('rooms').classList.add('is-loading');
+    byId('refresh-problem').hidden = true;
   }
-  const [schedule, rooms, bookingRules] = await Promise.all([
+  const answers = await Promise.all([
     request(date ? `/api/schedule?date=${date}` : '/api/schedule'),
     requestOnce('/api/rooms?size=100'),
     requestOnce('/api/booking-rules'),
-  ]);
+  ]).catch((error) => {
+    // A newer load already worked, so this error no longer matters
+    if (load > shownLoad) throw error;
+  });
   // A slow older answer must not replace a newer one
-  if (load !== latestLoad) return;
+  if (!answers || load !== latestLoad) return;
 
+  const [schedule, rooms, bookingRules] = answers;
+  shownLoad = load;
+  updatedAt = new Date();
+  byId('refresh-problem').hidden = true;
   today = schedule.today;
   shown = schedule.date;
   roomInfo = rooms;
   rules = bookingRules;
   latest = schedule;
   render(keepOrder);
+}
+
+// After a failed refresh: true if the rooms we already have can stay (A66)
+export function keepOldRooms() {
+  // Yesterday's rooms must not look like today's
+  if (latest?.date !== shown || updatedAt?.toDateString() !== new Date().toDateString()) {
+    byId('refresh-problem').hidden = true;
+    return false;
+  }
+  render(true);
+  byId('last-updated').textContent = `Can’t refresh. Last updated ${updatedAt.toTimeString().slice(0, 5)}`;
+  byId('refresh-problem').hidden = false;
+  return true;
 }
 
 // Rooms must not move while someone is about to tap one
@@ -59,8 +82,9 @@ export const showPreviousDay = () => showDay(addDays(shown, -1));
 export const refresh = (options) => showDay(shown === today ? undefined : shown, options);
 
 export function forgetDay() {
-  latestLoad++;
-  today = shown = latest = undefined;
+  shownLoad = ++latestLoad;
+  today = shown = latest = updatedAt = undefined;
+  byId('refresh-problem').hidden = true;
   pickedTime = '';
   openedRooms.clear();
   byId('free-at-bar').hidden = true;

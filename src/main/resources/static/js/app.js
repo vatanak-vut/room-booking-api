@@ -1,6 +1,6 @@
 import { isLoggedIn, logIn, logOut, requestOnce } from './api.js';
 import './change-password.js';
-import { forgetDay, refresh, showDay, showNextDay, showPreviousDay } from './day.js';
+import { forgetDay, keepOldRooms, refresh, showDay, showNextDay, showPreviousDay } from './day.js';
 import { byId, showProblem } from './dom.js';
 import { forgetMyBookings, showMyBookings } from './my-bookings.js';
 
@@ -48,11 +48,12 @@ async function loadDay(options) {
 
 // If the login has ended, the login screen is already open and there is nothing to show here
 async function run(action, retry = action) {
-  const container = byId(onMyBookings() ? 'my-list' : 'rooms');
+  const onDay = !onMyBookings();
   try {
     await action();
   } catch (error) {
-    if (isLoggedIn()) showProblem(container, error.message, () => run(retry));
+    if (!isLoggedIn() || (onDay && keepOldRooms())) return;
+    showProblem(byId(onDay ? 'rooms' : 'my-list'), error.message, () => run(retry));
   }
 }
 
@@ -84,6 +85,11 @@ byId('log-out').addEventListener('click', () => {
 });
 byId('next-day').addEventListener('click', () => run(showNextDay, refresh));
 byId('previous-day').addEventListener('click', () => run(showPreviousDay, refresh));
+byId('refresh-again').addEventListener('click', async ({ target }) => {
+  target.textContent = 'Trying…';
+  await reload();
+  target.textContent = 'Try again';
+});
 
 // Keep the page fresh while someone looks at it, and when they come back to it
 const canReload = () => isLoggedIn() && !document.hidden;
