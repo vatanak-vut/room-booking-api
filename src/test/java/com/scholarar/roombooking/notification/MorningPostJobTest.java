@@ -117,6 +117,7 @@ class MorningPostJobTest {
     }
 
     private static DayScheduleResponse day(OfficeHours hours, RoomSchedule... rooms) {
-        return new DayScheduleResponse(LocalDate.of(2026, 12, 28), hours, List.of(rooms));
+        LocalDate monday = LocalDate.of(2026, 12, 28);
+        return new DayScheduleResponse(monday, monday, monday.plusDays(1), hours, List.of(rooms));
     }
 }

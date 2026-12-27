@@ -50,10 +50,14 @@ Times use ISO 8601 with an offset, e.g. `2026-12-28T09:00:00+07:00`.
 | GET | `/api/schedule?date=2026-12-28` | member | every active room, its active bookings and its free times for one day; `date` defaults to today (A54, A61) | 200 |
 
 Response (a closed day gives `"officeHours": null`; a room with no bookings gives `"bookings": []`).
-`freeTimes` has only times that can still be booked, so it is empty on past, closed and too-far-ahead days:
+`freeTimes` has only times that can still be booked, so it is empty on past, closed and too-far-ahead days.
+`today` is the server's date. `nextOpenDay` is the first open day after `date`, never before today,
+or `null` if that day is too far ahead to book:
 ```json
 {
   "date": "2026-12-28",
+  "today": "2026-12-28",
+  "nextOpenDay": "2026-12-29",
   "officeHours": { "open": "08:00", "close": "17:00" },
   "rooms": [
     { "id": 3, "name": "Meeting Room A", "capacity": 8,

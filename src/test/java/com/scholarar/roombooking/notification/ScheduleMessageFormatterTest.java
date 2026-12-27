@@ -104,7 +104,9 @@ class ScheduleMessageFormatterTest {
     }
 
     private static DayScheduleResponse schedule(RoomSchedule... rooms) {
-        return new DayScheduleResponse(LocalDate.of(2026, 12, 28), new OfficeHours("08:00", "17:00"), List.of(rooms));
+        LocalDate monday = LocalDate.of(2026, 12, 28);
+        return new DayScheduleResponse(monday, monday, monday.plusDays(1),
+                new OfficeHours("08:00", "17:00"), List.of(rooms));
     }
 
     private static RoomSchedule room(String name, ScheduleBooking... bookings) {

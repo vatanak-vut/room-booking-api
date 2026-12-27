@@ -11,7 +11,8 @@ import com.scholarar.roombooking.booking.policy.TimeRange;
 import com.scholarar.roombooking.room.Room;
 
 // officeHours is null on a closed day (A54)
-public record DayScheduleResponse(LocalDate date, OfficeHours officeHours, List<RoomSchedule> rooms) {
+public record DayScheduleResponse(LocalDate date, LocalDate today, LocalDate nextOpenDay, OfficeHours officeHours,
+                                  List<RoomSchedule> rooms) {
 
     public record OfficeHours(String open, String close) {
     }

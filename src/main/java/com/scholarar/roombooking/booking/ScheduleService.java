@@ -47,7 +47,8 @@ public class ScheduleService {
 
     public DayScheduleResponse forDay(LocalDate date) {
         ZoneId zone = clock.getZone();
-        LocalDate day = date != null ? date : LocalDate.now(clock);
+        LocalDate today = LocalDate.now(clock);
+        LocalDate day = date != null ? date : today;
         // Midnight to midnight in Phnom Penh, not UTC (A15)
         OffsetDateTime from = day.atStartOfDay(zone).toOffsetDateTime();
         OffsetDateTime to = day.plusDays(1).atStartOfDay(zone).toOffsetDateTime();
@@ -56,7 +57,8 @@ public class ScheduleService {
         // Two queries in total, however many rooms there are
         List<Booking> dayBookings = bookings.findInRange(from, to, null, ACTIVE, Pageable.unpaged()).getContent();
 
-        return new DayScheduleResponse(day, officeHours(day), groupByRoom(day, activeRooms, dayBookings, zone));
+        return new DayScheduleResponse(day, today, properties.nextOpenDay(day, today), officeHours(day),
+                groupByRoom(day, activeRooms, dayBookings, zone));
     }
 
     private OfficeHours officeHours(LocalDate day) {

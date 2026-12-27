@@ -190,6 +190,32 @@ class ScheduleServiceIT extends AbstractPostgresIT {
                 new TimeRange(at(MONDAY, 10, 0), at(MONDAY, 17, 0)));
     }
 
+    @Test
+    @DisplayName("S12. Another day -> date is that day, today is still today")
+    void anotherDayStillHasToday() {
+        DayScheduleResponse schedule = service.forDay(MONDAY.plusDays(1));
+
+        assertThat(schedule.date()).isEqualTo(MONDAY.plusDays(1));
+        assertThat(schedule.today()).isEqualTo(MONDAY);
+    }
+
+    @Test
+    @DisplayName("S13. No date -> date and today are the same day")
+    void noDateHasToday() {
+        DayScheduleResponse schedule = service.forDay(null);
+
+        assertThat(schedule.date()).isEqualTo(MONDAY);
+        assertThat(schedule.today()).isEqualTo(MONDAY);
+    }
+
+    @Test
+    @DisplayName("S14. Closed Sunday -> the next open day is Monday")
+    void closedDayHasNextOpenDay() {
+        DayScheduleResponse schedule = service.forDay(LocalDate.of(2027, 1, 3));
+
+        assertThat(schedule.nextOpenDay()).isEqualTo(LocalDate.of(2027, 1, 4));
+    }
+
     private Booking save(Room room, LocalDate day, int startHour, int endHour, BookingStatus status) {
         return bookings.saveAndFlush(new Booking(room, member, null, "Meeting", 5,
                 at(day, startHour, 0), at(day, endHour, 0), status));
