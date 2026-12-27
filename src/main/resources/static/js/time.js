@@ -10,6 +10,12 @@ export function minutes(time) {
   return hour * 60 + minute;
 }
 
+// 570 -> "09:30"
+export function clock(minute) {
+  const two = (number) => String(number).padStart(2, '0');
+  return `${two(Math.floor(minute / 60))}:${two(minute % 60)}`;
+}
+
 // Work in UTC, so the phone's own time zone can't move the date
 export const formatDate = (date, format = { weekday: 'long', day: 'numeric', month: 'long' }) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { ...format, timeZone: 'UTC' });

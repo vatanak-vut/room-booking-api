@@ -4,9 +4,10 @@ export const FREE_LATER = 1;
 export const NOTHING_FREE = 2;
 
 // "at" is a moment in milliseconds, like Date.now()
+export const includes = (time, at) => Date.parse(time.startAt) <= at && at < Date.parse(time.endAt);
+
 export function roomGroup(room, at) {
-  const isFree = room.freeTimes.some((time) => Date.parse(time.startAt) <= at && at < Date.parse(time.endAt));
-  if (isFree) return FREE;
+  if (room.freeTimes.some((time) => includes(time, at))) return FREE;
 
   const isFreeLater = room.freeTimes.some((time) => Date.parse(time.startAt) > at);
   return isFreeLater ? FREE_LATER : NOTHING_FREE;

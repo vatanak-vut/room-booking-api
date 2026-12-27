@@ -1,15 +1,15 @@
 import { request } from './api.js';
 import { byId, el } from './dom.js';
-import { clockTime, dateOf, formatDate, minutes, offsetOf } from './time.js';
+import { clock, clockTime, dateOf, formatDate, minutes, offsetOf } from './time.js';
 
 const USUAL_MINUTES = 60;
 const USUAL_PEOPLE = 2;
 
-let current; // { room, time, rules, onBooked, onRefused }
+let current; // { room, time, from, rules, onBooked, onRefused }
 
 export function openBookingForm(options) {
   current = options;
-  const { room, time } = options;
+  const { room, time, from } = options;
   const form = byId('booking-form');
   form.reset();
   showError();
@@ -18,6 +18,7 @@ export function openBookingForm(options) {
 
   const { stepMinutes } = options.rules;
   fillTimes(form.from, minutesOf(time.startAt), minutesOf(time.endAt) - stepMinutes);
+  if (from) form.from.value = minutes(from);
   fillEndTimes(USUAL_MINUTES);
   form.people.max = room.capacity;
   setPeople(USUAL_PEOPLE);
@@ -105,8 +106,3 @@ byId('fewer-people').addEventListener('click', () => setPeople(Number(byId('book
 byId('more-people').addEventListener('click', () => setPeople(Number(byId('booking-form').people.value) + 1));
 
 const minutesOf = (dateTime) => minutes(clockTime(dateTime));
-
-function clock(minute) {
-  const two = (number) => String(number).padStart(2, '0');
-  return `${two(Math.floor(minute / 60))}:${two(minute % 60)}`;
-}

@@ -132,7 +132,7 @@ form .error {
   color: #fff;
 }
 
-.top-inner, .rooms {
+.top-inner, .free-at, .rooms {
   max-width: 44rem;
   margin: 0 auto;
   padding: 0 var(--side);
@@ -231,6 +231,22 @@ form .error {
 .hours span {
   position: absolute;
   transform: translateX(-50%);
+}
+
+.free-at {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 1rem;
+}
+
+.free-at label, .free-at select {
+  margin: 0;
+}
+
+.free-at select {
+  width: 8rem;
+  min-height: 2.75rem;
 }
 
 .rooms.is-loading {
