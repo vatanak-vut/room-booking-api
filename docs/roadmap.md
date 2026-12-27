@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: free rooms come first in the day view, and the schedule API sends `today` and `nextOpenDay`. `mvn verify` runs 264 tests.
-- Next: the "Free at" choice, then the rest of the first Phase 8 line. Details in HANDOFF.md.
+- Done: free rooms come first in the day view, and "Free at" shows which rooms are free at a picked time.
+- Next: the rest of the first Phase 8 line: date picker, Today button, finished bookings folded. Details in HANDOFF.md.
 - Open question: how admins manage rooms and users, and which server the app will run on.
 
 ## ✅ Phase 0 — Design
