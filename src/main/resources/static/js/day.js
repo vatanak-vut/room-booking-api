@@ -1,6 +1,7 @@
 import { request, requestOnce } from './api.js';
 import { openBookingForm } from './booking-form.js';
 import { byId, el, showNotice } from './dom.js';
+import { sortRooms } from './room-order.js';
 import { clockTime, formatDate, minutes, offsetOf, timeRange } from './time.js';
 
 let today; // the server's date, so a phone with a wrong date can't change it
@@ -8,9 +9,10 @@ let shown;
 let roomInfo;
 let rules;
 let latestLoad = 0;
+let roomOrder = []; // room ids, top to bottom
 
 // No date means today
-export async function showDay(date) {
+export async function showDay(date, { keepOrder = false } = {}) {
   const load = ++latestLoad;
   if (date && date !== shown) {
     // Move the date at once, so quick taps count and old rooms don't look like the new day
@@ -30,12 +32,23 @@ export async function showDay(date) {
   shown = schedule.date;
   roomInfo = rooms;
   rules = bookingRules;
-  render(schedule);
+  render({ ...schedule, rooms: inOrder(schedule, keepOrder) });
+}
+
+// Rooms must not move while someone is about to tap one
+function inOrder({ date, rooms }, keepOrder) {
+  const sorted = date === today ? sortRooms(rooms, Date.now()) : rooms;
+  if (keepOrder) {
+    const place = ({ id }) => (roomOrder.includes(id) ? roomOrder.indexOf(id) : roomOrder.length);
+    return sorted.sort((a, b) => place(a) - place(b));
+  }
+  roomOrder = sorted.map((room) => room.id);
+  return sorted;
 }
 
 export const showNextDay = () => showDay(addDays(shown, 1));
 export const showPreviousDay = () => showDay(addDays(shown, -1));
-export const refresh = () => showDay(shown === today ? undefined : shown);
+export const refresh = (options) => showDay(shown === today ? undefined : shown, options);
 
 export function forgetDay() {
   latestLoad++;

@@ -39,9 +39,10 @@ async function openPage() {
 }
 
 const reload = () => run(onMyBookings() ? showMyBookings : loadDay);
+const reloadInPlace = () => run(onMyBookings() ? showMyBookings : () => loadDay({ keepOrder: true }));
 
-async function loadDay() {
-  const [me] = await Promise.all([requestOnce('/api/auth/me'), refresh()]);
+async function loadDay(options) {
+  const [me] = await Promise.all([requestOnce('/api/auth/me'), refresh(options)]);
   byId('my-name').textContent = me.fullName;
 }
 
@@ -84,10 +85,8 @@ byId('next-day').addEventListener('click', () => run(showNextDay, refresh));
 byId('previous-day').addEventListener('click', () => run(showPreviousDay, refresh));
 
 // Keep the page fresh while someone looks at it, and when they come back to it
-function reloadIfVisible() {
-  if (isLoggedIn() && !document.hidden) reload();
-}
-setInterval(reloadIfVisible, REFRESH_EVERY_MS);
-document.addEventListener('visibilitychange', reloadIfVisible);
+const canReload = () => isLoggedIn() && !document.hidden;
+setInterval(() => canReload() && reloadInPlace(), REFRESH_EVERY_MS);
+document.addEventListener('visibilitychange', () => canReload() && reload());
 
 openPage();
