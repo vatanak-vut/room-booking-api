@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: Phase 7, the staff web page, tried on a real phone. `mvn verify` runs 256 tests.
-- Next: Phase 8, starting with the demo.
+- Done: Phase 7, the staff web page, tried on a real phone. `mvn verify` runs 264 tests.
+- Next: make free rooms faster to find before the demo (Phase 8, A64). The schedule API part is done.
 - Open question: how admins manage rooms and users, and which server the app will run on.
 
 ## ✅ Phase 0 — Design
@@ -70,6 +70,9 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Try the whole page on a real phone
 
 ## Phase 8 — Go live
+- [ ] Day view: free rooms first, "Free at" choice, date picker, Today button, finished bookings folded (A64)
+- [ ] Day view: keep the schedule when a refresh fails, correct "Tomorrow", keep typed text, keyboard focus
+- [ ] Booking form shows the free range, seats and 2-hour limit; logo and final design check
 - [ ] Swagger UI, CORS, README updated
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
 - [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat
