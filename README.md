@@ -87,6 +87,7 @@ There are no admin screens yet, so admins add rooms in Swagger UI.
 |---|---|
 | `connection refused` on port 5432 | The database isn't running. Open Docker Desktop and run `docker compose ps`; Docker Desktop may pause containers when idle. |
 | `no configuration file provided` | Run docker compose from the project root, where `compose.yml` is. |
+| Bookings are saved but not posted to Telegram | Look for `Telegram` in the app's log. `upgraded to a supergroup` means the group has a new id: copy `migrate_to_chat_id` from that line into `APP_TELEGRAM_CHAT_ID` and restart the app. |
 | Flyway `checksum mismatch` | An applied migration was edited. Never change an applied `V*.sql` file; add a new `V2__...sql` instead. |
 
 ## Documentation
