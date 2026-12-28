@@ -43,6 +43,15 @@ auth:
     name: ${APP_ADMIN_NAME:}
     min-password-length: 8
 
+# Swagger UI (A69). Off unless .env has APP_SWAGGER_ENABLED=true.
+springdoc:
+  # Shows page, size and sort as separate fields
+  default-flat-param-object: true
+  api-docs:
+    enabled: ${APP_SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${APP_SWAGGER_ENABLED:false}
+
 # Telegram posts (A9). If the token or chat id is empty, messages only go to the log (A58).
 notification:
   telegram:

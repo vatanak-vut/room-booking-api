@@ -3,7 +3,11 @@
 Spring Boot backend for booking meeting rooms at Scholarar, built to replace booking
 rooms in a Telegram group chat.
 
-**Status:** the API and Telegram posts are done; the staff web page is in progress (see [docs/roadmap.md](docs/roadmap.md)).
+- **See what's free:** a web page made for phones shows every room's free and booked times.
+- **No double bookings:** the app checks every booking, and the database checks it again.
+- **Telegram stays up to date:** a bot posts each new, changed or cancelled booking, and the day's schedule at 07:30.
+
+**Status:** the API, the Telegram posts and the staff web page work; going live is next (see [docs/roadmap.md](docs/roadmap.md)).
 
 ## Requirements
 
@@ -28,6 +32,7 @@ Create a file named `.env` in the project root with these variables:
 | `APP_ADMIN_NAME` | *(optional)* First admin's name, default `Admin` | |
 | `APP_TELEGRAM_BOT_TOKEN` | *(optional)* Bot token from `@BotFather`. If this or the chat id is empty, messages only go to the log. | |
 | `APP_TELEGRAM_CHAT_ID` | *(optional)* The Telegram group's id, with the minus sign. Use a test group on your own computer. | `-1001234567890` |
+| `APP_SWAGGER_ENABLED` | *(optional)* `true` turns on Swagger UI. Never set it on a real server. Default `false`. | `true` |
 
 Both Spring and docker compose read this file. **Never commit `.env`** (it is in `.gitignore`).
 Write values **without quotes** (`APP_ADMIN_EMAIL=admin@example.com`): Spring keeps quotes as part of the value.
@@ -53,11 +58,27 @@ Open the web page at http://localhost:8080. The API runs there too, until you pr
 
 > ⚠️ **Local use only for now.** Going online needs HTTPS, because the page sends passwords and login tokens.
 
-## 4. Run the tests
+## 4. Try the API and add rooms
+
+There are no admin screens yet, so admins add rooms in Swagger UI.
+
+1. Put `APP_SWAGGER_ENABLED=true` in `.env` and restart the app.
+2. Open http://localhost:8080/swagger-ui.html.
+3. Open `POST /api/auth/login`, press **Try it out**, and send your admin email and password.
+4. Copy the `token` from the answer (without the quotes), press **Authorize** at the top, and paste it.
+5. Open `POST /api/rooms`, press **Try it out**, and send the room:
+
+```json
+{ "name": "Meeting Room", "capacity": 8, "location": "2nd floor", "equipment": "TV, whiteboard" }
+```
+
+> ⚠️ Swagger uses your **real local database**. Bookings made there are also posted to Telegram if `.env` has a bot token.
+
+## 5. Run the tests
 
 | Command | Runs | Needs Docker |
 |---|---|---|
-| `mvn test` | Unit tests (booking rules) | No |
+| `mvn test` | Unit tests (booking rules, web layer, security) | No |
 | `mvn verify` | Unit tests + integration tests (`*IT`) on a throwaway PostgreSQL | Yes |
 
 ## Troubleshooting
@@ -73,6 +94,6 @@ Open the web page at http://localhost:8080. The API runs there too, until you pr
 - [docs/roadmap.md](docs/roadmap.md): progress and next step
 - [docs/assumptions.md](docs/assumptions.md): every business rule (A1, A2, ...)
 - [docs/data-model.md](docs/data-model.md): tables and the double-booking rule
-- [docs/api.md](docs/api.md): planned endpoints and error codes
+- [docs/api.md](docs/api.md): endpoints and error codes
 - [docs/project-structure.md](docs/project-structure.md): packages and layers
 - [docs/booking-policy-tests.md](docs/booking-policy-tests.md): booking rule test cases

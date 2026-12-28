@@ -9,7 +9,7 @@ src/main/java/com/scholarar/roombooking/
   RoomBookingApplication.java
   common/
     error/      ErrorCode, ApiException, GlobalExceptionHandler (→ ProblemDetail, A22)
-    config/     ClockConfig (A27), CorsConfig (A21), OpenApiConfig
+    config/     ClockConfig (A27), OpenApiConfig (A69)
   auth/         AuthController, AuthService, JwtService, JwtUserConverter, SecurityErrorHandler, SecurityConfig, dto/
   user/         User, Role, UserRepository, UserService, UserController, MeController (A60), AdminBootstrap (A23), dto/
   room/         Room, RoomRepository, RoomService, RoomController, dto/

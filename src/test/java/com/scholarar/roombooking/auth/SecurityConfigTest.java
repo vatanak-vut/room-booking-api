@@ -3,7 +3,9 @@ package com.scholarar.roombooking.auth;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -177,6 +179,26 @@ class SecurityConfigTest {
     @ValueSource(strings = {"/api/schedule", "/api/auth/me", "/application.yml", "/something-else"})
     void otherUrlsStayLocked(String path) throws Exception {
         mvc.perform(get(path)).andExpect(status().isUnauthorized());
+    }
+
+    // Browsers ask this first, before a page on another site may send a booking
+    @Test
+    @DisplayName("C1. Another website asks to send a request -> no CORS permission (A21)")
+    void otherSiteMayNotSend() throws Exception {
+        mvc.perform(options("/api/rooms")
+                        .header(HttpHeaders.ORIGIN, "https://other-site.example")
+                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
+    }
+
+    @Test
+    @DisplayName("C2. Another website reads rooms with a real token -> no CORS permission (A21)")
+    void otherSiteMayNotRead() throws Exception {
+        mvc.perform(withToken(get("/api/rooms"), TestTokens.valid(MEMBER_ID, Role.MEMBER))
+                        .header(HttpHeaders.ORIGIN, "https://other-site.example"))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
     }
 
     private void givenUser(long id, Role role, boolean active) {
