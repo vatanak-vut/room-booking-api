@@ -11,7 +11,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: Swagger UI, off unless `APP_SWAGGER_ENABLED=true` (A69); CORS stays closed (A21); the README explains how to add rooms.
+- Done: staff can edit their own booking from My bookings before it starts (A70).
 - Next: the demo. First try the page on a real iPhone and Android phone.
 - Open question: how admins manage rooms and users, and which server the app will run on.
 
@@ -75,6 +75,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Booking form shows the free range, seats and 2-hour limit (A67)
 - [x] Logo and final design check (A68)
 - [x] Swagger UI, CORS, README updated (A21, A69)
+- [x] Edit a booking from My bookings: time, purpose, people, who it's for (A70)
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
 - [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat
 - [ ] Tell the group: book only through the system from now on

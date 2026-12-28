@@ -3,6 +3,7 @@ export function el(tag, options = {}, ...children) {
   const node = document.createElement(tag);
   if (options.className) node.className = options.className;
   if (options.text !== undefined) node.textContent = options.text;
+  if (options.label) node.setAttribute('aria-label', options.label);
   if (options.onClick) node.addEventListener('click', options.onClick);
   if (options.hiddenFromReaders) node.setAttribute('aria-hidden', 'true');
   node.append(...children.filter(Boolean));

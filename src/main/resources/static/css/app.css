@@ -508,6 +508,7 @@ form .field-error {
   justify-content: space-between;
   gap: 1rem;
   min-height: 3.75rem;
+  padding-block: 0.5rem;
 }
 
 .my-booking .when {
@@ -528,7 +529,7 @@ form .field-error {
   text-decoration: line-through;
 }
 
-.cancel, .link {
+.edit, .cancel, .link {
   flex: none;
   min-height: 2.75rem;
   padding: 0;
@@ -538,9 +539,13 @@ form .field-error {
   text-underline-offset: 0.2em;
 }
 
+.edit, .cancel {
+  min-width: 2.75rem;
+  font-weight: 600;
+}
+
 .cancel {
   color: var(--error);
-  font-weight: 600;
 }
 
 .link {
@@ -577,7 +582,7 @@ form .field-error {
   outline: none;
 }
 
-#booking-date, #booking-limits, .optional {
+#booking-date, #booking-limits, #edit-hint, .optional {
   color: var(--text-soft);
 }
 
