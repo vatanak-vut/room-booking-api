@@ -6,12 +6,12 @@ const USUAL_MINUTES = 60;
 const USUAL_PEOPLE = 2;
 
 let current; // { room, time, from, rules, onBooked, onRefused }
+let wantedPeople = USUAL_PEOPLE; // kept apart, so a small room doesn't change it for the next room
 
 export function openBookingForm(options) {
   current = options;
   const { room, time, from } = options;
   const form = byId('booking-form');
-  form.reset();
   showError();
   byId('booking-room').textContent = room.name;
   byId('booking-date').textContent = formatDate(dateOf(time.startAt));
@@ -21,8 +21,14 @@ export function openBookingForm(options) {
   if (from) form.from.value = minutes(from);
   fillEndTimes(USUAL_MINUTES);
   form.people.max = room.capacity;
-  setPeople(USUAL_PEOPLE);
+  showPeople();
   byId('booking').showModal();
+}
+
+// Typed text stays until a booking succeeds or the user logs out (A66)
+export function forgetBookingForm() {
+  byId('booking-form').reset();
+  wantedPeople = USUAL_PEOPLE;
 }
 
 const closeBookingForm = () => byId('booking').close();
@@ -49,8 +55,12 @@ function fillTimes(select, first, last) {
 }
 
 function setPeople(count) {
-  const people = byId('booking-form').people;
-  people.value = Math.min(Math.max(count || 1, 1), current.room.capacity);
+  wantedPeople = Math.min(Math.max(count || 1, 1), current.room.capacity);
+  showPeople();
+}
+
+function showPeople() {
+  byId('booking-form').people.value = Math.min(wantedPeople, current.room.capacity);
 }
 
 function showError(message) {
@@ -86,6 +96,7 @@ async function book(event) {
       },
     });
     closeBookingForm();
+    forgetBookingForm();
     onBooked(booking);
   } catch (error) {
     showError(error.message);

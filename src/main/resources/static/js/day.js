@@ -16,6 +16,7 @@ let latestLoad = 0;
 let shownLoad = 0; // the load that is on the screen
 let updatedAt;
 let roomOrder = []; // room ids, top to bottom
+let bookingFrom; // where the focus was when the form opened
 let pickedTime = ''; // "14:00", or empty for "Now" and "Any time"
 const openedRooms = new Set(); // rooms whose earlier bookings are open, so a refresh doesn't close them
 
@@ -83,7 +84,7 @@ export const refresh = (options) => showDay(shown === today ? undefined : shown,
 
 export function forgetDay() {
   shownLoad = ++latestLoad;
-  today = shown = latest = updatedAt = undefined;
+  today = shown = latest = updatedAt = bookingFrom = undefined;
   byId('refresh-problem').hidden = true;
   pickedTime = '';
   openedRooms.clear();
@@ -94,6 +95,7 @@ export function forgetDay() {
 }
 
 function render(keepOrder) {
+  const place = focusPlace();
   const choice = renderFreeAt(latest);
   const schedule = { ...latest, choice, rooms: inOrder(latest, choice, keepOrder) };
   byId('rooms').classList.remove('is-loading');
@@ -113,7 +115,31 @@ function render(keepOrder) {
       && message('No more bookings today', `Booking for today ended at ${hours.close}.`, nextOpenDayButton());
     byId('rooms').replaceChildren(...[note, ...schedule.rooms.map((room) => renderRoom(room, schedule))].filter(Boolean));
   }
+  if (place) focusOn(place);
 }
+
+// New buttons replace the old ones, so remember what had the focus, not the button itself (A66)
+function focusPlace() {
+  const active = document.activeElement;
+  if (!byId('rooms').contains(active)) return null;
+  return { roomId: active.closest('.room')?.dataset.id, isEarlier: active.tagName === 'SUMMARY', ...active.dataset };
+}
+
+function focusOn({ roomId, isEarlier, startAt, endAt }) {
+  const room = [...byId('rooms').querySelectorAll('.room')].find(({ dataset }) => dataset.id === roomId);
+  const buttons = [...(room?.querySelectorAll('.free-time') ?? [])];
+  // A free time that is running now gets a later start, so its end counts too
+  const same = isEarlier
+    ? room?.querySelector('summary')
+    : buttons.find(({ dataset }) => dataset.startAt === startAt) ?? buttons.find(({ dataset }) => dataset.endAt === endAt);
+  const target = room ? same ?? room.querySelector('h3') : byId('rooms').querySelector('.message button');
+  target?.focus({ preventScroll: true });
+}
+
+// The browser can't go back to the tapped button if a refresh replaced it
+byId('booking').addEventListener('close', () => {
+  if (bookingFrom && !byId('rooms').contains(document.activeElement)) focusOn(bookingFrom);
+});
 
 // Returns the picked { time, at }, or undefined for "Now" and "Any time"
 function renderFreeAt(schedule) {
@@ -213,14 +239,18 @@ function renderRoom(room, schedule) {
   const earlier = schedule.date === today ? room.bookings.filter(hasEnded) : [];
   const rows = times.filter((time) => !earlier.includes(time)).map((time) => renderTime(time, room, schedule.choice));
 
-  return el('section', { className: 'room' },
+  const name = el('h3', { text: room.name });
+  name.tabIndex = -1;
+  const section = el('section', { className: 'room' },
     el('div', { className: 'room-head' },
-      el('h3', { text: room.name }),
+      name,
       status && el('span', { className: status.free ? 'status is-free' : 'status', text: status.text })),
     el('p', { className: 'room-info', text: info?.location ? `${seats}, ${info.location}` : seats }),
     renderStrip(times, schedule),
     earlier.length > 0 && renderEarlier(earlier, room),
     rows.length > 0 && el('ul', { className: 'times' }, ...rows));
+  section.dataset.id = room.id;
+  return section;
 }
 
 function renderEarlier(bookings, room) {
@@ -254,9 +284,11 @@ function renderTime(time, room, choice) {
   const range = timeRange(time);
   if (time.free) {
     const from = choice && includes(time, choice.at) ? choice.time : undefined;
-    return el('li', {}, el('button', { className: 'free-time', onClick: () => startBooking(room, time, from) },
+    const button = el('button', { className: 'free-time', onClick: () => startBooking(room, time, from) },
       el('span', { text: range }), el('span', { text: 'Free' }),
-      el('span', { className: 'book', text: from ? `Book ${from}` : 'Book' })));
+      el('span', { className: 'book', text: from ? `Book ${from}` : 'Book' }));
+    Object.assign(button.dataset, { startAt: time.startAt, endAt: time.endAt });
+    return el('li', {}, button);
   }
   const who = time.bookedFor ? `${time.bookedBy.fullName}, for ${time.bookedFor}` : time.bookedBy.fullName;
   return el('li', {},
@@ -266,11 +298,13 @@ function renderTime(time, room, choice) {
 
 function startBooking(room, time, from) {
   const reload = () => document.dispatchEvent(new CustomEvent('bookings-changed'));
+  bookingFrom = { roomId: String(room.id), startAt: time.startAt, endAt: time.endAt };
   openBookingForm({
     room, time, from, rules,
     onRefused: reload,
     onBooked: (booking) => {
       showNotice(`Booked: ${room.name}, ${timeRange(booking)}`);
+      focusOn({ roomId: String(room.id) });
       reload();
     },
   });

@@ -1,4 +1,5 @@
 import { isLoggedIn, logIn, logOut, requestOnce } from './api.js';
+import { forgetBookingForm } from './booking-form.js';
 import './change-password.js';
 import { forgetDay, keepOldRooms, refresh, showDay, showNextDay, showPreviousDay } from './day.js';
 import { byId, showProblem } from './dom.js';
@@ -15,6 +16,7 @@ function openLogin(message) {
   logOut();
   forgetDay();
   forgetMyBookings();
+  forgetBookingForm();
   document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close());
   showView('login-view');
   showLoginError(message);
