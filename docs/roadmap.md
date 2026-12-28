@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: the booking form limits (A67). The form shows the free range, seats and longest booking, and offers new times if the chosen time was just taken.
-- Next: the logo and the final design check. Agree on the design first.
+- Done: the logo, the black and white look, and the last major and medium design findings (A68).
+- Next: Swagger UI, CORS and the README. Agree on the design first.
 - Open question: how admins manage rooms and users, and which server the app will run on.
 
 ## ✅ Phase 0 — Design
@@ -73,7 +73,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Day view: free rooms first, "Free at" choice, date picker, Today button, finished bookings folded, correct "Tomorrow" (A64, A65)
 - [x] Day view: keep the schedule when a refresh fails, keep typed text, keyboard focus (A66)
 - [x] Booking form shows the free range, seats and 2-hour limit (A67)
-- [ ] Logo and final design check
+- [x] Logo and final design check (A68)
 - [ ] Swagger UI, CORS, README updated
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
 - [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat

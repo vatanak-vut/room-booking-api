@@ -3,7 +3,7 @@ import { openBookingForm } from './booking-form.js';
 import { byId, el, showNotice } from './dom.js';
 import { timeChoices } from './free-at.js';
 import { FREE, includes, roomGroup, sortRooms } from './room-order.js';
-import { plural } from './text.js';
+import { bookLabel, plural } from './text.js';
 import { clockTime, formatDate, minutes, offsetOf, timeRange } from './time.js';
 
 const DAY_CONTROLS = ['previous-day', 'pick-day', 'next-day']; // off until the first schedule is here
@@ -28,8 +28,10 @@ export async function showDay(date, { keepOrder = false } = {}) {
     // Move the date at once, so quick taps count and old rooms don't look like the new day
     shown = date;
     renderDate(date);
-    byId('rooms').classList.add('is-loading');
+    setLoading(true);
     byId('refresh-problem').hidden = true;
+  } else if (!byId('rooms').hasChildNodes()) {
+    setLoading(true);
   }
   const answers = await Promise.all([
     request(date ? `/api/schedule?date=${date}` : '/api/schedule'),
@@ -54,8 +56,15 @@ export async function showDay(date, { keepOrder = false } = {}) {
   render(keepOrder);
 }
 
+// Shows grey placeholders instead of the rooms (A68)
+function setLoading(isLoading) {
+  byId('rooms').classList.toggle('is-loading', isLoading);
+  byId('loading').textContent = isLoading ? 'Loading rooms…' : '';
+}
+
 // After a failed refresh: true if the rooms we already have can stay (A66)
 export function keepOldRooms() {
+  setLoading(false);
   // Yesterday's rooms must not look like today's
   if (latest?.date !== shown || updatedAt?.toDateString() !== new Date().toDateString()) {
     byId('refresh-problem').hidden = true;
@@ -93,13 +102,17 @@ export function forgetDay() {
   byId('go-today').hidden = true;
   for (const id of DAY_CONTROLS) byId(id).disabled = true;
   byId('rooms').replaceChildren();
+  byId('rooms').classList.add('is-loading');
+  // The next login starts on today
+  byId('day-name').textContent = 'Today';
+  byId('day-date').textContent = '';
 }
 
 function render(keepOrder) {
   const place = focusPlace();
   const choice = renderFreeAt(latest);
   const schedule = { ...latest, choice, rooms: inOrder(latest, choice, keepOrder) };
-  byId('rooms').classList.remove('is-loading');
+  setLoading(false);
   renderDate(schedule.date);
   const hours = schedule.officeHours;
   renderHours(hours);
@@ -288,6 +301,7 @@ function renderTime(time, room, choice) {
     const button = el('button', { className: 'free-time', onClick: () => startBooking(room, time, from) },
       el('span', { text: range }), el('span', { text: 'Free' }),
       el('span', { className: 'book', text: from ? `Book ${from}` : 'Book' }));
+    button.setAttribute('aria-label', bookLabel(room.name, range, from));
     Object.assign(button.dataset, { startAt: time.startAt, endAt: time.endAt });
     return el('li', {}, button);
   }
@@ -304,7 +318,7 @@ function startBooking(room, time, from) {
     room, time, from, rules,
     onRefused: reload,
     onBooked: (booking) => {
-      showNotice(`Booked: ${room.name}, ${timeRange(booking)}`);
+      showNotice(`Booked: ${room.name}, ${timeRange(booking)}`, 'is-free');
       focusOn({ roomId: String(room.id) });
       reload();
     },

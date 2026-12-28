@@ -18,8 +18,9 @@ export function showProblem(container, message, onRetry) {
 
 let noticeTimer;
 
-export function showNotice(text) {
+export function showNotice(text, color = '') {
   clearTimeout(noticeTimer);
+  byId('notice').className = `notice ${color}`;
   byId('notice').textContent = text;
   noticeTimer = setTimeout(() => { byId('notice').textContent = ''; }, 5000);
 }

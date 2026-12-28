@@ -10,3 +10,11 @@ export function durationText(minutes) {
   }
   return `${minutes} minutes`;
 }
+
+// For screen readers: every free time says which room it books (A68)
+export function bookLabel(roomName, range, from) {
+  if (from) {
+    return `Book ${from} in ${roomName}, free ${range}`;
+  }
+  return `Book ${roomName}, ${range}`;
+}
