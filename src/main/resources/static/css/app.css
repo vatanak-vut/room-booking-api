@@ -122,6 +122,16 @@ form .error {
   margin-bottom: 1rem;
 }
 
+[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+/* Pulled up, to sit right under its field */
+form .field-error {
+  margin: -1rem 0 1.25rem;
+  font-size: 0.875rem;
+}
+
 /* Day view */
 
 .top {
@@ -523,7 +533,7 @@ form .error {
   outline: none;
 }
 
-#booking-date, .optional {
+#booking-date, #booking-limits, .optional {
   color: var(--text-soft);
 }
 

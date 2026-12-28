@@ -3,6 +3,7 @@ import { openBookingForm } from './booking-form.js';
 import { byId, el, showNotice } from './dom.js';
 import { timeChoices } from './free-at.js';
 import { FREE, includes, roomGroup, sortRooms } from './room-order.js';
+import { plural } from './text.js';
 import { clockTime, formatDate, minutes, offsetOf, timeRange } from './time.js';
 
 const DAY_CONTROLS = ['previous-day', 'pick-day', 'next-day']; // off until the first schedule is here
@@ -229,7 +230,7 @@ function renderHours(hours) {
 
 function renderRoom(room, schedule) {
   const info = roomInfo.content.find((r) => r.id === room.id);
-  const seats = `${room.capacity} ${room.capacity === 1 ? 'seat' : 'seats'}`;
+  const seats = plural(room.capacity, 'seat');
   const status = schedule.isOver ? null : roomStatus(room, schedule);
   const times = [
     ...room.freeTimes.map((time) => ({ ...time, free: true })),
@@ -254,7 +255,7 @@ function renderRoom(room, schedule) {
 }
 
 function renderEarlier(bookings, room) {
-  const text = `${bookings.length} earlier ${bookings.length === 1 ? 'booking' : 'bookings'}`;
+  const text = plural(bookings.length, 'earlier booking');
   const details = el('details', { className: 'earlier' },
     el('summary', { text }),
     el('ul', { className: 'times' }, ...bookings.map((booking) => renderTime(booking, room))));

@@ -1,0 +1,12 @@
+// plural(1, 'seat') -> "1 seat", plural(4, 'seat') -> "4 seats"
+export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+// 30 -> "30 minutes", 90 -> "1 hour 30 minutes", 120 -> "2 hours"
+export function durationText(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  if (hours > 0) {
+    return `${hours} ${hours === 1 ? 'hour' : 'hours'}${remainingMinutes > 0 ? ` ${remainingMinutes} minutes` : ''}`;
+  }
+  return `${minutes} minutes`;
+}
