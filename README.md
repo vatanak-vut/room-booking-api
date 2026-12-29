@@ -9,10 +9,18 @@ rooms in a Telegram group chat.
 
 **Status:** the API, the Telegram posts and the staff web page work; going live is next (see [docs/roadmap.md](docs/roadmap.md)).
 
+<p>
+  <img src="docs/images/login.png" alt="Login page with the robot logo" width="250">
+  <img src="docs/images/day-view.png" alt="Day view: each room's free and booked times" width="250">
+  <img src="docs/images/booking-form.png" alt="Booking form for a free time" width="250">
+</p>
+
+The names and bookings in these pictures are made up.
+
 ## Requirements
 
 - Java 21
-- Maven 3.9+
+- Maven 3.9+, or use the included wrapper: `./mvnw` (`mvnw.cmd` on Windows) instead of `mvn`
 - Docker Desktop (for the local database and the integration tests)
 
 ## 1. Create `.env`
@@ -27,7 +35,7 @@ Create a file named `.env` in the project root with these variables:
 | `DB_HOST` | *(optional)* Database host, default `localhost` | |
 | `DB_PORT` | *(optional)* Database port, default `5432` | |
 | `APP_JWT_SECRET` | Signs login tokens; at least 32 characters. The app won't start without it. | a long random string |
-| `APP_ADMIN_EMAIL` | First admin's email. Used only when there are no users yet. | `admin@scholarar.com` |
+| `APP_ADMIN_EMAIL` | First admin's email. Used only when there are no users yet. | `admin@example.com` |
 | `APP_ADMIN_PASSWORD` | First admin's password; at least 8 characters. | choose your own |
 | `APP_ADMIN_NAME` | *(optional)* First admin's name, default `Admin` | |
 | `APP_TELEGRAM_BOT_TOKEN` | *(optional)* Bot token from `@BotFather`. If this or the chat id is empty, messages only go to the log. | |

@@ -29,7 +29,8 @@ Package by feature: `com.scholarar.roombooking.{booking, room, user, auth, commo
 
 ## Commands
 
-- `mvn test`: run all tests
+- `mvn test`: unit tests (no Docker)
+- `mvn verify`: unit + integration tests (needs Docker)
 - `mvn spring-boot:run`: start the app
 
 ## Code rules
@@ -54,7 +55,7 @@ Package by feature: `com.scholarar.roombooking.{booking, room, user, auth, commo
   docs/roadmap.md automatically. Then show me the changed files and
   a suggested commit message, and wait for my OK. Never push.
 - Never tick work that is unfinished or has failing tests.
-- After completing a feature, update HANDOFF.md (current state, decisions,
+- After completing a feature, update HANDOFF.md (local only, not in git; current state, decisions,
   known problems, next step). Keep it under 50 lines and never include secrets.
 - Under "## Next step" in docs/roadmap.md, keep 2-3 lines: what was
   done, what is next, and any open question.

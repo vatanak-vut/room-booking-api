@@ -24,8 +24,7 @@
     </properties>
 
     <dependencies>
-        <!-- Core Spring Boot: dependency injection, configuration, logging.
-             Web, JPA, Security, Flyway, PostgreSQL are added in later steps. -->
+        <!-- Core Spring Boot: dependency injection, configuration, logging -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter</artifactId>

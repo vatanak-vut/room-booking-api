@@ -3,3 +3,11 @@ target/
 *.iml
 .vscode/
 .env
+
+# Local work notes and tools
+HANDOFF.md
+PRODUCT.md
+docs/brand/scholarar-logo.jpg
+.claude/agents/
+.claude/skills/
+.claude/settings.local.json

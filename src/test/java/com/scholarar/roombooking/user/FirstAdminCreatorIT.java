@@ -50,11 +50,11 @@ class FirstAdminCreatorIT extends AbstractPostgresIT {
     @Test
     @DisplayName("1. Empty table: one ADMIN, email lowercased, password stored as a BCrypt hash")
     void createsAdmin() {
-        creator(" Admin@Scholarar.COM ", "long-enough-password", "").createIfNeeded();
+        creator(" Admin@Example.COM ", "long-enough-password", "").createIfNeeded();
 
         assertThat(users.count()).isEqualTo(1);
         User admin = users.findAll().getFirst();
-        assertThat(admin.getEmail()).isEqualTo("admin@scholarar.com");
+        assertThat(admin.getEmail()).isEqualTo("admin@example.com");
         assertThat(admin.getRole()).isEqualTo(Role.ADMIN);
         assertThat(admin.isActive()).isTrue();
         assertThat(admin.getFullName()).isEqualTo("Admin");
@@ -65,7 +65,7 @@ class FirstAdminCreatorIT extends AbstractPostgresIT {
     @Test
     @DisplayName("1b. APP_ADMIN_NAME is used when set")
     void usesNameFromSettings() {
-        creator("admin@scholarar.com", "long-enough-password", "Vatanak").createIfNeeded();
+        creator("admin@example.com", "long-enough-password", "Vatanak").createIfNeeded();
 
         assertThat(users.findAll().getFirst().getFullName()).isEqualTo("Vatanak");
     }
@@ -73,9 +73,9 @@ class FirstAdminCreatorIT extends AbstractPostgresIT {
     @Test
     @DisplayName("2. The new admin can log in")
     void newAdminCanLogIn() {
-        creator("admin@scholarar.com", "long-enough-password", "").createIfNeeded();
+        creator("admin@example.com", "long-enough-password", "").createIfNeeded();
 
-        var response = authService.login(new LoginRequest("admin@scholarar.com", "long-enough-password"));
+        var response = authService.login(new LoginRequest("admin@example.com", "long-enough-password"));
 
         assertThat(response.token()).isNotBlank();
     }
@@ -85,7 +85,7 @@ class FirstAdminCreatorIT extends AbstractPostgresIT {
     void doesNothingWhenUsersExist() {
         User existing = users.save(new User("Sok", "sok@example.com", "old-hash", Role.MEMBER));
 
-        creator("admin@scholarar.com", "long-enough-password", "").createIfNeeded();
+        creator("admin@example.com", "long-enough-password", "").createIfNeeded();
 
         assertThat(users.count()).isEqualTo(1);
         User after = users.findById(existing.getId()).orElseThrow();
@@ -97,7 +97,7 @@ class FirstAdminCreatorIT extends AbstractPostgresIT {
     @DisplayName("4. Email or password missing: nobody created, no error")
     void missingSettingsCreateNobody() {
         creator("", "long-enough-password", "").createIfNeeded();
-        creator("admin@scholarar.com", "  ", "").createIfNeeded();
+        creator("admin@example.com", "  ", "").createIfNeeded();
 
         assertThat(users.count()).isZero();
     }
@@ -105,7 +105,7 @@ class FirstAdminCreatorIT extends AbstractPostgresIT {
     @Test
     @DisplayName("5. Password shorter than 8 characters: startup fails, nobody created")
     void shortPasswordStopsStartup() {
-        FirstAdminCreator creator = creator("admin@scholarar.com", "1234567", "");
+        FirstAdminCreator creator = creator("admin@example.com", "1234567", "");
 
         assertThatThrownBy(creator::createIfNeeded)
                 .isInstanceOf(IllegalStateException.class)

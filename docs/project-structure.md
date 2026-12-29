@@ -11,7 +11,7 @@ src/main/java/com/scholarar/roombooking/
     error/      ErrorCode, ApiException, GlobalExceptionHandler (→ ProblemDetail, A22)
     config/     ClockConfig (A27), OpenApiConfig (A69)
   auth/         AuthController, AuthService, JwtService, JwtUserConverter, SecurityErrorHandler, SecurityConfig, dto/
-  user/         User, Role, UserRepository, UserService, UserController, MeController (A60), AdminBootstrap (A23), dto/
+  user/         User, Role, UserRepository, UserService, UserController, MeController (A60), FirstAdminCreator (A23), dto/
   room/         Room, RoomRepository, RoomService, RoomController, dto/
   booking/      Booking, BookingStatus, BookingRepository, BookingService, BookingController,
                 ScheduleService, ScheduleController (A54), BookingChangedEvent (A58),
@@ -31,11 +31,12 @@ src/main/resources/
   db/migration/V1__init.sql        (Flyway, A10)
   static/                          the staff web page (A59): index.html, css/, img/, fonts/
     js/   app.js (login, which screen shows), day.js (day view), booking-form.js, my-bookings.js,
-          change-password.js, api.js (requests, token), dom.js, time.js
+          change-password.js, room-order.js and free-at.js (A64), edit-times.js (A70),
+          api.js (requests, token), dom.js, text.js, time.js
 
 src/test/java/com/scholarar/roombooking/
   booking/policy/BookingPolicyTest     plain unit test, no Spring, fixed Clock
-  booking/BookingServiceTest           Mockito, checks the flow and error mapping
+  booking/BookingServiceIT             Testcontainers PostgreSQL, checks the flow and error mapping
   booking/BookingRepositoryIT          Testcontainers PostgreSQL, proves the exclusion constraint
 ```
 
@@ -77,12 +78,12 @@ A started booking (admin only) skips steps 1–3: it can only be shortened (A48)
 |---|---|
 | Office hours become 07:30–18:00 | `application.yml` only |
 | Max length becomes 3 hours | `application.yml` only |
-| The Head must approve bookings | `booking.approval.mode: MANUAL` in `application.yml` |
-| A per-user limit (A7) | set `booking.max-active-per-user` + one check in `BookingPolicy` |
+| Bookings need approval | not built yet: add `booking.approval.mode` and the `approval/` classes (A2, A45) |
+| A per-user limit (A7) | not built yet: add `booking.max-active-per-user` + one check |
 | A new kind of rule | one method in `BookingPolicy` + its test |
 | Who can cancel | `BookingAccess` only |
 
-## Settings sketch (`application.yml`)
+## Booking settings (`application.yml`)
 
 ```yaml
 booking:
@@ -93,7 +94,5 @@ booking:
   slot-minutes: 30
   max-duration: 2h
   max-days-ahead: 30
-  max-active-per-user:        # empty = unlimited (A7)
-  approval:
-    mode: AUTO                # AUTO | MANUAL (A2)
+  max-list-days: 31
 ```
