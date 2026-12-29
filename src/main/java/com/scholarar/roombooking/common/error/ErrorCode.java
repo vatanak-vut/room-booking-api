@@ -34,7 +34,10 @@ public enum ErrorCode {
     CONCURRENT_UPDATE(409),
     EMAIL_TAKEN(409),
     ROOM_NAME_TAKEN(409),
-    LAST_ADMIN(409);
+    LAST_ADMIN(409),
+
+    // 429 — slow down
+    TOO_MANY_ATTEMPTS(429);
 
     private final int httpStatus;
 

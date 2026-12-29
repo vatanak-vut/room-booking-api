@@ -27,6 +27,8 @@ import com.scholarar.roombooking.AbstractPostgresIT;
 import com.scholarar.roombooking.auth.AuthProperties;
 import com.scholarar.roombooking.auth.AuthService;
 import com.scholarar.roombooking.auth.JwtService;
+import com.scholarar.roombooking.auth.LoginLimitProperties;
+import com.scholarar.roombooking.auth.LoginLimiter;
 import com.scholarar.roombooking.auth.JwtUserConverter;
 import com.scholarar.roombooking.auth.SecurityConfig;
 import com.scholarar.roombooking.auth.TestTokens;
@@ -41,8 +43,8 @@ import com.scholarar.roombooking.user.dto.UpdateUserRequest;
 import com.scholarar.roombooking.user.dto.UserResponse;
 
 // Case numbers match the user admin test list (A42–A44).
-@Import({UserService.class, AuthService.class, JwtService.class, SecurityConfig.class, UserServiceIT.FixedClock.class})
-@EnableConfigurationProperties({AuthProperties.class, FirstAdminProperties.class})
+@Import({UserService.class, AuthService.class, LoginLimiter.class, JwtService.class, SecurityConfig.class, UserServiceIT.FixedClock.class})
+@EnableConfigurationProperties({AuthProperties.class, LoginLimitProperties.class, FirstAdminProperties.class})
 @TestPropertySource(properties = {
         "auth.jwt-secret=" + TestTokens.SECRET,
         "auth.token-lifetime=8h",

@@ -147,10 +147,12 @@ In query strings, encode the offset's `+` as `%2B`, e.g. `start=2026-12-28T09:00
 | 409 | `CONCURRENT_UPDATE` | the `version` doesn't match: someone else edited first (A16) |
 | 409 | `EMAIL_TAKEN` / `ROOM_NAME_TAKEN` | unique value already used |
 | 409 | `LAST_ADMIN` | the change would leave no active admin (A43) |
+| 429 | `TOO_MANY_ATTEMPTS` | 5 wrong passwords for this email; login is blocked for 15 minutes (A71) |
 
 ## Security notes
 - Passwords are BCrypt hashes. The API never returns `password_hash`.
 - Login gives the same error for an unknown email and a wrong password, so nobody can find out which emails exist.
   An unknown email still runs BCrypt (against a dummy hash), so the response time is the same too.
+- After 5 wrong passwords, login for that email is blocked for 15 minutes, also for emails that don't exist (A71).
 - CORS is closed: the web page and the API share one address, so nothing needs it (A21).
 - Swagger UI is off unless `APP_SWAGGER_ENABLED=true` (A69).

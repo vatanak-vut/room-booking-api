@@ -28,8 +28,8 @@ import com.scholarar.roombooking.user.User;
 import com.scholarar.roombooking.user.UserRepository;
 
 // Case numbers match the 4.1a test list. "Now" is Tue 22 Dec 2026 09:00 Phnom Penh.
-@Import({AuthService.class, JwtService.class, SecurityConfig.class, AuthServiceIT.FixedClock.class})
-@EnableConfigurationProperties(AuthProperties.class)
+@Import({AuthService.class, LoginLimiter.class, JwtService.class, SecurityConfig.class, AuthServiceIT.FixedClock.class})
+@EnableConfigurationProperties({AuthProperties.class, LoginLimitProperties.class})
 @TestPropertySource(properties = "auth.jwt-secret=test-secret-that-is-at-least-32-characters-long")
 class AuthServiceIT extends AbstractPostgresIT {
 

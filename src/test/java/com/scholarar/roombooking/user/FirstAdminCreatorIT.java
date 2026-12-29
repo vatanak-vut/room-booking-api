@@ -21,12 +21,14 @@ import com.scholarar.roombooking.AbstractPostgresIT;
 import com.scholarar.roombooking.auth.AuthProperties;
 import com.scholarar.roombooking.auth.AuthService;
 import com.scholarar.roombooking.auth.JwtService;
+import com.scholarar.roombooking.auth.LoginLimitProperties;
+import com.scholarar.roombooking.auth.LoginLimiter;
 import com.scholarar.roombooking.auth.SecurityConfig;
 import com.scholarar.roombooking.auth.dto.LoginRequest;
 
 // First admin from settings (A23). Each test builds the creator with its own settings.
-@Import({AuthService.class, JwtService.class, SecurityConfig.class, FirstAdminCreatorIT.FixedClock.class})
-@EnableConfigurationProperties(AuthProperties.class)
+@Import({AuthService.class, LoginLimiter.class, JwtService.class, SecurityConfig.class, FirstAdminCreatorIT.FixedClock.class})
+@EnableConfigurationProperties({AuthProperties.class, LoginLimitProperties.class})
 @TestPropertySource(properties = "auth.jwt-secret=test-secret-that-is-at-least-32-characters-long")
 class FirstAdminCreatorIT extends AbstractPostgresIT {
 

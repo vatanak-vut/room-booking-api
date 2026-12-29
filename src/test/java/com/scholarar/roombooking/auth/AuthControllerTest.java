@@ -18,6 +18,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.scholarar.roombooking.auth.dto.LoginResponse;
+import com.scholarar.roombooking.common.error.ApiException;
+import com.scholarar.roombooking.common.error.ErrorCode;
 
 // HTTP only: the service is a mock, so no database is needed.
 @WebMvcTest(AuthController.class)
@@ -42,6 +44,20 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
 
         verifyNoInteractions(authService);
+    }
+
+    @Test
+    @DisplayName("T10. Too many wrong tries -> 429 TOO_MANY_ATTEMPTS (A71)")
+    void tooManyTries() throws Exception {
+        when(authService.login(any())).thenThrow(new ApiException(ErrorCode.TOO_MANY_ATTEMPTS, "Too many wrong tries."));
+
+        mvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "admin@example.com", "password": "wrong-password"}
+                                """))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("TOO_MANY_ATTEMPTS"));
     }
 
     @Test

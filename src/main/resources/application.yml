@@ -36,6 +36,10 @@ auth:
   # Empty if missing, so the app stops with a clear "size must be at least 32" error
   jwt-secret: ${APP_JWT_SECRET:}
   token-lifetime: 30d
+  # Wrong passwords for one email before its login is blocked (A71)
+  login-limit:
+    max-attempts: 5
+    block-time: 15m
   # Created on startup only if the users table is empty (A23)
   first-admin:
     email: ${APP_ADMIN_EMAIL:}

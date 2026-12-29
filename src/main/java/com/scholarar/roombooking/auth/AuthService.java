@@ -24,20 +24,26 @@ public class AuthService {
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final LoginLimiter loginLimiter;
     private final Clock clock;
     private final String dummyHash;
 
-    public AuthService(UserRepository users, PasswordEncoder passwordEncoder, JwtService jwtService, Clock clock) {
+    public AuthService(UserRepository users, PasswordEncoder passwordEncoder, JwtService jwtService,
+                       LoginLimiter loginLimiter, Clock clock) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.loginLimiter = loginLimiter;
         this.clock = clock;
         this.dummyHash = passwordEncoder.encode("dummy-password-never-used");
     }
 
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
-        Optional<User> found = users.findByEmail(User.normalizeEmail(request.email()));
+        String email = User.normalizeEmail(request.email());
+        // Before the password check, so many guesses at once can't all get through (A71)
+        loginLimiter.countTry(email);
+        Optional<User> found = users.findByEmail(email);
 
         // Run BCrypt even for unknown emails, so the response time doesn't reveal which emails exist
         String hash = found.map(User::getPasswordHash).orElse(dummyHash);
@@ -47,6 +53,7 @@ public class AuthService {
                 .filter(u -> passwordOk && u.isActive())
                 .orElseThrow(() -> new ApiException(ErrorCode.INVALID_CREDENTIALS, BAD_LOGIN));
 
+        loginLimiter.clear(email);
         JwtService.IssuedToken issued = jwtService.issue(user.getId(), user.getRole());
         // Return the time in Phnom Penh, e.g. 17:00+07:00 (A26)
         return new LoginResponse(issued.token(), OffsetDateTime.ofInstant(issued.expiresAt(), clock.getZone()));
