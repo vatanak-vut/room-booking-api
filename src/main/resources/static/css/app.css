@@ -150,14 +150,10 @@ form .field-error {
   margin-bottom: 1rem;
 }
 
-/* The logo is black, so it needs a white circle on the header */
 .account img {
   flex: none;
   width: 2.25rem;
   height: 2.25rem;
-  padding: 0.25rem;
-  border-radius: 50%;
-  background: #fff;
 }
 
 /* Day view */
