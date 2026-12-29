@@ -1,5 +1,7 @@
 package com.scholarar.roombooking.user;
 
+import java.nio.charset.StandardCharsets;
+
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,9 @@ import com.scholarar.roombooking.user.dto.UserResponse;
 @Service
 @Transactional
 public class UserService {
+
+    // BCrypt's own limit, counted in bytes: one Khmer letter is 3
+    private static final int MAX_PASSWORD_BYTES = 72;
 
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
@@ -98,6 +103,9 @@ public class UserService {
         if (password.length() < minPasswordLength) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED,
                     "Password must be at least " + minPasswordLength + " characters.");
+        }
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "Password is too long. Use a shorter one.");
         }
     }
 

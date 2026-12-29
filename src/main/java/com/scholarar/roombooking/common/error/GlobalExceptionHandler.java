@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -35,9 +36,10 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
-    // Bad query parameters or unreadable JSON
+    // Bad query parameters, a sort by an unknown field, or unreadable JSON
     @ExceptionHandler({HandlerMethodValidationException.class, MethodArgumentTypeMismatchException.class,
-            MissingServletRequestParameterException.class, HttpMessageNotReadableException.class})
+            MissingServletRequestParameterException.class, PropertyReferenceException.class,
+            HttpMessageNotReadableException.class})
     ProblemDetail handleBadRequest(Exception ex) {
         return problem(ErrorCode.VALIDATION_FAILED, "The request is invalid. Check the parameters and body.");
     }

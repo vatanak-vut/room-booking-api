@@ -71,6 +71,10 @@ class UserServiceIT extends AbstractPostgresIT {
 
     private User admin;
 
+    // BCrypt takes at most 72 bytes, and one Khmer letter is 3 bytes
+    private static final String KHMER_72_BYTES = "ក".repeat(24);
+    private static final String KHMER_90_BYTES = "ក".repeat(30);
+
     @BeforeEach
     void setUp() {
         admin = users.save(new User("Admin", "admin@example.com", "hash", Role.ADMIN));
@@ -119,6 +123,24 @@ class UserServiceIT extends AbstractPostgresIT {
                     .isInstanceOf(ApiException.class)
                     .extracting("code").isEqualTo(ErrorCode.VALIDATION_FAILED);
             assertThat(users.findByEmail("dara@example.com")).isEmpty();
+        }
+
+        @Test
+        @DisplayName("17. Password over 72 bytes (30 Khmer letters) -> VALIDATION_FAILED, nobody created")
+        void tooManyBytes() {
+            assertThatThrownBy(() -> service.create(
+                    new CreateUserRequest("Dara", "dara@example.com", KHMER_90_BYTES, Role.MEMBER)))
+                    .isInstanceOf(ApiException.class)
+                    .extracting("code").isEqualTo(ErrorCode.VALIDATION_FAILED);
+            assertThat(users.findByEmail("dara@example.com")).isEmpty();
+        }
+
+        @Test
+        @DisplayName("18. Password of exactly 72 bytes (24 Khmer letters) -> saved, can log in")
+        void exactlyMaxBytes() {
+            service.create(new CreateUserRequest("Dara", "dara@example.com", KHMER_72_BYTES, Role.MEMBER));
+
+            assertThat(authService.login(new LoginRequest("dara@example.com", KHMER_72_BYTES)).token()).isNotBlank();
         }
     }
 
@@ -246,6 +268,18 @@ class UserServiceIT extends AbstractPostgresIT {
                     .isInstanceOf(ApiException.class)
                     .extracting("code").isEqualTo(ErrorCode.VALIDATION_FAILED);
         }
+
+        @Test
+        @DisplayName("19. New password over 72 bytes -> VALIDATION_FAILED, the old one still works")
+        void tooManyBytes() {
+            User dara = users.save(new User("Dara", "dara@example.com",
+                    passwordEncoder.encode("old-password"), Role.MEMBER));
+
+            assertThatThrownBy(() -> service.resetPassword(dara.getId(), new ResetPasswordRequest(KHMER_90_BYTES)))
+                    .isInstanceOf(ApiException.class)
+                    .extracting("code").isEqualTo(ErrorCode.VALIDATION_FAILED);
+            assertThat(authService.login(new LoginRequest("dara@example.com", "old-password")).token()).isNotBlank();
+        }
     }
 
     @Nested
@@ -281,6 +315,12 @@ class UserServiceIT extends AbstractPostgresIT {
         @DisplayName("P5. New password under 8 characters -> VALIDATION_FAILED, nothing changes")
         void shortNewPassword() {
             assertRefused(new ChangePasswordRequest("old-password", "short"), ErrorCode.VALIDATION_FAILED);
+        }
+
+        @Test
+        @DisplayName("P7. New password over 72 bytes -> VALIDATION_FAILED, nothing changes")
+        void tooManyBytes() {
+            assertRefused(new ChangePasswordRequest("old-password", KHMER_90_BYTES), ErrorCode.VALIDATION_FAILED);
         }
 
         private void assertRefused(ChangePasswordRequest request, ErrorCode code) {
