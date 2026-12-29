@@ -106,3 +106,7 @@ There are no admin screens yet, so admins add rooms in Swagger UI.
 - [docs/api.md](docs/api.md): endpoints and error codes
 - [docs/project-structure.md](docs/project-structure.md): packages and layers
 - [docs/booking-policy-tests.md](docs/booking-policy-tests.md): booking rule test cases
+
+## License
+
+[MIT](LICENSE). The font has its own license: [OFL](src/main/resources/static/fonts/OFL.txt).
