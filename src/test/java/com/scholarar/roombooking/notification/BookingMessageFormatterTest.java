@@ -46,7 +46,8 @@ class BookingMessageFormatterTest {
                 ✅ <b>New booking</b>
 
                 Meeting Room A
-                Mon 28 Dec, 09:00–10:00
+                Monday, 28 December 2026
+                9:00 AM – 10:00 AM
 
                 <blockquote>Student consultation</blockquote>
 
@@ -69,7 +70,7 @@ class BookingMessageFormatterTest {
 
         String message = formatter.format(created(startUtc, endUtc, null));
 
-        assertThat(message).contains("09:00–10:00");
+        assertThat(message).contains("9:00 AM – 10:00 AM");
     }
 
     @Test
@@ -77,7 +78,7 @@ class BookingMessageFormatterTest {
     void englishDates() {
         String message = formatter.format(created(at(9, 0), at(10, 0), null));
 
-        assertThat(message).contains("Mon 28 Dec");
+        assertThat(message).contains("Monday, 28 December 2026");
     }
 
     @Test
@@ -91,9 +92,9 @@ class BookingMessageFormatterTest {
                 ✏️ <b>Booking changed</b>
 
                 Meeting Room A
-                Mon 28 Dec
+                Monday, 28 December 2026
 
-                Time: <s>09:00–10:00</s> → 10:00–11:00
+                Time: <s>9:00 AM – 10:00 AM</s> → 10:00 AM – 11:00 AM
 
                 Changed by <b>Dana</b>""");
     }
@@ -109,9 +110,10 @@ class BookingMessageFormatterTest {
                 ✏️ <b>Booking changed</b>
 
                 Meeting Room A
-                Tue 29 Dec, 09:00–10:00
+                Tuesday, 29 December 2026
+                9:00 AM – 10:00 AM
 
-                Date: <s>Mon 28 Dec</s> → Tue 29 Dec
+                Date: <s>Monday, 28 December 2026</s> → Tuesday, 29 December 2026
 
                 Changed by <b>Dana</b>""");
     }
@@ -127,7 +129,8 @@ class BookingMessageFormatterTest {
                 ✏️ <b>Booking changed</b>
 
                 Meeting Room B
-                Mon 28 Dec, 09:00–10:00
+                Monday, 28 December 2026
+                9:00 AM – 10:00 AM
 
                 Room: <s>Meeting Room A</s> → Meeting Room B
 
@@ -145,7 +148,8 @@ class BookingMessageFormatterTest {
                 ✏️ <b>Booking changed</b>
 
                 Meeting Room A
-                Mon 28 Dec, 09:00–10:00
+                Monday, 28 December 2026
+                9:00 AM – 10:00 AM
 
                 Purpose: <s>Student consultation</s> → Staff meeting
                 People: <s>5</s> → 8
@@ -163,7 +167,8 @@ class BookingMessageFormatterTest {
                 ❌ <b>Booking cancelled</b>
 
                 Meeting Room A
-                <s>Mon 28 Dec, 10:00–11:00</s>
+                <s>Monday, 28 December 2026</s>
+                <s>10:00 AM – 11:00 AM</s>
 
                 Reason: Room needed for an exam
                 Cancelled by <b>Admin</b>""");
@@ -178,7 +183,8 @@ class BookingMessageFormatterTest {
                 ❌ <b>Booking cancelled</b>
 
                 Meeting Room A
-                <s>Mon 28 Dec, 10:00–11:00</s>
+                <s>Monday, 28 December 2026</s>
+                <s>10:00 AM – 11:00 AM</s>
 
                 Cancelled by <b>Admin</b>""");
     }
@@ -205,6 +211,22 @@ class BookingMessageFormatterTest {
                 new Details("Meeting Room A", at(9, 0), at(10, 0), "Budget <draft>", 5, "Dana", null)));
 
         assertThat(message).contains("Purpose: <s>Q&amp;A</s> → Budget &lt;draft&gt;");
+    }
+
+    @Test
+    @DisplayName("M13. Ends at noon -> 12:00 PM")
+    void noon() {
+        String message = formatter.format(created(at(11, 30), at(12, 0), null));
+
+        assertThat(message).contains("\n11:30 AM – 12:00 PM\n");
+    }
+
+    @Test
+    @DisplayName("M14. From morning to afternoon -> AM and PM")
+    void morningToAfternoon() {
+        String message = formatter.format(created(at(11, 0), at(13, 0), null));
+
+        assertThat(message).contains("\n11:00 AM – 1:00 PM\n");
     }
 
     private static BookingChangedEvent updated(Details before, Details after) {

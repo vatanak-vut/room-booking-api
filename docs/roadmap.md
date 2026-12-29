@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: staff can edit their own booking from My bookings before it starts (A70).
-- Next: the demo. First try the page on a real iPhone and Android phone.
+- Done: the page was tried on a phone, and Telegram messages show the full date and AM/PM times (A55).
+- Next: the demo.
 - Open question: how admins manage rooms and users, and which server the app will run on.
 
 ## ✅ Phase 0 — Design
@@ -60,6 +60,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Post after the booking is saved; a failed post never blocks a booking
 - [x] Bot token and chat id in .env
 - [x] Morning post: today's schedule for all rooms (A57)
+- [x] Full dates and AM/PM times in every message (A55, A57)
 
 ## ✅ Phase 7 — Staff client (A30)
 - [x] Choose: simple web page, or booking inside Telegram → web page (A59)

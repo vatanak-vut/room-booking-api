@@ -50,11 +50,12 @@ class ScheduleMessageFormatterTest {
 
         assertThat(messages).containsExactly("""
                 📅 <b>Today's rooms</b>
-                Mon 28 Dec, 08:00–17:00
+                Monday, 28 December 2026
+                8:00 AM – 5:00 PM
 
                 Meeting Room A
-                09:00–10:00  Student consultation (Dana)
-                14:00–15:00  Staff meeting (Dana, for Mr. Sok)
+                9:00 AM – 10:00 AM  Student consultation (Dana)
+                2:00 PM – 3:00 PM  Staff meeting (Dana, for Mr. Sok)
 
                 Meeting Room B
                 🟢 Free all day""");
@@ -66,7 +67,7 @@ class ScheduleMessageFormatterTest {
         List<String> messages = formatter.format(schedule(room("R&D", booking(9, 10, "Budget <draft>", "A & B"))));
 
         assertThat(messages.getFirst()).endsWith(
-                "\nR&amp;D\n09:00–10:00  Budget &lt;draft&gt; (Dana, for A &amp; B)");
+                "\nR&amp;D\n9:00 AM – 10:00 AM  Budget &lt;draft&gt; (Dana, for A &amp; B)");
     }
 
     @Test
@@ -81,7 +82,7 @@ class ScheduleMessageFormatterTest {
     @Test
     @DisplayName("S3. Computer language is not English -> date still in English")
     void englishDate() {
-        assertThat(formatter.format(schedule(room("Meeting Room A"))).getFirst()).contains("Mon 28 Dec");
+        assertThat(formatter.format(schedule(room("Meeting Room A"))).getFirst()).contains("Monday, 28 December 2026");
     }
 
     @Test
@@ -100,7 +101,7 @@ class ScheduleMessageFormatterTest {
         String everything = String.join("\n\n", messages);
         assertThat(everything.lines().filter(line -> line.startsWith("Room ")))
                 .containsExactlyElementsOf(IntStream.rangeClosed(1, 10).mapToObj(i -> "Room " + i).toList());
-        assertThat(everything.lines().filter(line -> line.startsWith("09:00"))).hasSize(90);
+        assertThat(everything.lines().filter(line -> line.startsWith("9:00 AM"))).hasSize(90);
     }
 
     private static DayScheduleResponse schedule(RoomSchedule... rooms) {

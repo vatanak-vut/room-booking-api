@@ -8,8 +8,7 @@ import static com.scholarar.roombooking.notification.TelegramHtml.safe;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
+import java.time.ZonedDateTime;
 
 import org.springframework.stereotype.Component;
 
@@ -19,9 +18,6 @@ import com.scholarar.roombooking.booking.BookingChangedEvent.Details;
 // Builds the Telegram text for a booking change (A55)
 @Component
 public class BookingMessageFormatter {
-
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH);
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH);
 
     private static final String EMPTY = "-";
 
@@ -42,7 +38,8 @@ public class BookingMessageFormatter {
     private String created(Details details) {
         return "✅ " + bold("New booking") + "\n\n"
                 + safe(details.roomName()) + "\n"
-                + date(details) + ", " + timeRange(details) + "\n\n"
+                + date(details) + "\n"
+                + timeRange(details) + "\n\n"
                 + quote(details.purpose()) + "\n\n"
                 + "Booked by " + bookedBy(details);
     }
@@ -51,7 +48,7 @@ public class BookingMessageFormatter {
         String oldTime = timeRange(before);
         String newTime = timeRange(after);
         // A changed time gets its own line below, so don't show it twice
-        String unchangedTime = oldTime.equals(newTime) ? ", " + newTime : "";
+        String unchangedTime = oldTime.equals(newTime) ? "\n" + newTime : "";
 
         return "✏️ " + bold("Booking changed") + "\n\n"
                 + safe(after.roomName()) + "\n"
@@ -68,7 +65,8 @@ public class BookingMessageFormatter {
     private String cancelled(Details details, String cancelledBy, String reason) {
         return "❌ " + bold("Booking cancelled") + "\n\n"
                 + safe(details.roomName()) + "\n"
-                + crossedOut(date(details) + ", " + timeRange(details)) + "\n\n"
+                + crossedOut(date(details)) + "\n"
+                + crossedOut(timeRange(details)) + "\n\n"
                 + (reason == null ? "" : "Reason: " + safe(reason) + "\n")
                 + "Cancelled by " + bold(cancelledBy);
     }
@@ -82,15 +80,15 @@ public class BookingMessageFormatter {
     }
 
     private String date(Details details) {
-        return format(details.startAt(), DATE);
+        return MessageTime.date(inZone(details.startAt()));
     }
 
     private String timeRange(Details details) {
-        return format(details.startAt(), TIME) + "–" + format(details.endAt(), TIME);
+        return MessageTime.timeRange(inZone(details.startAt()), inZone(details.endAt()));
     }
 
-    private String format(OffsetDateTime time, DateTimeFormatter formatter) {
-        return formatter.format(time.atZoneSameInstant(zone));
+    private ZonedDateTime inZone(OffsetDateTime time) {
+        return time.atZoneSameInstant(zone);
     }
 
     private static String bookedBy(Details details) {

@@ -114,7 +114,8 @@ class BookingNotificationIT extends AbstractPostgresIT {
                 ✅ <b>New booking</b>
 
                 Room A
-                Mon 28 Dec, 14:00–15:00
+                Monday, 28 December 2026
+                2:00 PM – 3:00 PM
 
                 <blockquote>Meeting</blockquote>
 

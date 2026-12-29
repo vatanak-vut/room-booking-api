@@ -3,10 +3,9 @@ package com.scholarar.roombooking.notification;
 import static com.scholarar.roombooking.notification.TelegramHtml.bold;
 import static com.scholarar.roombooking.notification.TelegramHtml.safe;
 
-import java.time.format.DateTimeFormatter;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
@@ -22,9 +21,6 @@ public class ScheduleMessageFormatter {
     // Telegram refuses longer messages
     private static final int MAX_LENGTH = 4096;
     private static final String BLANK_LINE = "\n\n";
-
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH);
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH);
 
     // Usually one message; more only when the text is too long
     public List<String> format(DayScheduleResponse schedule) {
@@ -44,9 +40,11 @@ public class ScheduleMessageFormatter {
     }
 
     private static String title(DayScheduleResponse schedule) {
+        LocalTime open = LocalTime.parse(schedule.officeHours().open());
+        LocalTime close = LocalTime.parse(schedule.officeHours().close());
         return "📅 " + bold("Today's rooms") + "\n"
-                + DATE.format(schedule.date()) + ", "
-                + schedule.officeHours().open() + "–" + schedule.officeHours().close();
+                + MessageTime.date(schedule.date()) + "\n"
+                + MessageTime.timeRange(open, close);
     }
 
     private static String roomText(RoomSchedule room) {
@@ -61,7 +59,7 @@ public class ScheduleMessageFormatter {
     // ScheduleService already changed the times to Phnom Penh time
     private static String bookingLine(ScheduleBooking booking) {
         String bookedFor = booking.bookedFor() == null ? "" : ", for " + booking.bookedFor();
-        return TIME.format(booking.startAt()) + "–" + TIME.format(booking.endAt()) + "  "
+        return MessageTime.timeRange(booking.startAt(), booking.endAt()) + "  "
                 + safe(booking.purpose() + " (" + booking.bookedBy().fullName() + bookedFor + ")");
     }
 }
