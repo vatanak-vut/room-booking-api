@@ -48,6 +48,7 @@ class BookingMessageFormatterTest {
                 Meeting Room A
                 Monday, 28 December 2026
                 9:00 AM – 10:00 AM
+                5 people
 
                 <blockquote>Student consultation</blockquote>
 
@@ -227,6 +228,16 @@ class BookingMessageFormatterTest {
         String message = formatter.format(created(at(11, 0), at(13, 0), null));
 
         assertThat(message).contains("\n11:00 AM – 1:00 PM\n");
+    }
+
+    @Test
+    @DisplayName("M15. New booking for one person -> 1 person, not 1 people")
+    void onePerson() {
+        Details details = new Details("Meeting Room A", at(9, 0), at(10, 0), "Interview", 1, "Dana", null);
+
+        String message = formatter.format(new BookingChangedEvent(Type.CREATED, null, details, "Dana", null));
+
+        assertThat(message).contains("\n1 person\n");
     }
 
     private static BookingChangedEvent updated(Details before, Details after) {

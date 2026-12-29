@@ -39,7 +39,8 @@ public class BookingMessageFormatter {
         return "✅ " + bold("New booking") + "\n\n"
                 + safe(details.roomName()) + "\n"
                 + date(details) + "\n"
-                + timeRange(details) + "\n\n"
+                + timeRange(details) + "\n"
+                + people(details.attendees()) + "\n\n"
                 + quote(details.purpose()) + "\n\n"
                 + "Booked by " + bookedBy(details);
     }
@@ -89,6 +90,13 @@ public class BookingMessageFormatter {
 
     private ZonedDateTime inZone(OffsetDateTime time) {
         return time.atZoneSameInstant(zone);
+    }
+
+    private static String people(int count) {
+        if (count == 1) {
+            return "1 person";
+        }
+        return count + " people";
     }
 
     private static String bookedBy(Details details) {

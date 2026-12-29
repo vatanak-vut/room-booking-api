@@ -116,6 +116,7 @@ class BookingNotificationIT extends AbstractPostgresIT {
                 Room A
                 Monday, 28 December 2026
                 2:00 PM – 3:00 PM
+                5 people
 
                 <blockquote>Meeting</blockquote>
 
