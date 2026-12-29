@@ -135,6 +135,7 @@ In query strings, encode the offset's `+` as `%2B`, e.g. `start=2026-12-28T09:00
 | 400 | `CANCEL_REASON_REQUIRED` | an admin cancels someone else's booking without a reason |
 | 400 | `DATE_RANGE_TOO_LARGE` | the list range is over 31 days |
 | 400 | `WRONG_PASSWORD` | changing my password: the current one is wrong (A60) |
+| 400 | `EMAIL_DOMAIN_NOT_ALLOWED` | login or a new user with an email domain that is not in `APP_EMAIL_DOMAINS` (A72) |
 | 401 | `UNAUTHORIZED` | no token, or the token is invalid or expired |
 | 401 | `INVALID_CREDENTIALS` | wrong email or password (same message for both) |
 | 403 | `FORBIDDEN` | the role or owner isn't allowed |

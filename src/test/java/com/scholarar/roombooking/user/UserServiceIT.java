@@ -44,10 +44,12 @@ import com.scholarar.roombooking.user.dto.UserResponse;
 
 // Case numbers match the user admin test list (A42–A44).
 @Import({UserService.class, AuthService.class, LoginLimiter.class, JwtService.class, SecurityConfig.class, UserServiceIT.FixedClock.class})
-@EnableConfigurationProperties({AuthProperties.class, LoginLimitProperties.class, FirstAdminProperties.class})
+@EnableConfigurationProperties({AuthProperties.class, LoginLimitProperties.class, EmailProperties.class,
+        FirstAdminProperties.class})
 @TestPropertySource(properties = {
         "auth.jwt-secret=" + TestTokens.SECRET,
         "auth.token-lifetime=8h",
+        "auth.email.allowed-domains=",
         "auth.first-admin.min-password-length=8"})
 class UserServiceIT extends AbstractPostgresIT {
 

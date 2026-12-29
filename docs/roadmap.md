@@ -11,7 +11,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: the project is public on GitHub, and wrong logins are limited (A71).
+- Done: the project is public on GitHub, wrong logins are limited (A71), and mistyped email domains get a clear message (A72).
 - Next: the demo.
 - Open question: how admins manage rooms and users, and which server the app will run on.
 
@@ -81,6 +81,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Ready to be public: own robot logo (A68), internal details removed, Maven wrapper, tests on GitHub Actions, screenshots
 - [x] Long Khmer passwords and an unknown `sort` give 400, not 500
 - [x] Limit wrong logins: 5 tries, then 15 minutes blocked (A71)
+- [x] Allowed email domains, and hints on the login page (A72)
 - [x] Permission to publish, and an MIT LICENSE
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
 - [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat

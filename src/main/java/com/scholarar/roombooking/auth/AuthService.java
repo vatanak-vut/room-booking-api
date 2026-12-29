@@ -12,6 +12,7 @@ import com.scholarar.roombooking.auth.dto.LoginRequest;
 import com.scholarar.roombooking.auth.dto.LoginResponse;
 import com.scholarar.roombooking.common.error.ApiException;
 import com.scholarar.roombooking.common.error.ErrorCode;
+import com.scholarar.roombooking.user.EmailProperties;
 import com.scholarar.roombooking.user.User;
 import com.scholarar.roombooking.user.UserRepository;
 
@@ -24,15 +25,17 @@ public class AuthService {
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final EmailProperties emails;
     private final LoginLimiter loginLimiter;
     private final Clock clock;
     private final String dummyHash;
 
     public AuthService(UserRepository users, PasswordEncoder passwordEncoder, JwtService jwtService,
-                       LoginLimiter loginLimiter, Clock clock) {
+                       EmailProperties emails, LoginLimiter loginLimiter, Clock clock) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.emails = emails;
         this.loginLimiter = loginLimiter;
         this.clock = clock;
         this.dummyHash = passwordEncoder.encode("dummy-password-never-used");
@@ -41,6 +44,8 @@ public class AuthService {
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
         String email = User.normalizeEmail(request.email());
+        // Before the count, so a mistyped domain doesn't use up a try (A72)
+        emails.check(email);
         // Before the password check, so many guesses at once can't all get through (A71)
         loginLimiter.countTry(email);
         Optional<User> found = users.findByEmail(email);

@@ -38,6 +38,7 @@ Create a file named `.env` in the project root with these variables:
 | `APP_ADMIN_EMAIL` | First admin's email. Used only when there are no users yet. | `admin@example.com` |
 | `APP_ADMIN_PASSWORD` | First admin's password; at least 8 characters. | choose your own |
 | `APP_ADMIN_NAME` | *(optional)* First admin's name, default `Admin` | |
+| `APP_EMAIL_DOMAINS` | *(optional)* Email domains that may log in, separated by commas. Empty means any domain. | `gmail.com,example.com` |
 | `APP_TELEGRAM_BOT_TOKEN` | *(optional)* Bot token from `@BotFather`. If this or the chat id is empty, messages only go to the log. | |
 | `APP_TELEGRAM_CHAT_ID` | *(optional)* The Telegram group's id, with the minus sign. Use a test group on your own computer. | `-1001234567890` |
 | `APP_SWAGGER_ENABLED` | *(optional)* `true` turns on Swagger UI. Never set it on a real server. Default `false`. | `true` |

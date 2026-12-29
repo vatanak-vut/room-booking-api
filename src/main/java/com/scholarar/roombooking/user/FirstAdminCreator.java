@@ -16,11 +16,14 @@ public class FirstAdminCreator implements ApplicationRunner {
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final FirstAdminProperties settings;
+    private final EmailProperties emails;
 
-    public FirstAdminCreator(UserRepository users, PasswordEncoder passwordEncoder, FirstAdminProperties settings) {
+    public FirstAdminCreator(UserRepository users, PasswordEncoder passwordEncoder, FirstAdminProperties settings,
+                             EmailProperties emails) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.settings = settings;
+        this.emails = emails;
     }
 
     @Override
@@ -37,6 +40,10 @@ public class FirstAdminCreator implements ApplicationRunner {
         if (settings.email().isBlank() || settings.password().isBlank()) {
             log.warn("No users yet and APP_ADMIN_EMAIL / APP_ADMIN_PASSWORD not set: nobody can log in");
             return;
+        }
+        // This admin could never log in
+        if (!emails.isAllowed(User.normalizeEmail(settings.email()))) {
+            throw new IllegalStateException("APP_ADMIN_EMAIL must use a domain from APP_EMAIL_DOMAINS");
         }
         if (settings.password().length() < settings.minPasswordLength()) {
             throw new IllegalStateException(

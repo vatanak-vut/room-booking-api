@@ -30,6 +30,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import com.scholarar.roombooking.auth.dto.LoginRequest;
 import com.scholarar.roombooking.common.error.ApiException;
 import com.scholarar.roombooking.common.error.ErrorCode;
+import com.scholarar.roombooking.user.EmailProperties;
 import com.scholarar.roombooking.user.Role;
 import com.scholarar.roombooking.user.User;
 import com.scholarar.roombooking.user.UserRepository;
@@ -57,7 +58,7 @@ class LoginLimitTest {
         when(passwordEncoder.matches("right", "hash")).thenReturn(true);
         when(jwtService.issue(anyLong(), any())).thenReturn(new JwtService.IssuedToken("token", START));
         LoginLimiter limiter = new LoginLimiter(new LoginLimitProperties(5, Duration.ofMinutes(15)), clock);
-        authService = new AuthService(users, passwordEncoder, jwtService, limiter, clock);
+        authService = new AuthService(users, passwordEncoder, jwtService, new EmailProperties(null), limiter, clock);
     }
 
     @Test

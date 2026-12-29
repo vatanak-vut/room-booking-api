@@ -1,5 +1,5 @@
 import { request } from './api.js';
-import { byId, el } from './dom.js';
+import { byId, el, showFieldError } from './dom.js';
 import { freeTimesWith } from './edit-times.js';
 import { durationText, plural } from './text.js';
 import { clock, clockTime, dateOf, formatDate, minutes, offsetOf, timeRange } from './time.js';
@@ -114,13 +114,6 @@ function checkPeople() {
 
 function showPurposeError(message) {
   showFieldError(byId('booking-form').purpose, message);
-}
-
-function showFieldError(field, message) {
-  const error = byId(`${field.id}-error`);
-  error.hidden = !message;
-  error.textContent = message ?? '';
-  field.setAttribute('aria-invalid', Boolean(message));
 }
 
 function showError(message) {

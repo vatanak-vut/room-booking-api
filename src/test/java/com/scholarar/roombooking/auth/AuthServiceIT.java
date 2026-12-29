@@ -23,14 +23,18 @@ import com.scholarar.roombooking.auth.dto.LoginRequest;
 import com.scholarar.roombooking.auth.dto.LoginResponse;
 import com.scholarar.roombooking.common.error.ApiException;
 import com.scholarar.roombooking.common.error.ErrorCode;
+import com.scholarar.roombooking.user.EmailProperties;
 import com.scholarar.roombooking.user.Role;
 import com.scholarar.roombooking.user.User;
 import com.scholarar.roombooking.user.UserRepository;
 
 // Case numbers match the 4.1a test list. "Now" is Tue 22 Dec 2026 09:00 Phnom Penh.
 @Import({AuthService.class, LoginLimiter.class, JwtService.class, SecurityConfig.class, AuthServiceIT.FixedClock.class})
-@EnableConfigurationProperties({AuthProperties.class, LoginLimitProperties.class})
-@TestPropertySource(properties = "auth.jwt-secret=test-secret-that-is-at-least-32-characters-long")
+@EnableConfigurationProperties({AuthProperties.class, LoginLimitProperties.class, EmailProperties.class})
+// No domain list: a developer's own .env can't change these tests
+@TestPropertySource(properties = {
+        "auth.jwt-secret=test-secret-that-is-at-least-32-characters-long",
+        "auth.email.allowed-domains="})
 class AuthServiceIT extends AbstractPostgresIT {
 
     private static final ZoneId PHNOM_PENH = ZoneId.of("Asia/Phnom_Penh");

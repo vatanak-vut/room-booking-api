@@ -25,12 +25,15 @@ public class UserService {
 
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
+    private final EmailProperties emails;
     private final int minPasswordLength;
 
     // Same minimum as the first admin (A23, A42)
-    public UserService(UserRepository users, PasswordEncoder passwordEncoder, FirstAdminProperties settings) {
+    public UserService(UserRepository users, PasswordEncoder passwordEncoder, FirstAdminProperties settings,
+                       EmailProperties emails) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
+        this.emails = emails;
         this.minPasswordLength = settings.minPasswordLength();
     }
 
@@ -43,6 +46,7 @@ public class UserService {
     public UserResponse create(CreateUserRequest request) {
         checkPassword(request.password());
         String email = User.normalizeEmail(request.email());
+        emails.check(email);
         if (users.existsByEmail(email)) {
             throw new ApiException(ErrorCode.EMAIL_TAKEN, "A user with email " + email + " already exists.");
         }

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,8 +29,11 @@ import com.scholarar.roombooking.auth.dto.LoginRequest;
 
 // First admin from settings (A23). Each test builds the creator with its own settings.
 @Import({AuthService.class, LoginLimiter.class, JwtService.class, SecurityConfig.class, FirstAdminCreatorIT.FixedClock.class})
-@EnableConfigurationProperties({AuthProperties.class, LoginLimitProperties.class})
-@TestPropertySource(properties = "auth.jwt-secret=test-secret-that-is-at-least-32-characters-long")
+@EnableConfigurationProperties({AuthProperties.class, LoginLimitProperties.class, EmailProperties.class})
+// No domain list: a developer's own .env can't change these tests
+@TestPropertySource(properties = {
+        "auth.jwt-secret=test-secret-that-is-at-least-32-characters-long",
+        "auth.email.allowed-domains="})
 class FirstAdminCreatorIT extends AbstractPostgresIT {
 
     @TestConfiguration
@@ -116,7 +120,21 @@ class FirstAdminCreatorIT extends AbstractPostgresIT {
         assertThat(users.count()).isZero();
     }
 
+    @Test
+    @DisplayName("D8. Email domain not on the list: startup fails, nobody created (A72)")
+    void domainNotAllowedStopsStartup() {
+        var settings = new FirstAdminProperties("admin@example.com", "long-enough-password", "", 8);
+        var creator = new FirstAdminCreator(users, passwordEncoder, settings, new EmailProperties(List.of("gmail.com")));
+
+        assertThatThrownBy(creator::createIfNeeded)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("APP_ADMIN_EMAIL")
+                .hasMessageContaining("APP_EMAIL_DOMAINS");
+        assertThat(users.count()).isZero();
+    }
+
     private FirstAdminCreator creator(String email, String password, String name) {
-        return new FirstAdminCreator(users, passwordEncoder, new FirstAdminProperties(email, password, name, 8));
+        return new FirstAdminCreator(users, passwordEncoder, new FirstAdminProperties(email, password, name, 8),
+                new EmailProperties(null));
     }
 }

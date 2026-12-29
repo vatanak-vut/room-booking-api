@@ -2,7 +2,7 @@ import { isLoggedIn, logIn, logOut, requestOnce } from './api.js';
 import { forgetBookingForm } from './booking-form.js';
 import './change-password.js';
 import { forgetDay, keepOldRooms, refresh, showDay, showNextDay, showPreviousDay } from './day.js';
-import { byId, showProblem } from './dom.js';
+import { byId, showFieldError, showProblem } from './dom.js';
 import { forgetMyBookings, showMyBookings } from './my-bookings.js';
 
 const REFRESH_EVERY_MS = 60_000;
@@ -65,17 +65,24 @@ byId('login-form').addEventListener('submit', async (event) => {
   const button = form.querySelector('button');
   button.disabled = true;
   showLoginError();
+  showFieldError(form.email);
   try {
     await logIn(form.email.value, form.password.value);
     form.reset();
     await openPage();
   } catch (error) {
-    showLoginError(error.message);
+    if (error.code === 'EMAIL_DOMAIN_NOT_ALLOWED') {
+      showFieldError(form.email, error.message);
+      form.email.focus();
+    } else {
+      showLoginError(error.message);
+    }
   } finally {
     button.disabled = false;
   }
 });
 
+byId('email').addEventListener('input', ({ target }) => showFieldError(target));
 document.addEventListener('login-ended', (event) => openLogin(event.detail));
 document.addEventListener('bookings-changed', reload);
 document.addEventListener('day-picked', ({ detail }) => run(() => showDay(detail), refresh));

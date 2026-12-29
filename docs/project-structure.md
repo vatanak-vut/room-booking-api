@@ -11,7 +11,7 @@ src/main/java/com/scholarar/roombooking/
     error/      ErrorCode, ApiException, GlobalExceptionHandler (→ ProblemDetail, A22)
     config/     ClockConfig (A27), OpenApiConfig (A69)
   auth/         AuthController, AuthService, LoginLimiter (A71), JwtService, JwtUserConverter, SecurityErrorHandler, SecurityConfig, dto/
-  user/         User, Role, UserRepository, UserService, UserController, MeController (A60), FirstAdminCreator (A23), dto/
+  user/         User, Role, UserRepository, UserService, UserController, MeController (A60), FirstAdminCreator (A23), EmailProperties (A72), dto/
   room/         Room, RoomRepository, RoomService, RoomController, dto/
   booking/      Booking, BookingStatus, BookingRepository, BookingService, BookingController,
                 ScheduleService, ScheduleController (A54), BookingChangedEvent (A58),

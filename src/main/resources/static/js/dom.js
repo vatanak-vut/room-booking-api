@@ -17,6 +17,14 @@ export function showProblem(container, message, onRetry) {
     el('button', { className: 'primary', text: 'Try again', onClick: onRetry })));
 }
 
+// The error goes in the element with the field's id + "-error"
+export function showFieldError(field, message) {
+  const error = byId(`${field.id}-error`);
+  error.hidden = !message;
+  error.textContent = message ?? '';
+  field.setAttribute('aria-invalid', Boolean(message));
+}
+
 let noticeTimer;
 
 export function showNotice(text, color = '') {

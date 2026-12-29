@@ -40,6 +40,9 @@ auth:
   login-limit:
     max-attempts: 5
     block-time: 15m
+  # Comma-separated, e.g. gmail.com,example.com; empty means any domain (A72)
+  email:
+    allowed-domains: ${APP_EMAIL_DOMAINS:}
   # Created on startup only if the users table is empty (A23)
   first-admin:
     email: ${APP_ADMIN_EMAIL:}

@@ -122,6 +122,11 @@ input, select {
   background: #fff;
 }
 
+::placeholder {
+  color: var(--text-soft);
+  opacity: 1;
+}
+
 form .error {
   margin-bottom: 1rem;
 }
