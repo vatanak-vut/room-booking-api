@@ -77,19 +77,18 @@ const reload = () => document.dispatchEvent(new CustomEvent('bookings-changed'))
 async function edit(booking) {
   const thisEdit = ++latestEdit;
   try {
-    const [schedule, rooms, rules] = await Promise.all([
+    const [schedule, rules] = await Promise.all([
       request(`/api/schedule?date=${dateOf(booking.startAt)}`),
-      requestOnce('/api/rooms?size=100'),
       requestOnce('/api/booking-rules'),
     ]);
     // The person tapped another button or left the page
     if (thisEdit !== latestEdit || byId('my-view').hidden) return;
 
-    const room = rooms.content.find(({ id }) => id === booking.room.id);
-    const day = schedule.rooms.find(({ id }) => id === booking.room.id);
-    const time = day?.bookings.some(({ id }) => id === booking.id)
-      && freeTimesWith(day, booking.id).find((free) => free.startAt <= booking.startAt && free.endAt >= booking.endAt);
-    if (!room || !time) {
+    // Not the saved room list: it misses rooms added after the page opened
+    const room = schedule.rooms.find(({ id }) => id === booking.room.id);
+    const time = room?.bookings.some(({ id }) => id === booking.id)
+      && freeTimesWith(room, booking.id).find((free) => free.startAt <= booking.startAt && free.endAt >= booking.endAt);
+    if (!time) {
       showNotice('This booking was just changed. Check the list and try again.');
       reload();
       return;
