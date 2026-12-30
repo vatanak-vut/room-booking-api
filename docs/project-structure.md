@@ -31,8 +31,11 @@ src/main/resources/
   db/migration/V1__init.sql        (Flyway, A10)
   static/                          the staff web page (A59): index.html, css/, img/, fonts/
     js/   app.js (login, which screen shows), day.js (day view), booking-form.js, my-bookings.js,
-          change-password.js, room-order.js and free-at.js (A64), edit-times.js (A70),
+          change-password.js, room-order.js and free-at.js (A64), room-search.js (A73),
+          edit-times.js (A70),
           api.js (requests, token), dom.js, text.js, time.js
+
+src/test/js/                       tests for the page's plain functions, run with Node (A73)
 
 src/test/java/com/scholarar/roombooking/
   booking/policy/BookingPolicyTest     plain unit test, no Spring, fixed Clock
