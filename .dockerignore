@@ -1,0 +1,5 @@
+# Keep secrets and unneeded files out of the image
+.env
+.git
+target
+.idea
