@@ -92,7 +92,7 @@ public class BookingAccess {
         }
         if (!BookingPolicy.isOnSlot(newEnd.atZoneSameInstant(properties.zone()), properties.slotMinutes())) {
             throw new ApiException(ErrorCode.INVALID_TIME_STEP,
-                    "The end must be on a " + properties.slotMinutes() + "-minute step, e.g. 09:00 or 09:30.");
+                    "The end must be on a " + properties.slotMinutes() + "-minute step, e.g. 09:00 or 09:15.");
         }
     }
 

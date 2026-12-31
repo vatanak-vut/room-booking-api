@@ -38,7 +38,7 @@ class BookingAccessTest {
             EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.SATURDAY),
             LocalTime.of(8, 0),
             LocalTime.of(17, 0),
-            30,
+            15,
             Duration.ofHours(2),
             30,
             31);
@@ -160,11 +160,11 @@ class BookingAccessTest {
     }
 
     @Test
-    @DisplayName("12. Admin sets the end off the 30-minute step -> INVALID_TIME_STEP")
+    @DisplayName("12. Admin sets the end off the 15-minute step -> INVALID_TIME_STEP")
     void adminEndOffStep() {
         Booking booking = booking(owner, 9, 0, 11, 0, BookingStatus.APPROVED);
 
-        assertError(() -> access.checkCanEdit(booking, admin, edit(booking, 9, 0, 10, 15)),
+        assertError(() -> access.checkCanEdit(booking, admin, edit(booking, 9, 0, 10, 20)),
                 ErrorCode.INVALID_TIME_STEP);
     }
 
@@ -231,7 +231,7 @@ class BookingAccessTest {
 
     @Test
     @DisplayName("H6. At 11:35, the owner cancels their 11:30 booking -> allowed (A19)")
-    void ownerCancelsInTheFirstHalfHour() {
+    void ownerCancelsInTheFirstStep() {
         Booking booking = booking(owner, 11, 30, 12, 30, BookingStatus.APPROVED);
 
         assertThatCode(() -> accessAt(11, 35).checkCanCancel(booking, owner, null)).doesNotThrowAnyException();
@@ -239,10 +239,19 @@ class BookingAccessTest {
 
     @Test
     @DisplayName("H7. At 12:00, the owner cancels it -> BOOKING_ALREADY_STARTED")
-    void ownerCancelsAfterTheFirstHalfHour() {
+    void ownerCancelsAfterTheFirstStep() {
         Booking booking = booking(owner, 11, 30, 12, 30, BookingStatus.APPROVED);
 
         assertError(() -> accessAt(12, 0).checkCanCancel(booking, owner, null), ErrorCode.BOOKING_ALREADY_STARTED);
+    }
+
+    @Test
+    @DisplayName("H10. At 11:44, the owner cancels it -> allowed, at 11:45 -> BOOKING_ALREADY_STARTED")
+    void ownerCancelsAroundTheEndOfTheFirstStep() {
+        Booking booking = booking(owner, 11, 30, 12, 30, BookingStatus.APPROVED);
+
+        assertThatCode(() -> accessAt(11, 44).checkCanCancel(booking, owner, null)).doesNotThrowAnyException();
+        assertError(() -> accessAt(11, 45).checkCanCancel(booking, owner, null), ErrorCode.BOOKING_ALREADY_STARTED);
     }
 
     // ---------------------------------------------------------------- helpers

@@ -26,7 +26,7 @@ class BookingRulesControllerTest {
     void rules() throws Exception {
         mvc.perform(get("/api/booking-rules").with(jwt().jwt(token -> token.subject("7"))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.stepMinutes").value(30))
+                .andExpect(jsonPath("$.stepMinutes").value(15))
                 .andExpect(jsonPath("$.maxMinutes").value(120))
                 .andExpect(jsonPath("$.maxDaysAhead").value(30));
     }

@@ -20,7 +20,7 @@ class BookingPropertiesTest {
     // Same values as application.yml (A4)
     private final BookingProperties properties = new BookingProperties(ZoneId.of("Asia/Phnom_Penh"),
             EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.SATURDAY), LocalTime.of(8, 0), LocalTime.of(17, 0),
-            30, Duration.ofHours(2), 30, 31);
+            15, Duration.ofHours(2), 30, 31);
 
     @Test
     @DisplayName("N1. Monday -> Tuesday")

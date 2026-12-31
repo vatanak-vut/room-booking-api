@@ -49,7 +49,7 @@ public class BookingPolicy {
         // 2. Both ends on a slot step, with no seconds
         if (!isOnSlot(start, properties.slotMinutes()) || !isOnSlot(end, properties.slotMinutes())) {
             throw new ApiException(ErrorCode.INVALID_TIME_STEP,
-                    "Start and end must be on a " + properties.slotMinutes() + "-minute step, e.g. 09:00 or 09:30.");
+                    "Start and end must be on a " + properties.slotMinutes() + "-minute step, e.g. 09:00 or 09:15.");
         }
 
         // 3. The step that is running now is allowed: at 11:35, 11:30 is fine (A32)
@@ -103,7 +103,7 @@ public class BookingPolicy {
         return now.truncatedTo(ChronoUnit.DAYS).plusMinutes(minuteOfDay / slotMinutes * slotMinutes);
     }
 
-    // True for 09:00 or 09:30 when slotMinutes is 30; BookingAccess uses it too
+    // True for 09:00 or 09:15 when slotMinutes is 15; BookingAccess uses it too
     static boolean isOnSlot(ZonedDateTime time, int slotMinutes) {
         int minuteOfDay = time.getHour() * 60 + time.getMinute();
         return minuteOfDay % slotMinutes == 0

@@ -40,7 +40,7 @@ class BookingPolicyTest {
             EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.SATURDAY),
             LocalTime.of(8, 0),
             LocalTime.of(17, 0),
-            30,
+            15,
             Duration.ofHours(2),
             30,
             31);
@@ -71,7 +71,11 @@ class BookingPolicyTest {
                 Arguments.of("21. Thu 21 Jan 16:30-17:00, last slot on day 30",
                         at(2027, 1, 21, 16, 30), at(2027, 1, 21, 17, 0), 5, 10),
                 Arguments.of("23. 02:00Z-03:00Z = 09:00-10:00 in Phnom Penh",
-                        utc(2026, 12, 28, 2, 0), utc(2026, 12, 28, 3, 0), 5, 10));
+                        utc(2026, 12, 28, 2, 0), utc(2026, 12, 28, 3, 0), 5, 10),
+                Arguments.of("25. Mon 28 Dec 10:00-10:15, a short scrum",
+                        at(2026, 12, 28, 10, 0), at(2026, 12, 28, 10, 15), 5, 10),
+                Arguments.of("26. Mon 28 Dec 10:15-10:45, starts and ends on a quarter",
+                        at(2026, 12, 28, 10, 15), at(2026, 12, 28, 10, 45), 5, 10));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -94,8 +98,8 @@ class BookingPolicyTest {
                 // Rule 2: INVALID_TIME_STEP
                 Arguments.of("10. Mon 28 Dec 10:10-11:00, start not on a step",
                         at(2026, 12, 28, 10, 10), at(2026, 12, 28, 11, 0), 5, 10, ErrorCode.INVALID_TIME_STEP),
-                Arguments.of("19. Mon 28 Dec 10:00-10:45, end not on a step",
-                        at(2026, 12, 28, 10, 0), at(2026, 12, 28, 10, 45), 5, 10, ErrorCode.INVALID_TIME_STEP),
+                Arguments.of("19. Mon 28 Dec 10:00-10:50, end not on a step",
+                        at(2026, 12, 28, 10, 0), at(2026, 12, 28, 10, 50), 5, 10, ErrorCode.INVALID_TIME_STEP),
                 Arguments.of("24. Mon 28 Dec 10:00:30-11:00, seconds not 0",
                         at(2026, 12, 28, 10, 0).withSecond(30), at(2026, 12, 28, 11, 0), 5, 10, ErrorCode.INVALID_TIME_STEP),
 
@@ -166,7 +170,7 @@ class BookingPolicyTest {
         assertEquals(expected, error.getCode());
     }
 
-    // ---------------------------------------------------------------- the running half hour (A32)
+    // ---------------------------------------------------------------- the running step (A32)
 
     @Test
     @DisplayName("H1. At 11:35, book 11:30-12:30 -> allowed")
@@ -189,6 +193,22 @@ class BookingPolicyTest {
     void earlierStepIsPast() {
         ApiException error = assertThrows(ApiException.class, () -> policyAt(11, 35).check(
                 at(2026, 12, 22, 11, 0), at(2026, 12, 22, 12, 0), 5, 10));
+
+        assertEquals(ErrorCode.BOOKING_IN_PAST, error.getCode());
+    }
+
+    @Test
+    @DisplayName("H8. At 11:50, book 11:45 -> allowed")
+    void runningQuarterIsAllowed() {
+        assertDoesNotThrow(() -> policyAt(11, 50).check(
+                at(2026, 12, 22, 11, 45), at(2026, 12, 22, 12, 0), 5, 10));
+    }
+
+    @Test
+    @DisplayName("H9. At 11:50, book 11:30 -> BOOKING_IN_PAST")
+    void finishedQuarterIsPast() {
+        ApiException error = assertThrows(ApiException.class, () -> policyAt(11, 50).check(
+                at(2026, 12, 22, 11, 30), at(2026, 12, 22, 12, 30), 5, 10));
 
         assertEquals(ErrorCode.BOOKING_IN_PAST, error.getCode());
     }

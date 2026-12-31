@@ -40,7 +40,7 @@ Times use ISO 8601 with an offset, e.g. `2026-12-28T09:00:00+07:00`.
 | GET | `/api/bookings/{id}` | member | one booking (A53) | 200 |
 | POST | `/api/bookings` | member | create a booking (all checks, A3–A4) | 201 |
 | PUT | `/api/bookings/{id}` | owner before start / admin (A5, A19) | edit (checks run again, send `version`) | 200 |
-| POST | `/api/bookings/{id}/cancel` | owner until the first half hour is over / admin | cancel, body `{ reason?, version }` (A25, A50) | 200 |
+| POST | `/api/bookings/{id}/cancel` | owner until the first 15 minutes are over / admin | cancel, body `{ reason?, version }` (A25, A50) | 200 |
 | *later* | `/api/bookings/{id}/approve`, `/reject` | approver | only when `approval.mode = MANUAL` | 200 |
 
 ### Schedule
@@ -125,8 +125,8 @@ In query strings, encode the offset's `+` as `%2B`, e.g. `start=2026-12-28T09:00
 |---|---|---|
 | 400 | `VALIDATION_FAILED` | missing or invalid fields |
 | 400 | `INVALID_TIME_RANGE` | end time is not after start time |
-| 400 | `INVALID_TIME_STEP` | start or end not on a 30-minute step |
-| 400 | `BOOKING_IN_PAST` | the start is before the half hour that is running now (A32) |
+| 400 | `INVALID_TIME_STEP` | start or end not on a 15-minute step |
+| 400 | `BOOKING_IN_PAST` | the start is before the 15-minute step that is running now (A32) |
 | 400 | `BOOKING_TOO_FAR_AHEAD` | more than 30 days ahead |
 | 400 | `OUTSIDE_OFFICE_HOURS` | not Mon–Sat 08:00–17:00 (A4) |
 | 400 | `BOOKING_TOO_LONG` | longer than 2 hours |
@@ -142,7 +142,7 @@ In query strings, encode the offset's `+` as `%2B`, e.g. `start=2026-12-28T09:00
 | 403 | `USER_INACTIVE` | the account is switched off |
 | 404 | `NOT_FOUND` | the id doesn't exist |
 | 409 | `ROOM_ALREADY_BOOKED` | overlap (Java check or the database constraint, A11) |
-| 409 | `BOOKING_ALREADY_STARTED` | a member edits after the start, or cancels after the first half hour (A19), or an admin changes more than the end time (A48) |
+| 409 | `BOOKING_ALREADY_STARTED` | a member edits after the start, or cancels after the first 15 minutes (A19), or an admin changes more than the end time (A48) |
 | 409 | `BOOKING_NOT_ACTIVE` | the booking is cancelled, rejected, or already finished (A49) |
 | 409 | `ROOM_HAS_FUTURE_BOOKINGS` | deactivating a room that is still booked (A18) |
 | 409 | `CONCURRENT_UPDATE` | the `version` doesn't match: someone else edited first (A16) |

@@ -24,7 +24,7 @@ class FreeTimesTest {
     // Same values as application.yml (A4)
     private final BookingProperties properties = new BookingProperties(PHNOM_PENH,
             EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.SATURDAY), LocalTime.of(8, 0), LocalTime.of(17, 0),
-            30, Duration.ofHours(2), 30, 31);
+            15, Duration.ofHours(2), 30, 31);
 
     @Test
     @DisplayName("F1. No bookings -> free all day")
@@ -71,7 +71,7 @@ class FreeTimesTest {
     @DisplayName("F6, H5. A past day, or today after closing -> nothing free; at 16:45 the last step is still free")
     void past() {
         assertThat(at("10:00").find(MONDAY.minusDays(2), List.of())).isEmpty();
-        assertThat(at("16:45").find(MONDAY, List.of())).containsExactly(range(MONDAY, "16:30", "17:00"));
+        assertThat(at("16:45").find(MONDAY, List.of())).containsExactly(range(MONDAY, "16:45", "17:00"));
         assertThat(at("17:00").find(MONDAY, List.of())).isEmpty();
     }
 

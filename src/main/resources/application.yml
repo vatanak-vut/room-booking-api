@@ -25,7 +25,7 @@ booking:
   open-days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY]
   open-time: "08:00"
   close-time: "17:00"
-  slot-minutes: 30
+  slot-minutes: 15
   max-duration: 2h
   max-days-ahead: 30
   # Longest range one booking list request may cover (A51)

@@ -94,7 +94,7 @@ booking:
   open-days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY]
   open-time: "08:00"
   close-time: "17:00"
-  slot-minutes: 30
+  slot-minutes: 15
   max-duration: 2h
   max-days-ahead: 30
   max-list-days: 31
