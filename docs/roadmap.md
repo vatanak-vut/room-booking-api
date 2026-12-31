@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: room search by time, length and people (A73).
-- Next: a UX review of the page, then the demo.
+- Done: room search (A73), and the bottom bar and cards (A74).
+- Next: try the new layout on a real phone, then the demo.
 - Open question: how admins manage rooms and users, and which server the app will run on.
 
 ## ✅ Phase 0 — Design
@@ -84,6 +84,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Allowed email domains, and hints on the login page (A72)
 - [x] Permission to publish, and an MIT LICENSE
 - [x] Room search: choose time, length and people, and see the rooms that fit (A73)
+- [x] Bottom bar and cards: switch between Rooms and My bookings with a thumb (A74)
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
 - [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat
 - [ ] Tell the group: book only through the system from now on

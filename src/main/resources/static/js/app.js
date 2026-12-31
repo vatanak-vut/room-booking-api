@@ -30,12 +30,21 @@ function showLoginError(message) {
 // The page is in the address (#my-bookings), so the phone's back button works
 const onMyBookings = () => location.hash === '#my-bookings';
 
+function markTab() {
+  const current = onMyBookings() ? '#my-bookings' : '#';
+  for (const link of byId('tabs').querySelectorAll('a')) {
+    if (link.getAttribute('href') === current) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+}
+
 async function openPage() {
   if (!isLoggedIn()) {
     openLogin();
     return;
   }
   showView(onMyBookings() ? 'my-view' : 'day-view');
+  markTab();
   scrollTo(0, 0);
   await reload();
 }

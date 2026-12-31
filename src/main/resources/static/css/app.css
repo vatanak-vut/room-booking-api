@@ -25,7 +25,16 @@
   --free-text: #0d5e38;
   --free-tint: #dcf3e6;
   --error: #b3261e;
+  --selected: #1d4ed8;
   --side: 1.25rem;
+  --gutter: 0.75rem;
+  --card-padding: 0.75rem;
+  --tabs-height: 4rem;
+}
+
+/* Keeps a focused button from hiding behind the bottom bar */
+html {
+  scroll-padding-bottom: calc(var(--tabs-height) + 1rem);
 }
 
 * {
@@ -172,19 +181,17 @@ form .field-error {
   padding: 0 var(--side);
 }
 
+.day-tools, .refresh-problem, .search-result, .rooms {
+  padding-inline: var(--gutter);
+}
+
 .account {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-height: 3rem;
   color: var(--on-black-soft);
   font-size: 0.875rem;
-}
-
-.account a {
-  padding: 0.75rem 0;
-  color: #fff;
-  font-weight: 600;
-  text-underline-offset: 0.2em;
 }
 
 /* Hidden on screen, still read aloud */
@@ -287,7 +294,7 @@ form .field-error {
 .hours {
   position: relative;
   height: 1.5rem;
-  margin-top: 0.75rem;
+  margin: 0.75rem calc(var(--gutter) + var(--card-padding) + 1px - var(--side)) 0;
   color: var(--on-black-soft);
   font-size: 0.75rem;
 }
@@ -359,11 +366,16 @@ form .field-error {
   display: none;
 }
 
+.room, .placeholder, .my-day {
+  margin-top: 1rem;
+  padding: 1rem var(--card-padding);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
 .placeholder {
   display: grid;
   gap: 0.75rem;
-  padding: 1.25rem 0 1.5rem;
-  border-bottom: 1px solid var(--line);
 }
 
 .placeholder span {
@@ -392,11 +404,6 @@ form .field-error {
 
 .message .primary {
   margin-top: 1.25rem;
-}
-
-.room {
-  padding: 1.25rem 0 1.5rem;
-  border-bottom: 1px solid var(--line);
 }
 
 .room-head {
@@ -511,11 +518,6 @@ form .field-error {
 }
 
 /* My bookings */
-
-.my-day {
-  padding: 1.25rem 0 0.75rem;
-  border-bottom: 1px solid var(--line);
-}
 
 .my-day h3 {
   font-size: 1.125rem;
@@ -634,11 +636,6 @@ form .field-error {
   font-size: 1.625rem;
 }
 
-.page-head .round {
-  background: rgb(255 255 255 / 0.12);
-  color: #fff;
-}
-
 .pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -703,9 +700,59 @@ form .field-error {
   accent-color: var(--black);
 }
 
+/* Bottom bar (A74) */
+
+.tabs {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 1;
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 14rem));
+  justify-content: center;
+  height: var(--tabs-height);
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+
+/* Not on the login page */
+#day-view:not([hidden]) ~ .tabs, #my-view:not([hidden]) ~ .tabs {
+  display: grid;
+}
+
+#day-view, #my-view {
+  padding-bottom: calc(var(--tabs-height) + 1.5rem);
+}
+
+.tabs a {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.tabs :focus-visible {
+  outline-offset: -4px;
+}
+
+.tabs svg {
+  width: 1.5rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tabs [aria-current="page"] {
+  color: var(--selected);
+  font-weight: 700;
+}
+
 .notice {
   position: fixed;
-  bottom: 1.25rem;
+  bottom: calc(var(--tabs-height) + 1rem);
   left: 50%;
   width: max-content;
   max-width: calc(100% - 2 * var(--side));

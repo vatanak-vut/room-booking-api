@@ -41,7 +41,7 @@ function render(bookings, cancellable) {
   if (bookings.length === 0) {
     byId('my-list').replaceChildren(el('div', { className: 'message' },
       el('h3', { text: 'No bookings yet' }),
-      el('p', { text: 'Go back and tap a free time to book a room.' })));
+      el('p', { text: 'Open Rooms and tap a free time to book a room.' })));
     return;
   }
   // Already sorted by start time, so each day's bookings are together

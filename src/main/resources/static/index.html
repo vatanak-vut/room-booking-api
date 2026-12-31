@@ -35,7 +35,6 @@
       <div class="account">
         <h1 class="for-readers">Room booking</h1>
         <img src="/img/logo-white.svg" alt="Scholarar bot" width="36" height="36">
-        <a href="#my-bookings">My bookings</a>
         <span id="my-name"></span>
       </div>
       <nav class="day-nav" aria-label="Choose a day">
@@ -91,9 +90,6 @@
 <div id="my-view" hidden>
   <header class="top">
     <div class="top-inner page-head">
-      <a href="#" class="round" aria-label="Back to the rooms">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-      </a>
       <h1>My bookings</h1>
       <button id="log-out" type="button">Log out</button>
     </div>
@@ -103,6 +99,17 @@
     <button id="change-password" type="button" class="link">Change password</button>
   </main>
 </div>
+
+<nav id="tabs" class="tabs" aria-label="Main">
+  <a href="#">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12v17M3 21h18M14 12v1"/></svg>
+    Rooms
+  </a>
+  <a href="#my-bookings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4"/></svg>
+    My bookings
+  </a>
+</nav>
 
 <dialog id="booking" class="sheet" aria-labelledby="booking-room">
   <form id="booking-form" novalidate>
