@@ -1,0 +1,27 @@
+import { durationText, plural } from './text.js';
+import { clockTime, minutes } from './time.js';
+
+const refused = (reason) => ({ fits: false, reason });
+const startOf = (free) => minutes(clockTime(free.startAt));
+const endOf = (free) => minutes(clockTime(free.endAt));
+
+// The start itself is free, but the end already belongs to the next booking
+export const contains = (free, minute) => startOf(free) <= minute && minute < endOf(free);
+
+// search: { from: "14:00" or null for any time, isNow, length in minutes or null, people or null }
+// Returns { fits: true, from: "14:00" } or { fits: false, reason: "Only 4 seats" } (A73)
+export function checkRoom(room, { from, isNow, length, people }) {
+  if (people && room.capacity < people) return refused(`Only ${plural(room.capacity, 'seat')}`);
+
+  if (!from) {
+    const longEnough = room.freeTimes.find((free) => endOf(free) - startOf(free) >= (length ?? 0));
+    if (longEnough) return { fits: true, from: clockTime(longEnough.startAt) };
+    return refused(length ? `Not free for ${durationText(length)}` : 'Nothing free');
+  }
+
+  const start = minutes(from);
+  const free = room.freeTimes.find((time) => contains(time, start));
+  if (!free) return refused(isNow ? 'Not free now' : `Busy at ${from}`);
+  if (start + (length ?? 0) > endOf(free)) return refused(`Free only until ${clockTime(free.endAt)}`);
+  return { fits: true, from };
+}

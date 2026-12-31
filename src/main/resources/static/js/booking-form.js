@@ -7,7 +7,7 @@ import { clock, clockTime, dateOf, formatDate, minutes, offsetOf, timeRange } fr
 const USUAL_MINUTES = 60;
 const USUAL_PEOPLE = 2;
 
-let current; // { room, time, from, rules, booking (when editing), onBooked, onRefused }; time is null when nothing is left
+let current; // { room, time, from, length, people, rules, booking (when editing), onBooked, onRefused }; time is null when nothing is left
 let wantedPeople; // empty until someone changes it, so a room with 1 seat can start at 1
 let draft; // a new booking's text, kept while an edit uses the form (A70)
 let sending = false;
@@ -22,7 +22,7 @@ export function openBookingForm(options) {
   byId('booking-date').textContent = formatDate(dateOf(time.startAt));
   byId('edit-hint').hidden = !booking;
   byId('booking-form').querySelector('[type=submit]').textContent = booking ? 'Save' : 'Book';
-  const length = booking ? minutesOf(booking.endAt) - minutesOf(booking.startAt) : USUAL_MINUTES;
+  const length = booking ? minutesOf(booking.endAt) - minutesOf(booking.startAt) : options.length ?? USUAL_MINUTES;
   showTimes(from ? minutes(from) : minutesOf(time.startAt), length);
   showPeople();
   byId('booking').showModal();
@@ -46,6 +46,12 @@ function fillText(booking) {
 export function forgetBookingForm() {
   byId('booking-form').reset();
   wantedPeople = draft = undefined;
+}
+
+// A new number in the search replaces the one typed before (A73)
+export function forgetPeople() {
+  wantedPeople = undefined;
+  if (draft) draft.attendees = undefined;
 }
 
 const closeBookingForm = () => byId('booking').close();
@@ -99,7 +105,7 @@ function setPeople(count) {
 }
 
 function showPeople() {
-  byId('booking-form').people.value = wantedPeople ?? Math.min(USUAL_PEOPLE, current.room.capacity);
+  byId('booking-form').people.value = wantedPeople ?? current.people ?? Math.min(USUAL_PEOPLE, current.room.capacity);
   checkPeople();
 }
 

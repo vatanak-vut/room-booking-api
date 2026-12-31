@@ -31,6 +31,7 @@ Package by feature: `com.scholarar.roombooking.{booking, room, user, auth, commo
 
 - `mvn test`: unit tests (no Docker)
 - `mvn verify`: unit + integration tests (needs Docker)
+- `node --test "src/test/js/*.test.mjs"`: web page tests (Node 22.7 or newer)
 - `mvn spring-boot:run`: start the app
 
 ## Code rules

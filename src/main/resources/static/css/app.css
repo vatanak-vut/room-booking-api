@@ -166,7 +166,7 @@ form .field-error {
   color: #fff;
 }
 
-.top-inner, .day-tools, .refresh-problem, .rooms {
+.top-inner, .day-tools, .refresh-problem, .search-result, .rooms {
   max-width: 44rem;
   margin: 0 auto;
   padding: 0 var(--side);
@@ -297,19 +297,29 @@ form .field-error {
   transform: translateX(-50%);
 }
 
-.day-tools, .free-at {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
 .day-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
   padding-top: 1rem;
 }
 
+/* "Any length" is the longest choice, so the columns are not equal */
+.search {
+  display: grid;
+  flex: 1 1 18rem;
+  grid-template-columns: 6fr 7fr 4.5fr;
+  gap: 0.5rem;
+  max-width: 28rem;
+}
+
 #go-today {
-  min-height: 2.75rem;
   margin-left: auto;
+}
+
+#clear-search, #go-today {
+  min-height: 2.75rem;
   padding: 0 1.25rem;
   border: 0;
   border-radius: 0.5rem;
@@ -317,13 +327,18 @@ form .field-error {
   font-weight: 600;
 }
 
-.free-at label, .free-at select {
+.search select {
+  min-height: 2.75rem;
   margin: 0;
+  padding: 0 0.375rem;
 }
 
-.free-at select {
-  width: 8rem;
-  min-height: 2.75rem;
+.search-result {
+  font-weight: 600;
+}
+
+.search-result:not(:empty) {
+  padding-top: 1rem;
 }
 
 .refresh-problem {
@@ -438,6 +453,13 @@ form .field-error {
   width: 4px;
   margin-left: -2px;
   background: var(--black);
+}
+
+#other-rooms > summary {
+  min-height: 2.75rem;
+  padding: 1rem 0;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .earlier summary {

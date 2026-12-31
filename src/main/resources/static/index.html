@@ -56,10 +56,21 @@
   </header>
   <main>
     <div class="day-tools">
-      <div id="free-at-bar" class="free-at" hidden>
-        <label for="free-at">Free at</label>
-        <select id="free-at"></select>
+      <div id="search-bar" class="search" role="group" aria-label="Find a room" hidden>
+        <div>
+          <label for="free-at">Free at</label>
+          <select id="free-at"></select>
+        </div>
+        <div>
+          <label for="search-length">For</label>
+          <select id="search-length"></select>
+        </div>
+        <div>
+          <label for="search-people">People</label>
+          <select id="search-people"></select>
+        </div>
       </div>
+      <button id="clear-search" type="button" hidden>Clear</button>
       <button id="go-today" type="button" hidden>Today</button>
     </div>
     <div id="refresh-problem" class="refresh-problem" role="status" hidden>
@@ -67,6 +78,7 @@
       <button id="refresh-again" type="button" class="link">Try again</button>
     </div>
     <p id="loading" class="for-readers" role="status"></p>
+    <p id="search-result" class="search-result" role="status"></p>
     <div id="rooms" class="rooms is-loading"></div>
     <div id="placeholders" class="rooms" aria-hidden="true">
       <div class="placeholder"><span></span><span></span><span></span></div>

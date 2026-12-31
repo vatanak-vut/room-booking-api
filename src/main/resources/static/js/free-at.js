@@ -13,3 +13,11 @@ export function timeChoices({ date, officeHours, rooms }, stepMinutes, now) {
   }
   return choices;
 }
+
+// "Now" starts at the half hour that is running, but never before opening (A32)
+export function runningStep({ date, officeHours, rooms }, stepMinutes, now) {
+  const offset = offsetOf(rooms.flatMap((room) => room.freeTimes)[0].startAt);
+  const open = minutes(officeHours.open);
+  const sinceOpen = (now - Date.parse(`${date}T${officeHours.open}:00${offset}`)) / 60_000;
+  return clock(open + Math.max(0, Math.floor(sinceOpen / stepMinutes) * stepMinutes));
+}

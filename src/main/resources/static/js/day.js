@@ -1,10 +1,11 @@
 import { request, requestOnce } from './api.js';
-import { openBookingForm } from './booking-form.js';
+import { forgetPeople, openBookingForm } from './booking-form.js';
 import { byId, el, showNotice } from './dom.js';
-import { timeChoices } from './free-at.js';
-import { FREE, includes, roomGroup, sortRooms } from './room-order.js';
-import { bookLabel, plural } from './text.js';
-import { clockTime, formatDate, minutes, offsetOf, timeRange } from './time.js';
+import { runningStep, timeChoices } from './free-at.js';
+import { sortRooms } from './room-order.js';
+import { checkRoom, contains } from './room-search.js';
+import { bookLabel, plural, shortDuration } from './text.js';
+import { clock, clockTime, formatDate, minutes, offsetOf, timeRange } from './time.js';
 
 const DAY_CONTROLS = ['previous-day', 'pick-day', 'next-day']; // off until the first schedule is here
 
@@ -19,6 +20,10 @@ let updatedAt;
 let roomOrder = []; // room ids, top to bottom
 let bookingFrom; // where the focus was when the form opened
 let pickedTime = ''; // "14:00", or empty for "Now" and "Any time"
+let pickedLength = null; // minutes, or null for "Any length"
+let pickedPeople = null;
+let fittingRooms = new Map(); // room id -> is it in the group that fits (A73)
+let othersOpen; // empty until someone taps the folded line
 const openedRooms = new Set(); // rooms whose earlier bookings are open, so a refresh doesn't close them
 
 // No date means today
@@ -59,6 +64,7 @@ export async function showDay(date, { keepOrder = false } = {}) {
 // Shows grey placeholders instead of the rooms (A68)
 function setLoading(isLoading) {
   byId('rooms').classList.toggle('is-loading', isLoading);
+  if (isLoading) showSearchResult('');
   byId('loading').textContent = isLoading ? 'Loading rooms…' : '';
 }
 
@@ -97,8 +103,12 @@ export function forgetDay() {
   today = shown = latest = updatedAt = bookingFrom = undefined;
   byId('refresh-problem').hidden = true;
   pickedTime = '';
+  pickedLength = pickedPeople = null;
+  othersOpen = undefined;
+  fittingRooms.clear();
   openedRooms.clear();
-  byId('free-at-bar').hidden = true;
+  showSearchResult('');
+  byId('search-bar').hidden = byId('clear-search').hidden = true;
   byId('go-today').hidden = true;
   for (const id of DAY_CONTROLS) byId(id).disabled = true;
   byId('rooms').replaceChildren();
@@ -110,8 +120,9 @@ export function forgetDay() {
 
 function render(keepOrder) {
   const place = focusPlace();
-  const choice = renderFreeAt(latest);
-  const schedule = { ...latest, choice, rooms: inOrder(latest, choice, keepOrder) };
+  const { choice, search } = renderSearch(latest);
+  const schedule = { ...latest, search, rooms: inOrder(latest, choice, keepOrder) };
+  showSearchResult('');
   setLoading(false);
   renderDate(schedule.date);
   const hours = schedule.officeHours;
@@ -127,26 +138,63 @@ function render(keepOrder) {
     schedule.isOver = isOver(schedule);
     const note = schedule.isOver
       && message('No more bookings today', `Booking for today ended at ${hours.close}.`, nextOpenDayButton());
-    byId('rooms').replaceChildren(...[note, ...schedule.rooms.map((room) => renderRoom(room, schedule))].filter(Boolean));
+    const rooms = search ? renderGroups(schedule, keepOrder) : schedule.rooms.map((room) => renderRoom(room, schedule));
+    byId('rooms').replaceChildren(...[note, ...rooms].filter(Boolean));
   }
   if (place) focusOn(place);
+}
+
+// Rooms that fit come first, the others are folded into one line (A73)
+function renderGroups(schedule, keepOrder) {
+  const results = new Map(schedule.rooms.map((room) => [room.id, checkRoom(room, schedule.search)]));
+  // A refresh must not move a room to the other group under someone's finger
+  const old = keepOrder ? fittingRooms : new Map();
+  fittingRooms = new Map([...results].map(([id, { fits }]) => [id, old.get(id) ?? fits]));
+
+  const show = (room) => renderRoom(room, schedule, results.get(room.id));
+  const fitting = schedule.rooms.filter(({ id }) => fittingRooms.get(id));
+  const others = schedule.rooms.filter(({ id }) => !fittingRooms.get(id));
+  const count = [...results.values()].filter(({ fits }) => fits).length;
+  showSearchResult(count > 0
+    ? `${plural(count, 'room')} ${count === 1 ? 'fits' : 'fit'}`
+    : 'No room fits. Try another time, a shorter length or fewer people.');
+  return [...fitting.map(show), others.length > 0 && renderOthers(others.map(show), fitting.length === 0)];
+}
+
+function renderOthers(rooms, isOpen) {
+  const summary = el('summary', { text: `${plural(rooms.length, 'room')} ${rooms.length === 1 ? 'doesn’t' : 'don’t'} fit` });
+  const details = el('details', {}, summary, ...rooms);
+  details.id = 'other-rooms';
+  details.open = othersOpen ?? isOpen;
+  // The click comes before the line opens or closes
+  summary.addEventListener('click', () => { othersOpen = !details.open; });
+  return details;
+}
+
+function showSearchResult(text) {
+  // Setting the same text again could make a screen reader repeat it
+  if (byId('search-result').textContent !== text) byId('search-result').textContent = text;
 }
 
 // New buttons replace the old ones, so remember what had the focus, not the button itself (A66)
 function focusPlace() {
   const active = document.activeElement;
   if (!byId('rooms').contains(active)) return null;
+  if (active.parentElement.id === 'other-rooms') return { isOthers: true };
   return { roomId: active.closest('.room')?.dataset.id, isEarlier: active.tagName === 'SUMMARY', ...active.dataset };
 }
 
-function focusOn({ roomId, isEarlier, startAt, endAt }) {
+function focusOn({ roomId, isEarlier, isOthers, startAt, endAt }) {
+  const others = byId('other-rooms');
   const room = [...byId('rooms').querySelectorAll('.room')].find(({ dataset }) => dataset.id === roomId);
   const buttons = [...(room?.querySelectorAll('.free-time') ?? [])];
   // A free time that is running now gets a later start, so its end counts too
   const same = isEarlier
     ? room?.querySelector('summary')
     : buttons.find(({ dataset }) => dataset.startAt === startAt) ?? buttons.find(({ dataset }) => dataset.endAt === endAt);
-  const target = room ? same ?? room.querySelector('h3') : byId('rooms').querySelector('.message button');
+  // A room inside the folded line can't have the focus
+  const isFolded = isOthers || (room && others && !others.open && others.contains(room));
+  const target = isFolded ? others?.querySelector('summary') : room ? same ?? room.querySelector('h3') : byId('rooms').querySelector('.message button');
   target?.focus({ preventScroll: true });
 }
 
@@ -155,27 +203,77 @@ byId('booking').addEventListener('close', () => {
   if (bookingFrom && !byId('rooms').contains(document.activeElement)) focusOn(bookingFrom);
 });
 
-// Returns the picked { time, at }, or undefined for "Now" and "Any time"
-function renderFreeAt(schedule) {
+// "choice" is the picked { time, at }; "search" is empty when nothing was chosen (A73)
+function renderSearch(schedule) {
   const choices = timeChoices(schedule, rules.stepMinutes, Date.now());
   const labels = [schedule.date === today ? 'Now' : 'Any time', ...choices.map(({ time }) => time)];
-  const select = byId('free-at');
-  // New options would close the list while someone is picking from it
-  if (labels.join() !== [...select.options].map((option) => option.text).join()) {
-    select.replaceChildren(...labels.map((text) => el('option', { text })));
-    select.options[0].value = '';
-  }
+  fillChoices(byId('free-at'), labels, ['', ...choices.map(({ time }) => time)]);
   // A time that has passed today becomes "Now", but still counts on other days
   const choice = choices.find(({ time }) => time === pickedTime);
-  select.value = choice?.time ?? '';
-  byId('free-at-bar').hidden = choices.length === 0;
-  return choice;
+  byId('free-at').value = choice?.time ?? '';
+
+  const lengths = steps(rules.stepMinutes, rules.maxMinutes, rules.stepMinutes);
+  fillChoices(byId('search-length'), ['Any length', ...lengths.map(shortDuration)], ['', ...lengths]);
+  byId('search-length').value = pickedLength ?? '';
+
+  const counts = steps(1, Math.max(0, ...schedule.rooms.map(({ capacity }) => capacity)), 1);
+  // The biggest room may be gone since the number was chosen
+  if (!counts.includes(pickedPeople)) pickedPeople = null;
+  fillChoices(byId('search-people'), ['Any', ...counts], ['', ...counts]);
+  byId('search-people').value = pickedPeople ?? '';
+
+  byId('search-bar').hidden = choices.length === 0;
+  const isSearching = choices.length > 0 && Boolean(choice || pickedLength || pickedPeople);
+  byId('clear-search').hidden = !isSearching;
+  if (!isSearching) return { choice };
+  const isNow = !choice && schedule.date === today;
+  const from = isNow ? runningStep(schedule, rules.stepMinutes, Date.now()) : choice?.time ?? null;
+  return { choice, search: { from, isNow, length: pickedLength, people: pickedPeople } };
 }
 
-byId('free-at').addEventListener('change', ({ target }) => {
-  pickedTime = target.value;
+const steps = (first, last, step) =>
+  Array.from({ length: Math.floor((last - first) / step) + 1 }, (_, index) => first + index * step);
+
+function fillChoices(select, labels, values) {
+  // New options would close the list while someone is picking from it
+  if (labels.join() === [...select.options].map((option) => option.text).join()) return;
+  select.replaceChildren(...labels.map((text, index) => {
+    const option = el('option', { text });
+    option.value = values[index];
+    return option;
+  }));
+}
+
+function searchAgain() {
+  othersOpen = undefined;
   // While another day is loading, the old rooms must not come back
   if (latest?.date === shown) render();
+}
+
+function clearSearch() {
+  pickedTime = '';
+  pickedLength = pickedPeople = null;
+  forgetPeople();
+  searchAgain();
+}
+
+byId('clear-search').addEventListener('click', () => {
+  clearSearch();
+  // The button is hidden now, so it can't keep the focus
+  byId('free-at').focus();
+});
+byId('free-at').addEventListener('change', ({ target }) => {
+  pickedTime = target.value;
+  searchAgain();
+});
+byId('search-length').addEventListener('change', ({ target }) => {
+  pickedLength = Number(target.value) || null;
+  searchAgain();
+});
+byId('search-people').addEventListener('change', ({ target }) => {
+  pickedPeople = Number(target.value) || null;
+  forgetPeople();
+  searchAgain();
 });
 
 const openDay = (date) => document.dispatchEvent(new CustomEvent('day-picked', { detail: date }));
@@ -241,17 +339,17 @@ function renderHours(hours) {
   byId('hours').replaceChildren(...labels);
 }
 
-function renderRoom(room, schedule) {
+function renderRoom(room, schedule, result) {
   const info = roomInfo.content.find((r) => r.id === room.id);
   const seats = plural(room.capacity, 'seat');
-  const status = schedule.isOver ? null : roomStatus(room, schedule);
+  const status = schedule.isOver ? null : roomStatus(room, schedule, result);
   const times = [
     ...room.freeTimes.map((time) => ({ ...time, free: true })),
     ...room.bookings,
   ].sort((a, b) => a.startAt.localeCompare(b.startAt));
   // On a past day every booking has ended, so there they stay open
   const earlier = schedule.date === today ? room.bookings.filter(hasEnded) : [];
-  const rows = times.filter((time) => !earlier.includes(time)).map((time) => renderTime(time, room, schedule.choice));
+  const rows = times.filter((time) => !earlier.includes(time)).map((time) => renderTime(time, room, schedule.search, result));
 
   const name = el('h3', { text: room.name });
   name.tabIndex = -1;
@@ -294,11 +392,12 @@ function renderStrip(times, schedule) {
   return strip;
 }
 
-function renderTime(time, room, choice) {
+function renderTime(time, room, search, result) {
   const range = timeRange(time);
   if (time.free) {
-    const from = choice && includes(time, choice.at) ? choice.time : undefined;
-    const button = el('button', { className: 'free-time', onClick: () => startBooking(room, time, from) },
+    const start = result?.from ?? search?.from;
+    const from = start && contains(time, minutes(start)) ? start : undefined;
+    const button = el('button', { className: 'free-time', onClick: () => startBooking(room, time, from, search) },
       el('span', { text: range }), el('span', { text: 'Free' }),
       el('span', { className: 'book', text: from ? `Book ${from}` : 'Book' }));
     button.setAttribute('aria-label', bookLabel(room.name, range, from));
@@ -311,14 +410,18 @@ function renderTime(time, room, choice) {
     el('span', { className: 'what', text: time.purpose }, el('span', { className: 'who', text: who })));
 }
 
-function startBooking(room, time, from) {
+function startBooking(room, time, from, search) {
   const reload = () => document.dispatchEvent(new CustomEvent('bookings-changed'));
   bookingFrom = { roomId: String(room.id), startAt: time.startAt, endAt: time.endAt };
   openBookingForm({
     room, time, from, rules,
+    length: search?.length,
+    people: search?.people,
     onRefused: reload,
     onBooked: (booking) => {
       showNotice(`Booked: ${room.name}, ${timeRange(booking)}`, 'is-free');
+      // Otherwise the page could say "No room fits" right after a booking (A73)
+      clearSearch();
       focusOn({ roomId: String(room.id) });
       reload();
     },
@@ -326,12 +429,14 @@ function startBooking(room, time, from) {
 }
 
 // What people ask first: can I use this room right now, or at the time I picked?
-function roomStatus(room, schedule) {
-  const { choice } = schedule;
-  if (choice) {
-    return roomGroup(room, choice.at) === FREE
-      ? { text: `Free at ${choice.time}`, free: true }
-      : { text: `Busy at ${choice.time}` };
+function roomStatus(room, schedule, result) {
+  if (result && !result.fits) return { text: result.reason };
+  const { search } = schedule;
+  if (search?.length) {
+    return { text: `Free ${result.from}–${clock(minutes(result.from) + search.length)}`, free: true };
+  }
+  if (search && !search.isNow) {
+    return { text: search.from ? `Free at ${search.from}` : `Free from ${result.from}`, free: true };
   }
   if (schedule.date !== today) return null;
   const now = Date.now();

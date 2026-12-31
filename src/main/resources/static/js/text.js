@@ -11,6 +11,12 @@ export function durationText(minutes) {
   return `${minutes} minutes`;
 }
 
+// For the narrow "For" list: 30 -> "30m", 90 -> "1h 30m"
+export function shortDuration(minutes) {
+  const hours = Math.floor(minutes / 60);
+  return [hours && `${hours}h`, minutes % 60 && `${minutes % 60}m`].filter(Boolean).join(' ');
+}
+
 // For screen readers: every free time says which room it books (A68)
 export function bookLabel(roomName, range, from) {
   if (from) {
