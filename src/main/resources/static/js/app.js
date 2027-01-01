@@ -93,7 +93,7 @@ byId('login-form').addEventListener('submit', async (event) => {
 
 byId('email').addEventListener('input', ({ target }) => showFieldError(target));
 document.addEventListener('login-ended', (event) => openLogin(event.detail));
-document.addEventListener('bookings-changed', reload);
+document.addEventListener('bookings-changed', ({ detail }) => (detail?.keepOrder ? reloadInPlace() : reload()));
 document.addEventListener('day-picked', ({ detail }) => run(() => showDay(detail), refresh));
 window.addEventListener('hashchange', openPage);
 byId('log-out').addEventListener('click', () => {

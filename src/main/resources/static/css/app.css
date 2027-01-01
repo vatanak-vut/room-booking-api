@@ -32,8 +32,9 @@
   --tabs-height: 4rem;
 }
 
-/* Keeps a focused button from hiding behind the bottom bar */
+/* Keeps a focused button or a room from hiding behind the header or bottom bar */
 html {
+  scroll-padding-top: 9.75rem;
   scroll-padding-bottom: calc(var(--tabs-height) + 1rem);
 }
 

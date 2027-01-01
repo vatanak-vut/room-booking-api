@@ -2,7 +2,7 @@ import { request, requestOnce } from './api.js';
 import { forgetPeople, openBookingForm } from './booking-form.js';
 import { byId, el, showNotice } from './dom.js';
 import { runningStep, timeChoices } from './free-at.js';
-import { sortRooms } from './room-order.js';
+import { keepPlaces, sortRooms } from './room-order.js';
 import { checkRoom, contains, matchingTimes } from './room-search.js';
 import { bookLabel, plural, shortDuration } from './text.js';
 import { clock, clockTime, formatDate, minutes, offsetOf, timeRange } from './time.js';
@@ -87,10 +87,7 @@ export function keepOldRooms() {
 function inOrder({ date, rooms }, choice, keepOrder) {
   const at = choice?.at ?? (date === today ? Date.now() : null);
   const sorted = at === null ? [...rooms] : sortRooms(rooms, at);
-  if (keepOrder) {
-    const place = ({ id }) => (roomOrder.includes(id) ? roomOrder.indexOf(id) : roomOrder.length);
-    return sorted.sort((a, b) => place(a) - place(b));
-  }
+  if (keepOrder) return keepPlaces(sorted, roomOrder);
   roomOrder = sorted.map((room) => room.id);
   return sorted;
 }
@@ -246,18 +243,18 @@ function fillChoices(select, labels, values) {
   }));
 }
 
-function searchAgain() {
+function searchAgain(keepOrder) {
   othersOpen = undefined;
   openedOthers.clear();
   // While another day is loading, the old rooms must not come back
-  if (latest?.date === shown) render();
+  if (latest?.date === shown) render(keepOrder);
 }
 
-function clearSearch() {
+function clearSearch({ keepOrder = false } = {}) {
   pickedTime = '';
   pickedLength = pickedPeople = null;
   forgetPeople();
-  searchAgain();
+  searchAgain(keepOrder);
 }
 
 byId('clear-search').addEventListener('click', () => {
@@ -423,19 +420,21 @@ function renderTime(time, room, search, result) {
 }
 
 function startBooking(room, time, from, search) {
-  const reload = () => document.dispatchEvent(new CustomEvent('bookings-changed'));
+  const reload = (options) => document.dispatchEvent(new CustomEvent('bookings-changed', { detail: options }));
   bookingFrom = { roomId: String(room.id), startAt: time.startAt, endAt: time.endAt };
   openBookingForm({
     room, time, from, rules,
     length: search?.length,
     people: search?.people,
-    onRefused: reload,
+    onRefused: () => reload(),
     onBooked: (booking) => {
       showNotice(`Booked: ${room.name}, ${timeRange(booking)}`, 'is-free');
       // Otherwise the page could say "No room fits" right after a booking (A73)
-      clearSearch();
+      clearSearch({ keepOrder: true });
       focusOn({ roomId: String(room.id) });
-      reload();
+      // Without the search, the room can be at another height
+      document.activeElement.closest('.room')?.scrollIntoView({ block: 'nearest' });
+      reload({ keepOrder: true });
     },
   });
 }

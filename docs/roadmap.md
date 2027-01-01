@@ -89,6 +89,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Edit form says why a booking can't be longer (A70)
 - [x] Time just taken: the user picks the new start, not the form (A67)
 - [x] Search results: show only the matching times, fold the others (A73)
+- [x] After a booking, the booked room stays on the screen (A64)
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
 - [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat
 - [ ] Tell the group: book only through the system from now on

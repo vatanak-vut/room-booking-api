@@ -23,4 +23,10 @@ export function sortRooms(rooms, at) {
   });
 }
 
+// Rooms must not move while someone looks at them; new rooms go last
+export function keepPlaces(rooms, oldOrder) {
+  const place = ({ id }) => (oldOrder.includes(id) ? oldOrder.indexOf(id) : oldOrder.length);
+  return [...rooms].sort((a, b) => place(a) - place(b));
+}
+
 const nextStart = (room, at) => Math.min(...room.freeTimes.map((time) => Date.parse(time.startAt)).filter((start) => start > at));
