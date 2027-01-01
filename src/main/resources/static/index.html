@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Only our own files may run, because the login token is kept in this browser -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'self'">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1d1f" media="(prefers-color-scheme: dark)">
   <title>Room booking</title>
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/img/icon.png">
@@ -35,8 +36,8 @@
   <header class="top">
     <div class="top-inner">
       <div class="account">
-        <h1 class="for-readers">Room booking</h1>
-        <img src="/img/logo-white.svg" alt="Scholarar bot" width="36" height="36">
+        <h1>Rooms</h1>
+        <img src="/img/logo.png" alt="Scholarar bot" width="36" height="36">
         <span class="my-name"></span>
       </div>
       <nav class="day-nav" aria-label="Choose a day">
@@ -113,20 +114,24 @@
   </main>
 </div>
 
-<nav id="tabs" class="tabs" aria-label="Main">
-  <a href="#">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12v17M3 21h18M14 12v1"/></svg>
-    Rooms
-  </a>
-  <a href="#my-bookings">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4"/></svg>
-    My bookings
-  </a>
-  <a id="all-tab" href="#all-bookings" hidden>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
-    All bookings
-  </a>
-</nav>
+<div class="side">
+  <p class="brand"><img src="/img/logo.png" alt="" width="44" height="44"> Room booking</p>
+  <nav id="tabs" class="tabs" aria-label="Main">
+    <a href="#">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12v17M3 21h18M14 12v1"/></svg>
+      Rooms
+    </a>
+    <a href="#my-bookings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4"/></svg>
+      My bookings
+    </a>
+    <a id="all-tab" href="#all-bookings" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
+      All bookings
+    </a>
+  </nav>
+  <p class="me my-name"></p>
+</div>
 
 <dialog id="booking" class="sheet" aria-labelledby="booking-room">
   <form id="booking-form" novalidate>

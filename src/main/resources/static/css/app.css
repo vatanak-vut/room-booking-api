@@ -14,27 +14,56 @@
 }
 
 :root {
-  --black: #000;
-  --on-black-soft: #d0d0d0;
-  --text-soft: #595959;
-  --line: #dedede;
-  --track: #eee;
-  --border: #767676;
-  --booked: #404040;
+  color-scheme: light dark;
+  --page: #f6f7f9;
+  --surface: #fff;
+  --text: #111418;
+  --text-soft: #555b66;
+  --line: #dcdfe5;
+  --track: #e9ebef;
+  --border: #767b85;
+  --accent: #2f5bc4;
+  --accent-text: #1d4ed8;
+  --accent-soft: #e3ebfd;
+  --booked: #404550;
   --free: #2fa36b;
   --free-text: #0d5e38;
   --free-tint: #dcf3e6;
   --error: #b3261e;
-  --selected: #1d4ed8;
+  --danger: #b3261e;
+  --notice: #1f2329;
+  --notice-free: #0d5e38;
+  --on-color: #fff;
   --side: 1.25rem;
   --gutter: 0.75rem;
   --card-padding: 0.75rem;
   --tabs-height: 4rem;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #121314;
+    --surface: #1c1d1f;
+    --text: #f1f3f6;
+    --text-soft: #a9b4c4;
+    --line: #34373d;
+    --track: #2d3035;
+    --border: #7b8494;
+    --accent: #4169c0;
+    --accent-text: #94b2f7;
+    --accent-soft: #152a58;
+    --booked: #8b94a3;
+    --free-text: #86e0b3;
+    --free-tint: #15382a;
+    --error: #ff9c94;
+    --notice: #3a3e46;
+    --notice-free: #17633f;
+  }
+}
+
 /* Keeps a focused button or a room from hiding behind the header or bottom bar */
 html {
-  scroll-padding-top: 9.75rem;
+  scroll-padding-top: 10.5rem;
   scroll-padding-bottom: calc(var(--tabs-height) + 1rem);
 }
 
@@ -49,8 +78,8 @@ html {
 
 body {
   margin: 0;
-  background: #fff;
-  color: var(--black);
+  background: var(--page);
+  color: var(--text);
   font: 400 1rem/1.45 "Kantumruy Pro", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
@@ -70,12 +99,8 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--black);
+  outline: 3px solid var(--accent-text);
   outline-offset: 2px;
-}
-
-.top :focus-visible {
-  outline-color: #fff;
 }
 
 .error {
@@ -87,8 +112,8 @@ button {
   padding: 0 1.5rem;
   border: 0;
   border-radius: 0.5rem;
-  background: var(--black);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-color);
   font-weight: 600;
 }
 
@@ -134,7 +159,7 @@ input, select {
   padding: 0 0.75rem;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
-  background: #fff;
+  background: var(--surface);
 }
 
 ::placeholder {
@@ -165,11 +190,27 @@ form .field-error {
 
 /* Logo */
 
+/* White in dark mode too, because the lines are black */
+.login img, .account img, .brand img {
+  padding: 0.125rem;
+  border-radius: 22%;
+  background: #fff;
+}
+
 .login img {
   display: block;
   width: 6rem;
   height: 6rem;
   margin-bottom: 1rem;
+}
+
+/* On a phone, the page name is only read aloud */
+.account h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .account img {
@@ -184,8 +225,8 @@ form .field-error {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--black);
-  color: #fff;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
 }
 
 .top-inner, .day-tools, .refresh-problem, .search-result, .rooms {
@@ -203,7 +244,7 @@ form .field-error {
   align-items: center;
   gap: 0.75rem;
   min-height: 3rem;
-  color: var(--on-black-soft);
+  color: var(--text-soft);
   font-size: 0.875rem;
 }
 
@@ -219,7 +260,6 @@ form .field-error {
 .account .my-name {
   flex: 1;
   overflow: hidden;
-  color: #fff;
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -250,7 +290,7 @@ form .field-error {
 #day-date {
   display: block;
   min-height: 1.15rem;
-  color: var(--on-black-soft);
+  color: var(--text-soft);
   font-size: 1rem;
   font-weight: 400;
   text-decoration: underline;
@@ -276,7 +316,7 @@ form .field-error {
 
 /* The input is invisible, so its focus ring goes around the date */
 .day-title:has(:focus-visible) {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--accent-text);
 }
 
 .day-nav button:disabled {
@@ -291,7 +331,7 @@ form .field-error {
   height: 3rem;
   border: 0;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.12);
+  background: var(--track);
 }
 
 .day-nav svg, .round svg {
@@ -308,7 +348,7 @@ form .field-error {
   position: relative;
   height: 1.5rem;
   margin: 0.75rem calc(var(--gutter) + var(--card-padding) + 1px - var(--side)) 0;
-  color: var(--on-black-soft);
+  color: var(--text-soft);
   font-size: 0.75rem;
 }
 
@@ -384,6 +424,7 @@ form .field-error {
   padding: 1rem var(--card-padding);
   border: 1px solid var(--line);
   border-radius: 0.75rem;
+  background: var(--surface);
 }
 
 .placeholder {
@@ -458,7 +499,7 @@ form .field-error {
 .strip span {
   position: absolute;
   inset-block: 0;
-  border-inline: 1px solid #fff;
+  border-inline: 1px solid var(--surface);
 }
 
 .strip .is-free {
@@ -472,7 +513,7 @@ form .field-error {
 .strip .is-now {
   width: 4px;
   margin-left: -2px;
-  background: var(--black);
+  background: var(--text);
 }
 
 #other-rooms > summary {
@@ -604,6 +645,7 @@ form .field-error {
   padding: 1.25rem var(--side) 1.5rem;
   border: 0;
   border-radius: 1rem 1rem 0 0;
+  background: var(--surface);
   color: inherit;
 }
 
@@ -635,7 +677,6 @@ form .field-error {
 
 .round {
   flex: none;
-  background: var(--track);
 }
 
 .page-head {
@@ -696,7 +737,7 @@ form .field-error {
 }
 
 .primary.is-danger {
-  background: var(--error);
+  background: var(--danger);
 }
 
 .secondary {
@@ -721,27 +762,35 @@ form .field-error {
   width: 1.25rem;
   min-height: 1.25rem;
   margin: 0;
-  accent-color: var(--black);
+  accent-color: var(--accent);
 }
 
-/* Bottom bar (A74) */
+/* Menu: a bar at the bottom on a phone, a sidebar on a computer (A74) */
 
-.tabs {
+.side {
   position: fixed;
   inset: auto 0 0;
   z-index: 1;
   display: none;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.brand, .me {
+  display: none;
+}
+
+.tabs {
+  display: grid;
   grid-auto-columns: minmax(0, 14rem);
   grid-auto-flow: column;
   justify-content: center;
   height: var(--tabs-height);
-  border-top: 1px solid var(--line);
-  background: #fff;
 }
 
 /* Not on the login page */
-#day-view:not([hidden]) ~ .tabs, #my-view:not([hidden]) ~ .tabs, #all-view:not([hidden]) ~ .tabs {
-  display: grid;
+#day-view:not([hidden]) ~ .side, #my-view:not([hidden]) ~ .side, #all-view:not([hidden]) ~ .side {
+  display: block;
 }
 
 #day-view, #my-view, #all-view {
@@ -771,7 +820,7 @@ form .field-error {
 }
 
 .tabs [aria-current="page"] {
-  color: var(--selected);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -784,13 +833,13 @@ form .field-error {
   padding: 0.75rem 1.25rem;
   transform: translateX(-50%);
   border-radius: 0.5rem;
-  background: var(--black);
-  color: #fff;
+  background: var(--notice);
+  color: var(--on-color);
   font-weight: 600;
 }
 
 .notice.is-free {
-  background: var(--free-text);
+  background: var(--notice-free);
 }
 
 .notice:empty {
@@ -801,5 +850,154 @@ form .field-error {
   .sheet {
     margin: auto;
     border-radius: 1rem;
+  }
+}
+
+/* Computers: the sidebar on the left, and wider cards */
+@media (min-width: 64rem) {
+  :root {
+    --side: 2rem;
+    --gutter: 2rem;
+    --card-padding: 1.25rem;
+    --side-width: 16rem;
+  }
+
+  html {
+    scroll-padding-top: 9rem;
+    scroll-padding-bottom: 1rem;
+  }
+
+  #day-view, #my-view, #all-view {
+    margin-left: var(--side-width);
+    padding-bottom: 2rem;
+  }
+
+  .top-inner, .day-tools, .refresh-problem, .search-result, .rooms {
+    max-width: 64rem;
+  }
+
+  .side {
+    inset: 0 auto 0 0;
+    width: var(--side-width);
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  #day-view:not([hidden]) ~ .side, #my-view:not([hidden]) ~ .side, #all-view:not([hidden]) ~ .side {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand, .me {
+    display: block;
+    padding: 1.25rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.125rem;
+  }
+
+  .brand img {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .me {
+    border-top: 1px solid var(--line);
+  }
+
+  .tabs {
+    flex: 1;
+    grid-auto-columns: auto;
+    grid-auto-flow: row;
+    justify-content: stretch;
+    align-content: start;
+    gap: 0.25rem;
+    height: auto;
+    padding: 1rem 0.75rem;
+  }
+
+  .tabs a {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .tabs a:hover {
+    background: var(--track);
+  }
+
+  .tabs a[aria-current="page"] {
+    background: var(--accent-soft);
+  }
+
+  /* One row: the page name, then the day */
+  #day-view .top-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding-top: 1.25rem;
+  }
+
+  .account h1 {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: var(--text);
+  }
+
+  .account h1, .page-head h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+
+  .account img, .account .my-name {
+    display: none;
+  }
+
+  .day-nav {
+    width: 23rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+  }
+
+  .day-nav button {
+    background: none;
+  }
+
+  .day-nav h2 {
+    font-size: 1.125rem;
+  }
+
+  #day-date {
+    display: inline;
+    margin-left: 0.25rem;
+  }
+
+  .hours {
+    grid-column: 1 / -1;
+  }
+
+  .page-head {
+    min-height: 5.25rem;
+    padding-block: 1.25rem;
+  }
+
+  /* In the middle of the page, not of the whole window */
+  .notice {
+    bottom: 1.5rem;
+    left: calc(50% + var(--side-width) / 2);
   }
 }
