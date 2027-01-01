@@ -707,6 +707,36 @@ form .field-error {
   font-size: 1.625rem;
 }
 
+.booked-times {
+  margin-bottom: 1.25rem;
+}
+
+.booked-times h3 {
+  margin-bottom: 0.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Half a row shows at the end, so people see that it scrolls */
+.booked-times ul {
+  max-height: 7.5rem;
+  padding: 0.25rem 0.75rem;
+  overflow-y: auto;
+  border-radius: 0.5rem;
+  background: var(--track);
+  list-style: none;
+}
+
+.booked-times li {
+  display: grid;
+  grid-template-columns: 7.25rem 1fr;
+  padding-block: 0.25rem;
+}
+
+.booker {
+  overflow-wrap: anywhere;
+}
+
 .pair {
   display: grid;
   grid-template-columns: 1fr 1fr;

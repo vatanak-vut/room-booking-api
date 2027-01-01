@@ -4,7 +4,7 @@ import { byId, el, showNotice } from './dom.js';
 import { runningStep, timeChoices } from './free-at.js';
 import { keepPlaces, sortRooms } from './room-order.js';
 import { checkRoom, contains, enoughSeatsFirst, matchingTimes } from './room-search.js';
-import { bookLabel, plural, shortDuration } from './text.js';
+import { bookerText, bookLabel, plural, shortDuration } from './text.js';
 import { clock, clockTime, formatDate, minutes, offsetOf, timeRange } from './time.js';
 
 const DAY_CONTROLS = ['previous-day', 'pick-day', 'next-day']; // off until the first schedule is here
@@ -413,10 +413,9 @@ function renderTime(time, room, search, result) {
     Object.assign(button.dataset, { startAt: time.startAt, endAt: time.endAt });
     return el('li', {}, button);
   }
-  const who = time.bookedFor ? `${time.bookedBy.fullName}, for ${time.bookedFor}` : time.bookedBy.fullName;
   return el('li', {},
     el('span', { text: range }),
-    el('span', { className: 'what', text: time.purpose }, el('span', { className: 'who', text: who })));
+    el('span', { className: 'what', text: time.purpose }, el('span', { className: 'who', text: bookerText(time) })));
 }
 
 function startBooking(room, time, from, search) {

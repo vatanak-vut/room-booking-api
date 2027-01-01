@@ -3,6 +3,7 @@ import { request, requestOnce } from './api.js';
 import { dayCards } from './booking-list.js';
 import { cancelButton } from './cancel-booking.js';
 import { byId, el } from './dom.js';
+import { bookerText } from './text.js';
 import { timeRange } from './time.js';
 
 const DAY_MS = 24 * 60 * 60_000;
@@ -46,11 +47,10 @@ function render(bookings, me, daysAhead) {
 }
 
 function renderBooking(booking, me) {
-  const who = booking.bookedFor ? `${booking.bookedBy.fullName}, for ${booking.bookedFor}` : booking.bookedBy.fullName;
   return el('li', { className: 'my-booking' },
     el('div', {},
       el('p', { className: 'when', text: `${timeRange(booking)}  ${booking.room.name}` }),
       el('p', { className: 'why', text: booking.purpose }),
-      el('p', { className: 'why', text: who })),
+      el('p', { className: 'why', text: bookerText(booking) })),
     cancelButton(booking, needsReason(booking, me)));
 }

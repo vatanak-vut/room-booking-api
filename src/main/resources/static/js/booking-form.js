@@ -1,8 +1,9 @@
 import { request } from './api.js';
+import { bookedTimes } from './booked-times.js';
 import { byId, el, showFieldError } from './dom.js';
 import { bookedFrom, freeTimesWith } from './edit-times.js';
 import { timeStillFree } from './taken-time.js';
-import { durationText, plural } from './text.js';
+import { bookerText, durationText, plural } from './text.js';
 import { clock, clockTime, dateOf, formatDate, minutes, offsetOf, timeRange } from './time.js';
 
 const USUAL_MINUTES = 60;
@@ -69,9 +70,20 @@ function showTimes(from, length) {
     plural(room.capacity, 'seat'),
     `up to ${durationText(rules.maxMinutes)}`,
   ].filter(Boolean).join(' · ');
+  showBookedTimes();
   if (time) fillStartTimes(from, length);
   updateBookButton();
   showLongerHint();
+}
+
+// Who has the room around this time (A76)
+function showBookedTimes() {
+  const { room, booking } = current;
+  const times = bookedTimes(room, { bookingId: booking?.id, now: Date.now() });
+  byId('booked-times').hidden = times.length === 0;
+  byId('booked-list').replaceChildren(...times.map((time) => el('li', {},
+    el('span', { text: timeRange(time) }),
+    el('span', { className: 'booker', text: bookerText(time) }))));
 }
 
 function fillStartTimes(from, length) {

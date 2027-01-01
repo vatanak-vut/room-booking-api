@@ -24,3 +24,6 @@ export function bookLabel(roomName, range, from) {
   }
   return `Book ${roomName}, ${range}`;
 }
+
+// "Dara", or "Dara, for Marketing"
+export const bookerText = ({ bookedBy, bookedFor }) => (bookedFor ? `${bookedBy.fullName}, for ${bookedFor}` : bookedBy.fullName);
