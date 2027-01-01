@@ -548,17 +548,30 @@ form .field-error {
 .times .free-time {
   grid-template-columns: 7.25rem 1fr auto;
   width: 100%;
+  padding-right: 0.375rem;
   border: 0;
-  border-radius: 0.375rem;
+  border-radius: 0.5rem;
   background: var(--free-tint);
   color: var(--free-text);
   font-weight: 600;
   text-align: left;
 }
 
+/* Looks like a button, but the whole row can be tapped */
 .free-time .book {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.375rem;
+  background: var(--accent);
+  color: var(--on-color);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+/* Phones keep the hover look after a tap, so only for a mouse */
+@media (hover: hover) {
+  .free-time:hover .book {
+    filter: brightness(0.88);
+  }
 }
 
 .times .what {

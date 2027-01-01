@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: the new look (A68, A74) and the All bookings page for admins (A75).
-- Next: try both on a real phone, then the demo.
+- Done: the new look (A68, A74), the All bookings page for admins (A75), and a clear Book button (A68).
+- Next: show booked times and names in the booking form, try it all with 5 accounts and a real phone, then the demo.
 - Open question: how admins manage rooms and users, and which server the app will run on.
 
 ## ✅ Phase 0 — Design
@@ -95,6 +95,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] End my running booking early, so others can use the room (A19, A48)
 - [x] New look: light and dark, blue buttons, and a sidebar on computers (A68, A74)
 - [x] All bookings page, where admins can cancel any booking with a reason (A75)
+- [x] A solid blue Book button on every free time, so people see where to tap (A68)
+- [ ] Booking form shows the room's booked times and who booked them
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
 - [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat
 - [ ] Tell the group: book only through the system from now on
