@@ -1,6 +1,7 @@
 import { request } from './api.js';
 import { byId, el, showFieldError } from './dom.js';
 import { bookedFrom, freeTimesWith } from './edit-times.js';
+import { timeStillFree } from './taken-time.js';
 import { durationText, plural } from './text.js';
 import { clock, clockTime, dateOf, formatDate, minutes, offsetOf, timeRange } from './time.js';
 
@@ -56,27 +57,52 @@ export function forgetPeople() {
 
 const closeBookingForm = () => byId('booking').close();
 
+// No "from" means the user must choose the start (A67)
 function showTimes(from, length) {
   const { room, time, rules } = current;
   const form = byId('booking-form');
-  form.from.disabled = form.to.disabled = !time;
-  updateBookButton();
-  showLongerHint();
+  form.from.disabled = !time;
+  form.to.disabled = !time || from === undefined;
   byId('booking-limits').textContent = [
     time && `Free ${timeRange(time)}`,
     plural(room.capacity, 'seat'),
     `up to ${durationText(rules.maxMinutes)}`,
   ].filter(Boolean).join(' · ');
-  if (!time) return;
+  if (time) fillStartTimes(from, length);
+  updateBookButton();
+  showLongerHint();
+}
 
+function fillStartTimes(from, length) {
+  const { time, rules } = current;
+  const form = byId('booking-form');
   fillTimes(form.from, minutesOf(time.startAt), minutesOf(time.endAt) - rules.stepMinutes);
-  form.from.value = from;
-  fillEndTimes(length);
+  if (from !== undefined) {
+    form.from.value = from;
+    fillEndTimes(length);
+    return;
+  }
+  const choose = el('option', { text: 'Choose a time' });
+  choose.value = '';
+  form.from.prepend(choose);
+  form.from.value = '';
+  form.to.replaceChildren();
+  form.dataset.length = length;
+}
+
+function pickStart() {
+  const form = byId('booking-form');
+  form.from.querySelector('[value=""]')?.remove();
+  form.to.disabled = false;
+  fillEndTimes(Number(form.dataset.length));
+  updateBookButton();
+  showError();
 }
 
 // Off while sending, so a double tap can't book twice
 function updateBookButton() {
-  byId('booking-form').querySelector('[type=submit]').disabled = sending || !current.time;
+  const form = byId('booking-form');
+  form.querySelector('[type=submit]').disabled = sending || !current.time || !form.from.value;
 }
 
 // Only ends that fit both the free time and the longest booking
@@ -201,9 +227,8 @@ async function moveToFreeTime(opened) {
   const length = form.to.value - from;
   const day = schedule.rooms.find(({ id }) => id === room.id);
   const freeTimes = day ? freeTimesWith(day, booking?.id) : [];
-  const left = freeTimes.filter((free) => free.startAt < time.endAt && free.endAt > time.startAt);
-  const later = left.find((free) => minutesOf(free.endAt) > from);
-  opened.time = later ?? left.at(-1) ?? null;
+  const { time: stillFree, keepsStart } = timeStillFree(freeTimes, time, from);
+  opened.time = stillFree;
   opened.room = day ?? room; // the new booking is in this list
 
   if (!opened.time) {
@@ -211,15 +236,19 @@ async function moveToFreeTime(opened) {
     showError('This time was just taken. Choose another time or room.');
     return;
   }
-  const start = minutesOf(opened.time.startAt);
-  // In an earlier free time, stay as close as possible to the chosen start
-  showTimes(Math.max(start, later ? from : minutesOf(opened.time.endAt) - length), length);
+  if (!keepsStart) {
+    showTimes(undefined, length);
+    showError(`This time was just taken. ${timeRange(opened.time)} is still free. Choose a start time.`);
+    form.from.focus();
+    return;
+  }
+  showTimes(from, length);
   showError(`This time was just taken. ${clock(form.from.value)}–${clock(form.to.value)} is still free.`);
 }
 
 byId('booking-form').addEventListener('submit', book);
 byId('booking-close').addEventListener('click', closeBookingForm);
-byId('booking-form').from.addEventListener('change', (event) => fillEndTimes(Number(event.target.form.dataset.length)));
+byId('booking-form').from.addEventListener('change', pickStart);
 byId('booking-form').to.addEventListener('change', ({ target }) => {
   target.form.dataset.length = target.value - target.form.from.value;
 });

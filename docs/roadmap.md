@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: the edit form says which booking stops a longer time (A70).
-- Next: two more fixes from the UX review (A67, A73), then the demo.
+- Done: when a start was just taken, the user picks the new one (A67).
+- Next: one more fix from the UX review, search results (A73), then the demo.
 - Open question: how admins manage rooms and users, and which server the app will run on.
 
 ## ✅ Phase 0 — Design
@@ -87,7 +87,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Bottom bar and cards: switch between Rooms and My bookings with a thumb (A74)
 - [x] 15-minute steps instead of 30, for short scrums (A4)
 - [x] Edit form says why a booking can't be longer (A70)
-- [ ] Time just taken: the user picks the new start, not the form (A67)
+- [x] Time just taken: the user picks the new start, not the form (A67)
 - [ ] Search results: show only the matching times, fold the others (A73)
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
 - [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat
