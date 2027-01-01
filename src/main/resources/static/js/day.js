@@ -3,7 +3,7 @@ import { forgetPeople, openBookingForm } from './booking-form.js';
 import { byId, el, showNotice } from './dom.js';
 import { runningStep, timeChoices } from './free-at.js';
 import { sortRooms } from './room-order.js';
-import { checkRoom, contains } from './room-search.js';
+import { checkRoom, contains, matchingTimes } from './room-search.js';
 import { bookLabel, plural, shortDuration } from './text.js';
 import { clock, clockTime, formatDate, minutes, offsetOf, timeRange } from './time.js';
 
@@ -25,6 +25,7 @@ let pickedPeople = null;
 let fittingRooms = new Map(); // room id -> is it in the group that fits (A73)
 let othersOpen; // empty until someone taps the folded line
 const openedRooms = new Set(); // rooms whose earlier bookings are open, so a refresh doesn't close them
+const openedOthers = new Set(); // the same for "Other times" in a search
 
 // No date means today
 export async function showDay(date, { keepOrder = false } = {}) {
@@ -107,6 +108,7 @@ export function forgetDay() {
   othersOpen = undefined;
   fittingRooms.clear();
   openedRooms.clear();
+  openedOthers.clear();
   showSearchResult('');
   byId('search-bar').hidden = byId('clear-search').hidden = true;
   byId('go-today').hidden = true;
@@ -181,15 +183,15 @@ function focusPlace() {
   const active = document.activeElement;
   if (!byId('rooms').contains(active)) return null;
   if (active.parentElement.id === 'other-rooms') return { isOthers: true };
-  return { roomId: active.closest('.room')?.dataset.id, isEarlier: active.tagName === 'SUMMARY', ...active.dataset };
+  return { roomId: active.closest('.room')?.dataset.id, isFoldLine: active.tagName === 'SUMMARY', ...active.dataset };
 }
 
-function focusOn({ roomId, isEarlier, isOthers, startAt, endAt }) {
+function focusOn({ roomId, isFoldLine, isOthers, startAt, endAt }) {
   const others = byId('other-rooms');
   const room = [...byId('rooms').querySelectorAll('.room')].find(({ dataset }) => dataset.id === roomId);
   const buttons = [...(room?.querySelectorAll('.free-time') ?? [])];
   // A free time that is running now gets a later start, so its end counts too
-  const same = isEarlier
+  const same = isFoldLine
     ? room?.querySelector('summary')
     : buttons.find(({ dataset }) => dataset.startAt === startAt) ?? buttons.find(({ dataset }) => dataset.endAt === endAt);
   // A room inside the folded line can't have the focus
@@ -246,6 +248,7 @@ function fillChoices(select, labels, values) {
 
 function searchAgain() {
   othersOpen = undefined;
+  openedOthers.clear();
   // While another day is loading, the old rooms must not come back
   if (latest?.date === shown) render();
 }
@@ -347,9 +350,18 @@ function renderRoom(room, schedule, result) {
     ...room.freeTimes.map((time) => ({ ...time, free: true })),
     ...room.bookings,
   ].sort((a, b) => a.startAt.localeCompare(b.startAt));
+  const matching = result?.fits && matchingTimes(room, schedule.search).map(({ startAt }) => startAt);
   // On a past day every booking has ended, so there they stay open
-  const earlier = schedule.date === today ? room.bookings.filter(hasEnded) : [];
-  const rows = times.filter((time) => !earlier.includes(time)).map((time) => renderTime(time, room, schedule.search, result));
+  const isFolded = matching
+    ? (time) => !(time.free && matching.includes(time.startAt))
+    : (time) => schedule.date === today && !time.free && hasEnded(time);
+  const show = (time) => renderTime(time, room, schedule.search, result);
+  const rows = times.filter((time) => !isFolded(time)).map(show);
+  const folded = times.filter(isFolded).map(show);
+  const fold = folded.length > 0 && (matching
+    ? renderFold('Other times', folded, room, openedOthers)
+    : renderFold(plural(folded.length, 'earlier booking'), folded, room, openedRooms));
+  const list = rows.length > 0 && el('ul', { className: 'times' }, ...rows);
 
   const name = el('h3', { text: room.name });
   name.tabIndex = -1;
@@ -359,19 +371,19 @@ function renderRoom(room, schedule, result) {
       status && el('span', { className: status.free ? 'status is-free' : 'status', text: status.text })),
     el('p', { className: 'room-info', text: info?.location ? `${seats}, ${info.location}` : seats }),
     renderStrip(times, schedule),
-    earlier.length > 0 && renderEarlier(earlier, room),
-    rows.length > 0 && el('ul', { className: 'times' }, ...rows));
+    // Matching times come before the others, but earlier bookings come before what is left
+    ...(matching ? [list, fold] : [fold, list]));
   section.dataset.id = room.id;
   return section;
 }
 
-function renderEarlier(bookings, room) {
-  const text = plural(bookings.length, 'earlier booking');
-  const details = el('details', { className: 'earlier' },
+// "opened" keeps the ids of the rooms where this line is open
+function renderFold(text, rows, room, opened) {
+  const details = el('details', { className: 'folded-times' },
     el('summary', { text }),
-    el('ul', { className: 'times' }, ...bookings.map((booking) => renderTime(booking, room))));
-  details.open = openedRooms.has(room.id);
-  details.addEventListener('toggle', () => (details.open ? openedRooms.add(room.id) : openedRooms.delete(room.id)));
+    el('ul', { className: 'times' }, ...rows));
+  details.open = opened.has(room.id);
+  details.addEventListener('toggle', () => (details.open ? opened.add(room.id) : opened.delete(room.id)));
   return details;
 }
 

@@ -25,3 +25,9 @@ export function checkRoom(room, { from, isNow, length, people }) {
   if (start + (length ?? 0) > endOf(free)) return refused(`Free only until ${clockTime(free.endAt)}`);
   return { fits: true, from };
 }
+
+// The free times that answer the search, in a room that fits (A73)
+export function matchingTimes(room, { from, length }) {
+  return room.freeTimes.filter((free) =>
+    (from ? contains(free, minutes(from)) : endOf(free) - startOf(free) >= (length ?? 0)));
+}

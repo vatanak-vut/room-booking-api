@@ -476,7 +476,7 @@ form .field-error {
   cursor: pointer;
 }
 
-.earlier summary {
+.folded-times summary {
   min-height: 2.75rem;
   padding: 0.625rem 0.75rem;
   color: var(--text-soft);
