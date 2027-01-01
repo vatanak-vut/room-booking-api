@@ -131,9 +131,10 @@
       </div>
       <div>
         <label for="to">To</label>
-        <select id="to" name="to"></select>
+        <select id="to" name="to" aria-describedby="longer-hint"></select>
       </div>
     </div>
+    <p id="longer-hint" class="field-hint" hidden></p>
     <label for="purpose">What is it for?</label>
     <input id="purpose" name="purpose" maxlength="255" autocomplete="off" aria-describedby="purpose-error">
     <p id="purpose-error" class="error field-error" hidden></p>

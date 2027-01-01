@@ -1,6 +1,6 @@
 import { request } from './api.js';
 import { byId, el, showFieldError } from './dom.js';
-import { freeTimesWith } from './edit-times.js';
+import { bookedFrom, freeTimesWith } from './edit-times.js';
 import { durationText, plural } from './text.js';
 import { clock, clockTime, dateOf, formatDate, minutes, offsetOf, timeRange } from './time.js';
 
@@ -61,6 +61,7 @@ function showTimes(from, length) {
   const form = byId('booking-form');
   form.from.disabled = form.to.disabled = !time;
   updateBookButton();
+  showLongerHint();
   byId('booking-limits').textContent = [
     time && `Free ${timeRange(time)}`,
     plural(room.capacity, 'seat'),
@@ -87,6 +88,18 @@ function fillEndTimes(length) {
   fillTimes(form.to, start + rules.stepMinutes, last);
   form.to.value = Math.min(start + length, last);
   form.dataset.length = form.to.value - start;
+  showLongerHint();
+}
+
+// Says why an edit can't be longer (A70)
+function showLongerHint() {
+  const { room, time, booking, rules } = current;
+  const start = Number(byId('booking-form').from.value);
+  const next = booking && time
+    && bookedFrom(room, { bookingId: booking.id, free: time, start, maxMinutes: rules.maxMinutes });
+  byId('longer-hint').hidden = !next;
+  byId('longer-hint').textContent = next
+    ? `Booked from ${next}. For a longer time, book another room, then cancel this one.` : '';
 }
 
 function fillTimes(select, first, last) {
@@ -191,6 +204,7 @@ async function moveToFreeTime(opened) {
   const left = freeTimes.filter((free) => free.startAt < time.endAt && free.endAt > time.startAt);
   const later = left.find((free) => minutesOf(free.endAt) > from);
   opened.time = later ?? left.at(-1) ?? null;
+  opened.room = day ?? room; // the new booking is in this list
 
   if (!opened.time) {
     showTimes();
