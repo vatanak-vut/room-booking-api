@@ -270,6 +270,21 @@ class BookingServiceIT extends AbstractPostgresIT {
     // ---------------------------------------------------------------- cancel
 
     @Test
+    @DisplayName("N5. Owner ends a running booking early -> someone else can book the rest (A19)")
+    void endEarlyFreesTheRoom() {
+        User other = users.save(new User("Sokha", "sokha@example.com", "hash", Role.MEMBER));
+        Booking running = saveBooking(9, 0, 11, 0, BookingStatus.APPROVED);
+
+        service.update(running.getId(), update(roomA, at(9, 0), at(10, 0), "Meeting", running.getVersion()),
+                member.getId());
+        BookingResponse next = service.create(request(roomA, at(10, 0), at(11, 0), 5, null), other.getId());
+
+        assertThat(next.status()).isEqualTo(BookingStatus.APPROVED);
+        assertThat(bookings.findById(running.getId())).get().extracting(Booking::getStatus)
+                .isEqualTo(BookingStatus.APPROVED);
+    }
+
+    @Test
     @DisplayName("27. Cancel -> CANCELLED; cancelled by, cancelled at and reason are saved")
     void cancelValid() {
         Booking booking = saveBooking(14, 0, 15, 0, BookingStatus.APPROVED);

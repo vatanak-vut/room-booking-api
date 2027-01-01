@@ -11,6 +11,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.EnumSet;
+import java.util.List;
 
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.DisplayName;
@@ -108,12 +109,56 @@ class BookingAccessTest {
     }
 
     @Test
-    @DisplayName("7. Owner edits after the start -> BOOKING_ALREADY_STARTED")
+    @DisplayName("7. Owner moves the end later after the start -> BOOKING_ALREADY_STARTED")
     void ownerEditsAfterStart() {
         Booking booking = booking(owner, 9, 0, 11, 0, BookingStatus.APPROVED);
 
-        assertError(() -> access.checkCanEdit(booking, owner, edit(booking, 9, 0, 10, 30)),
+        assertError(() -> access.checkCanEdit(booking, owner, edit(booking, 9, 0, 11, 30)),
                 ErrorCode.BOOKING_ALREADY_STARTED);
+    }
+
+    // ---------------------------------------------------------------- owner ends a started booking early (A19)
+
+    @Test
+    @DisplayName("N1. Owner moves only the end earlier -> allowed")
+    void ownerEndsEarly() {
+        Booking booking = booking(owner, 9, 0, 11, 0, BookingStatus.APPROVED);
+
+        assertThatCode(() -> access.checkCanEdit(booking, owner, edit(booking, 9, 0, 10, 15)))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("N2. Owner also changes the room, start, purpose or people -> BOOKING_ALREADY_STARTED")
+    void ownerChangesMoreThanEnd() {
+        Booking booking = booking(owner, 9, 0, 11, 0, BookingStatus.APPROVED);
+        List<UpdateBookingRequest> changes = List.of(
+                new UpdateBookingRequest(roomB.getId(), at(9, 0), at(10, 30), "Meeting", 5, null, 0L),
+                new UpdateBookingRequest(roomA.getId(), at(9, 15), at(10, 30), "Meeting", 5, null, 0L),
+                new UpdateBookingRequest(roomA.getId(), at(9, 0), at(10, 30), "Other purpose", 5, null, 0L),
+                new UpdateBookingRequest(roomA.getId(), at(9, 0), at(10, 30), "Meeting", 6, null, 0L));
+
+        for (UpdateBookingRequest change : changes) {
+            assertError(() -> access.checkCanEdit(booking, owner, change), ErrorCode.BOOKING_ALREADY_STARTED);
+        }
+    }
+
+    @Test
+    @DisplayName("N3. Owner moves the end to before now -> BOOKING_ALREADY_STARTED")
+    void ownerEndBeforeNow() {
+        Booking booking = booking(owner, 9, 0, 11, 0, BookingStatus.APPROVED);
+
+        assertError(() -> access.checkCanEdit(booking, owner, edit(booking, 9, 0, 9, 45)),
+                ErrorCode.BOOKING_ALREADY_STARTED);
+    }
+
+    @Test
+    @DisplayName("N4. Another member ends it early -> FORBIDDEN")
+    void otherMemberCantEndEarly() {
+        Booking booking = booking(owner, 9, 0, 11, 0, BookingStatus.APPROVED);
+
+        assertError(() -> access.checkCanEdit(booking, otherMember, edit(booking, 9, 0, 10, 30)),
+                ErrorCode.FORBIDDEN);
     }
 
     // ---------------------------------------------------------------- admin shortens a started booking (A48)

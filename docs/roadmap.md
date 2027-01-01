@@ -11,7 +11,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: the first 3 fixes from the UX review (A67, A70, A73).
+- Done: 6 fixes from the second UX review, and "End now" for a running booking (A19).
 - Next: the demo.
 - Open question: how admins manage rooms and users, and which server the app will run on.
 
@@ -92,6 +92,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] After a booking, the booked room stays on the screen (A64)
 - [x] "See other rooms" when nothing is left, and rooms with enough seats first when nothing fits (A67, A73)
 - [x] Login page: "Show password" and who to ask for help; clearer labels on the booking form (A72)
+- [x] End my running booking early, so others can use the room (A19, A48)
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
 - [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat
 - [ ] Tell the group: book only through the system from now on

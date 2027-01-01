@@ -73,7 +73,7 @@ BookingController.create(@Valid CreateBookingRequest, currentUser)
 ```
 
 Edit is the same flow plus `bookingAccess.checkCanEdit(booking, user, request)` and `excludeId = booking.id`.
-A started booking (admin only) skips steps 1–3: it can only be shortened (A48).
+A started booking skips steps 1–3: it can only be shortened (A48).
 
 ## What changes when a rule changes
 

@@ -2,11 +2,13 @@ import { isLoggedIn, request, requestOnce } from './api.js';
 import { openBookingForm } from './booking-form.js';
 import { byId, el, showNotice } from './dom.js';
 import { freeTimesWith } from './edit-times.js';
+import { earlyEnd } from './end-early.js';
 import { clockTime, dateOf, formatDate, timeRange } from './time.js';
 
 let latestLoad = 0;
 let latestEdit = 0;
 let toCancel;
+let toEnd; // { booking, stepMinutes }
 
 export async function showMyBookings() {
   const load = ++latestLoad;
@@ -15,7 +17,7 @@ export async function showMyBookings() {
     requestOnce('/api/booking-rules'),
     requestOnce('/api/auth/me'),
   ]);
-  if (load === latestLoad) render(page.content, (booking) => canCancel(booking, rules, me));
+  if (load === latestLoad) render(page.content, rules, me);
 }
 
 export function forgetMyBookings() {
@@ -37,7 +39,7 @@ function canEdit(booking) {
 
 const isActive = (booking) => booking.status === 'APPROVED' || booking.status === 'PENDING';
 
-function render(bookings, cancellable) {
+function render(bookings, rules, me) {
   if (bookings.length === 0) {
     byId('my-list').replaceChildren(el('div', { className: 'message' },
       el('h3', { text: 'No bookings yet' }),
@@ -52,10 +54,11 @@ function render(bookings, cancellable) {
   }
   byId('my-list').replaceChildren(...[...days].map(([date, items]) => el('section', { className: 'my-day' },
     el('h3', { text: formatDate(date) }),
-    el('ul', {}, ...items.map((booking) => renderBooking(booking, cancellable(booking)))))));
+    el('ul', {}, ...items.map((booking) => renderBooking(booking, rules, me))))));
 }
 
-function renderBooking(booking, cancellable) {
+function renderBooking(booking, rules, me) {
+  const canEnd = isActive(booking) && earlyEnd(booking, rules.stepMinutes, Date.now());
   const purpose = booking.bookedFor ? `${booking.purpose}, for ${booking.bookedFor}` : booking.purpose;
   return el('li', { className: isActive(booking) ? 'my-booking' : 'my-booking is-cancelled' },
     el('div', {},
@@ -64,7 +67,10 @@ function renderBooking(booking, cancellable) {
     canEdit(booking) && el('button', {
       className: 'edit', text: 'Edit', label: `Edit ${describe(booking)}`, onClick: () => edit(booking),
     }),
-    cancellable && el('button', {
+    canEnd && el('button', {
+      className: 'edit', text: 'End now', label: `End now: ${describe(booking)}`, onClick: () => askToEnd(booking, rules),
+    }),
+    canCancel(booking, rules, me) && el('button', {
       className: 'cancel', text: 'Cancel', label: `Cancel ${describe(booking)}`, onClick: () => askToCancel(booking),
     }),
     !isActive(booking) && el('span', { text: 'Cancelled' }));
@@ -118,6 +124,53 @@ function showCancelError(message) {
   byId('cancel-error').hidden = !message;
   byId('cancel-error').textContent = message ?? '';
 }
+
+function askToEnd(booking, { stepMinutes }) {
+  toEnd = { booking, stepMinutes };
+  const end = earlyEnd(booking, stepMinutes, Date.now());
+  // The last step began after the list was drawn
+  if (!end) {
+    reload();
+    return;
+  }
+  showEndError();
+  byId('end-what').textContent = describe(booking);
+  byId('end-when').textContent = `It will end at ${clockTime(end)}. After that, others can book the room.`;
+  byId('end-dialog').showModal();
+}
+
+function showEndError(message) {
+  byId('end-error').hidden = !message;
+  byId('end-error').textContent = message ?? '';
+}
+
+byId('end-keep').addEventListener('click', () => byId('end-dialog').close());
+byId('end-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const { booking, stepMinutes } = toEnd;
+  // Worked out again, because the question may have been open for a while
+  const endAt = earlyEnd(booking, stepMinutes, Date.now());
+  if (!endAt) {
+    byId('end-dialog').close();
+    reload();
+    return;
+  }
+  const button = event.target.querySelector('[type=submit]');
+  button.disabled = true;
+  showEndError();
+  try {
+    const { room, startAt, purpose, attendees, bookedFor, version } = booking;
+    const body = { roomId: room.id, startAt, endAt, purpose, attendees, bookedFor, version };
+    await request(`/api/bookings/${booking.id}`, { method: 'PUT', body });
+    byId('end-dialog').close();
+    showNotice(`${room.name} now ends at ${clockTime(endAt)}`);
+  } catch (error) {
+    showEndError(error.message);
+  } finally {
+    button.disabled = false;
+    reload();
+  }
+});
 
 byId('cancel-keep').addEventListener('click', () => byId('cancel-dialog').close());
 byId('cancel-form').addEventListener('submit', async (event) => {

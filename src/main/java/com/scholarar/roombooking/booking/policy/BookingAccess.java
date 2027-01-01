@@ -30,9 +30,6 @@ public class BookingAccess {
         checkOwnerOrAdmin(booking, actor);
         checkActive(booking);
         if (hasStarted(booking)) {
-            if (!isAdmin(actor)) {
-                throw alreadyStarted();
-            }
             checkOnlyShortened(booking, change);
         }
     }
@@ -75,7 +72,7 @@ public class BookingAccess {
         }
     }
 
-    // A48: on a started booking, an admin may only move the end earlier, not before now
+    // A48: on a started booking, only the end may move earlier, not before now
     private void checkOnlyShortened(Booking booking, UpdateBookingRequest change) {
         boolean sameDetails = booking.getRoom().getId().equals(change.roomId())
                 && booking.getStartAt().isEqual(change.startAt())
@@ -110,7 +107,7 @@ public class BookingAccess {
 
     private static ApiException alreadyStarted() {
         return new ApiException(ErrorCode.BOOKING_ALREADY_STARTED,
-                "This booking has already started, so only an admin can change it.");
+                "This booking has already started. You can only end it early.");
     }
 
     private static String blankToNull(String text) {

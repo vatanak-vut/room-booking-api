@@ -39,7 +39,7 @@ Times use ISO 8601 with an offset, e.g. `2026-12-28T09:00:00+07:00`.
 | GET | `/api/bookings/mine?upcoming=true&page=&size=` | member | bookings I made, every status (A53) | 200 |
 | GET | `/api/bookings/{id}` | member | one booking (A53) | 200 |
 | POST | `/api/bookings` | member | create a booking (all checks, A3–A4) | 201 |
-| PUT | `/api/bookings/{id}` | owner before start / admin (A5, A19) | edit (checks run again, send `version`) | 200 |
+| PUT | `/api/bookings/{id}` | owner / admin (A5, A19) | edit (checks run again, send `version`); after the start, only an earlier end (A48) | 200 |
 | POST | `/api/bookings/{id}/cancel` | owner until the first 15 minutes are over / admin | cancel, body `{ reason?, version }` (A25, A50) | 200 |
 | *later* | `/api/bookings/{id}/approve`, `/reject` | approver | only when `approval.mode = MANUAL` | 200 |
 
@@ -142,7 +142,7 @@ In query strings, encode the offset's `+` as `%2B`, e.g. `start=2026-12-28T09:00
 | 403 | `USER_INACTIVE` | the account is switched off |
 | 404 | `NOT_FOUND` | the id doesn't exist |
 | 409 | `ROOM_ALREADY_BOOKED` | overlap (Java check or the database constraint, A11) |
-| 409 | `BOOKING_ALREADY_STARTED` | a member edits after the start, or cancels after the first 15 minutes (A19), or an admin changes more than the end time (A48) |
+| 409 | `BOOKING_ALREADY_STARTED` | a member cancels after the first 15 minutes (A19), or an edit after the start does more than move the end earlier (A48) |
 | 409 | `BOOKING_NOT_ACTIVE` | the booking is cancelled, rejected, or already finished (A49) |
 | 409 | `ROOM_HAS_FUTURE_BOOKINGS` | deactivating a room that is still booked (A18) |
 | 409 | `CONCURRENT_UPDATE` | the `version` doesn't match: someone else edited first (A16) |

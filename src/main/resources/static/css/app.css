@@ -683,8 +683,11 @@ form .field-error {
   width: 100%;
 }
 
-.primary.is-danger {
+#cancel-form .primary, #end-form .primary {
   margin-top: 1.25rem;
+}
+
+.primary.is-danger {
   background: var(--error);
 }
 

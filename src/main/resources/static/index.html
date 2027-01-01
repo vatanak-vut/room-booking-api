@@ -165,6 +165,17 @@
   </form>
 </dialog>
 
+<dialog id="end-dialog" class="sheet" aria-labelledby="end-title">
+  <form id="end-form">
+    <h2 id="end-title" tabindex="-1" autofocus>End this booking early?</h2>
+    <p id="end-what"></p>
+    <p id="end-when"></p>
+    <p id="end-error" class="error" role="alert" hidden></p>
+    <button type="submit" class="primary">End booking</button>
+    <button id="end-keep" type="button" class="secondary">Keep it</button>
+  </form>
+</dialog>
+
 <dialog id="password-dialog" class="sheet" aria-labelledby="password-title">
   <form id="password-form" novalidate>
     <div class="sheet-head">
