@@ -1,14 +1,13 @@
-import { isLoggedIn, request, requestOnce } from './api.js';
-import { openBookingForm } from './booking-form.js';
+import { canEdit, isActive } from './access.js';
+import { request, requestOnce } from './api.js';
 import { dayCards, describe } from './booking-list.js';
 import { cancelButton } from './cancel-booking.js';
 import { byId, el, showNotice } from './dom.js';
-import { freeTimesWith } from './edit-times.js';
+import { editButton } from './edit-booking.js';
 import { earlyEnd } from './end-early.js';
-import { clockTime, dateOf, timeRange } from './time.js';
+import { clockTime, timeRange } from './time.js';
 
 let latestLoad = 0;
-let latestEdit = 0;
 let toEnd; // { booking, stepMinutes }
 
 export async function showMyBookings() {
@@ -32,14 +31,6 @@ function canCancel(booking, rules, me) {
   return isActive(booking) && (Date.now() < firstStepEnd || me.role === 'ADMIN');
 }
 
-// Only before the start; after that, the server refuses (A19)
-function canEdit(booking) {
-  if (!isActive(booking)) return false;
-  return Date.now() < Date.parse(booking.startAt);
-}
-
-const isActive = (booking) => booking.status === 'APPROVED' || booking.status === 'PENDING';
-
 function render(bookings, rules, me) {
   if (bookings.length === 0) {
     byId('my-list').replaceChildren(el('div', { className: 'message' },
@@ -57,9 +48,7 @@ function renderBooking(booking, rules, me) {
     el('div', {},
       el('p', { className: 'when', text: `${timeRange(booking)}  ${booking.room.name}` }),
       el('p', { className: 'why', text: purpose })),
-    canEdit(booking) && el('button', {
-      className: 'edit', text: 'Edit', label: `Edit ${describe(booking)}`, onClick: () => edit(booking),
-    }),
+    canEdit(booking, Date.now()) && editButton(booking, { viewId: 'my-view' }),
     canEnd && el('button', {
       className: 'edit', text: 'End now', label: `End now: ${describe(booking)}`, onClick: () => askToEnd(booking, rules),
     }),
@@ -68,40 +57,6 @@ function renderBooking(booking, rules, me) {
 }
 
 const reload = () => document.dispatchEvent(new CustomEvent('bookings-changed'));
-
-// Opens the booking form with the saved details (A70)
-async function edit(booking) {
-  const thisEdit = ++latestEdit;
-  try {
-    const [schedule, rules] = await Promise.all([
-      request(`/api/schedule?date=${dateOf(booking.startAt)}`),
-      requestOnce('/api/booking-rules'),
-    ]);
-    // The person tapped another button or left the page
-    if (thisEdit !== latestEdit || byId('my-view').hidden) return;
-
-    // Not the saved room list: it misses rooms added after the page opened
-    const room = schedule.rooms.find(({ id }) => id === booking.room.id);
-    const time = room?.bookings.some(({ id }) => id === booking.id)
-      && freeTimesWith(room, booking.id).find((free) => free.startAt <= booking.startAt && free.endAt >= booking.endAt);
-    if (!time) {
-      showNotice('This booking was just changed. Check the list and try again.');
-      reload();
-      return;
-    }
-    openBookingForm({
-      room, time, rules, booking,
-      from: clockTime(booking.startAt),
-      onRefused: reload,
-      onBooked: (saved) => {
-        showNotice(`Saved: ${saved.room.name}, ${timeRange(saved)}`);
-        reload();
-      },
-    });
-  } catch (error) {
-    if (isLoggedIn()) showNotice(error.message);
-  }
-}
 
 function askToEnd(booking, { stepMinutes }) {
   toEnd = { booking, stepMinutes };

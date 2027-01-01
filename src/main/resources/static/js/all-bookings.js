@@ -1,8 +1,9 @@
-import { needsReason } from './access.js';
+import { canEdit, needsReason } from './access.js';
 import { request, requestOnce } from './api.js';
 import { dayCards } from './booking-list.js';
 import { cancelButton } from './cancel-booking.js';
 import { byId, el } from './dom.js';
+import { editButton } from './edit-booking.js';
 import { bookerText } from './text.js';
 import { timeRange } from './time.js';
 
@@ -47,10 +48,13 @@ function render(bookings, me, daysAhead) {
 }
 
 function renderBooking(booking, me) {
+  const isOthers = needsReason(booking, me);
   return el('li', { className: 'my-booking' },
     el('div', {},
       el('p', { className: 'when', text: `${timeRange(booking)}  ${booking.room.name}` }),
       el('p', { className: 'why', text: booking.purpose }),
       el('p', { className: 'why', text: bookerText(booking) })),
-    cancelButton(booking, needsReason(booking, me)));
+    canEdit(booking, Date.now())
+      && editButton(booking, { viewId: 'all-view', bookedBy: isOthers ? booking.bookedBy.fullName : undefined }),
+    cancelButton(booking, isOthers));
 }

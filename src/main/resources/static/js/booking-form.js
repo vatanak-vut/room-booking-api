@@ -9,7 +9,7 @@ import { clock, clockTime, dateOf, formatDate, minutes, offsetOf, timeRange } fr
 const USUAL_MINUTES = 60;
 const USUAL_PEOPLE = 2;
 
-let current; // { room, time, from, length, people, rules, booking (when editing), onBooked, onRefused, onSeeOthers }; time is null when nothing is left
+let current; // what openBookingForm was given; time is null when nothing is left
 let wantedPeople; // empty until someone changes it, so a room with 1 seat can start at 1
 let draft; // a new booking's text, kept while an edit uses the form (A70)
 let sending = false;
@@ -22,6 +22,8 @@ export function openBookingForm(options) {
   showPurposeError();
   byId('booking-room').textContent = room.name;
   byId('booking-date').textContent = formatDate(dateOf(time.startAt));
+  byId('edit-owner').hidden = !options.bookedBy;
+  byId('edit-owner').textContent = options.bookedBy ? `Booked by ${options.bookedBy}` : '';
   byId('edit-hint').hidden = !booking;
   byId('booking-form').querySelector('[type=submit]').textContent = booking ? 'Save' : 'Book';
   const length = booking ? minutesOf(booking.endAt) - minutesOf(booking.startAt) : options.length ?? USUAL_MINUTES;

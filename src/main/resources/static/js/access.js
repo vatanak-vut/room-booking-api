@@ -8,3 +8,8 @@ export function allowedPage(hash, me) {
 
 // The owner should know why an admin cancelled (A25)
 export const needsReason = (booking, me) => booking.bookedBy.id !== me.id;
+
+export const isActive = ({ status }) => status === 'APPROVED' || status === 'PENDING';
+
+// Only before the start; after that, the server refuses (A19)
+export const canEdit = (booking, now) => isActive(booking) && now < Date.parse(booking.startAt);

@@ -679,6 +679,10 @@ form .field-error {
   outline: none;
 }
 
+.edit-owner {
+  font-weight: 600;
+}
+
 #booking-date, #booking-limits, #edit-hint, .optional {
   color: var(--text-soft);
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { allowedPage, needsReason } from '../../main/resources/static/js/access.js';
+import { allowedPage, canEdit, needsReason } from '../../main/resources/static/js/access.js';
 
 const admin = { id: 1, role: 'ADMIN' };
 const member = { id: 2, role: 'MEMBER' };
@@ -23,4 +23,21 @@ test('everyone can open the other pages, and an unknown address opens Rooms', ()
 
 test("cancelling someone else's booking needs a reason", () => {
   assert.equal(needsReason({ bookedBy: { id: 2 } }, admin), true);
+});
+
+const at = (time) => `2026-12-28T${time}:00+07:00`;
+const canEditAt = (now, status = 'APPROVED') =>
+  canEdit({ status, startAt: at('09:00'), endAt: at('10:00') }, Date.parse(at(now)));
+
+test('a booking that has not started can be edited', () => {
+  assert.equal(canEditAt('08:59'), true);
+});
+
+test('a booking that starts now or is running can not be edited', () => {
+  assert.equal(canEditAt('09:00'), false);
+  assert.equal(canEditAt('09:30'), false);
+});
+
+test('a cancelled booking can not be edited', () => {
+  assert.equal(canEditAt('08:00', 'CANCELLED'), false);
 });
