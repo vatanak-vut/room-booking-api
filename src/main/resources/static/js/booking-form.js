@@ -8,7 +8,7 @@ import { clock, clockTime, dateOf, formatDate, minutes, offsetOf, timeRange } fr
 const USUAL_MINUTES = 60;
 const USUAL_PEOPLE = 2;
 
-let current; // { room, time, from, length, people, rules, booking (when editing), onBooked, onRefused }; time is null when nothing is left
+let current; // { room, time, from, length, people, rules, booking (when editing), onBooked, onRefused, onSeeOthers }; time is null when nothing is left
 let wantedPeople; // empty until someone changes it, so a room with 1 seat can start at 1
 let draft; // a new booking's text, kept while an edit uses the form (A70)
 let sending = false;
@@ -63,6 +63,7 @@ function showTimes(from, length) {
   const form = byId('booking-form');
   form.from.disabled = !time;
   form.to.disabled = !time || from === undefined;
+  byId('see-others').hidden = Boolean(time) || !current.onSeeOthers;
   byId('booking-limits').textContent = [
     time && `Free ${timeRange(time)}`,
     plural(room.capacity, 'seat'),
@@ -248,6 +249,11 @@ async function moveToFreeTime(opened) {
 
 byId('booking-form').addEventListener('submit', book);
 byId('booking-close').addEventListener('click', closeBookingForm);
+byId('see-others').addEventListener('click', () => {
+  const { from, to } = byId('booking-form');
+  closeBookingForm();
+  current.onSeeOthers({ start: Number(from.value), length: to.value - from.value });
+});
 byId('booking-form').from.addEventListener('change', pickStart);
 byId('booking-form').to.addEventListener('change', ({ target }) => {
   target.form.dataset.length = target.value - target.form.from.value;

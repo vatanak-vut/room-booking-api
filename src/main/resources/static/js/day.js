@@ -3,7 +3,7 @@ import { forgetPeople, openBookingForm } from './booking-form.js';
 import { byId, el, showNotice } from './dom.js';
 import { runningStep, timeChoices } from './free-at.js';
 import { keepPlaces, sortRooms } from './room-order.js';
-import { checkRoom, contains, matchingTimes } from './room-search.js';
+import { checkRoom, contains, enoughSeatsFirst, matchingTimes } from './room-search.js';
 import { bookLabel, plural, shortDuration } from './text.js';
 import { clock, clockTime, formatDate, minutes, offsetOf, timeRange } from './time.js';
 
@@ -152,7 +152,7 @@ function renderGroups(schedule, keepOrder) {
 
   const show = (room) => renderRoom(room, schedule, results.get(room.id));
   const fitting = schedule.rooms.filter(({ id }) => fittingRooms.get(id));
-  const others = schedule.rooms.filter(({ id }) => !fittingRooms.get(id));
+  const others = enoughSeatsFirst(schedule.rooms.filter(({ id }) => !fittingRooms.get(id)), schedule.search.people);
   const count = [...results.values()].filter(({ fits }) => fits).length;
   showSearchResult(count > 0
     ? `${plural(count, 'room')} ${count === 1 ? 'fits' : 'fit'}`
@@ -427,6 +427,7 @@ function startBooking(room, time, from, search) {
     length: search?.length,
     people: search?.people,
     onRefused: () => reload(),
+    onSeeOthers: searchSameTime,
     onBooked: (booking) => {
       showNotice(`Booked: ${room.name}, ${timeRange(booking)}`, 'is-free');
       // Otherwise the page could say "No room fits" right after a booking (A73)
@@ -437,6 +438,16 @@ function startBooking(room, time, from, search) {
       reload({ keepOrder: true });
     },
   });
+}
+
+// Nothing is left in this room, so look for the same time in the others (A67)
+function searchSameTime({ start, length }) {
+  bookingFrom = undefined;
+  pickedTime = clock(start);
+  pickedLength = length;
+  searchAgain();
+  scrollTo(0, 0);
+  byId('free-at').focus({ preventScroll: true });
 }
 
 // What people ask first: can I use this room right now, or at the time I picked?

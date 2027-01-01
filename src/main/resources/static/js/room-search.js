@@ -31,3 +31,9 @@ export function matchingTimes(room, { from, length }) {
   return room.freeTimes.filter((free) =>
     (from ? contains(free, minutes(from)) : endOf(free) - startOf(free) >= (length ?? 0)));
 }
+
+// Another time can help in a room with enough seats, but not in a small one (A73)
+export function enoughSeatsFirst(rooms, people) {
+  const tooSmall = ({ capacity }) => Number(capacity < (people ?? 0));
+  return [...rooms].sort((a, b) => tooSmall(a) - tooSmall(b));
+}

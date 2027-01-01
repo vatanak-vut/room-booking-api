@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { runningStep } from '../../main/resources/static/js/free-at.js';
-import { checkRoom, matchingTimes } from '../../main/resources/static/js/room-search.js';
+import { checkRoom, enoughSeatsFirst, matchingTimes } from '../../main/resources/static/js/room-search.js';
 
 const at = (time) => `2026-12-28T${time}:00+07:00`;
 const free = (start, end) => ({ startAt: at(start), endAt: at(end) });
@@ -80,4 +80,20 @@ test('"Any time" matches every free time that is long enough', () => {
 test('"Now" matches only the free time that is running', () => {
   const day = room(8, free('10:00', '11:00'), free('13:00', '17:00'));
   assert.deepEqual(matchingTimes(day, search({ from: '10:00', isNow: true, people: 4 })), [free('10:00', '11:00')]);
+});
+
+test('rooms with enough seats come first, even when they are busy', () => {
+  const small = room(8, free('08:00', '17:00'));
+  const big = room(20);
+  assert.deepEqual(enoughSeatsFirst([small, big], 20), [big, small]);
+});
+
+test('the order stays when no number of people is chosen', () => {
+  const rooms = [room(2), room(20), room(8)];
+  assert.deepEqual(enoughSeatsFirst(rooms, null), rooms);
+});
+
+test('rooms in the same group keep their order', () => {
+  const result = enoughSeatsFirst([room(4), room(12), room(2), room(10)], 10);
+  assert.deepEqual(result.map(({ capacity }) => capacity), [12, 10, 4, 2]);
 });
