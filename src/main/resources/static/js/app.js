@@ -1,3 +1,5 @@
+import { allowedPage, isAdmin } from './access.js';
+import { forgetAllBookings, showAllBookings } from './all-bookings.js';
 import { isLoggedIn, logIn, logOut, requestOnce } from './api.js';
 import { forgetBookingForm } from './booking-form.js';
 import './change-password.js';
@@ -6,7 +8,14 @@ import { byId, showFieldError, showProblem } from './dom.js';
 import { forgetMyBookings, showMyBookings } from './my-bookings.js';
 
 const REFRESH_EVERY_MS = 60_000;
-const VIEWS = ['login-view', 'day-view', 'my-view'];
+const VIEWS = ['login-view', 'day-view', 'my-view', 'all-view'];
+const PAGES = {
+  '#': { view: 'day-view', list: 'rooms', show: refresh },
+  '#my-bookings': { view: 'my-view', list: 'my-list', show: showMyBookings },
+  '#all-bookings': { view: 'all-view', list: 'all-list', show: showAllBookings },
+};
+
+let me; // empty until the profile is loaded
 
 function showView(shown) {
   for (const view of VIEWS) byId(view).hidden = view !== shown;
@@ -16,7 +25,9 @@ function openLogin(message) {
   logOut();
   forgetDay();
   forgetMyBookings();
+  forgetAllBookings();
   forgetBookingForm();
+  showMe();
   document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close());
   showPassword(false);
   showView('login-view');
@@ -35,10 +46,10 @@ function showPassword(visible) {
 }
 
 // The page is in the address (#my-bookings), so the phone's back button works
-const onMyBookings = () => location.hash === '#my-bookings';
+const currentPage = () => allowedPage(location.hash, me);
 
 function markTab() {
-  const current = onMyBookings() ? '#my-bookings' : '#';
+  const current = currentPage();
   for (const link of byId('tabs').querySelectorAll('a')) {
     if (link.getAttribute('href') === current) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -50,28 +61,46 @@ async function openPage() {
     openLogin();
     return;
   }
-  showView(onMyBookings() ? 'my-view' : 'day-view');
+  // Only an admin may open this page, so wait for the role
+  if (location.hash === '#all-bookings' && !me) {
+    await loadMe();
+    if (!isLoggedIn()) return;
+  }
+  // The address must match the page that shows
+  if (location.hash === '#all-bookings' && currentPage() === '#') history.replaceState(null, '', '/');
+  showView(PAGES[currentPage()].view);
   markTab();
   scrollTo(0, 0);
   await reload();
 }
 
-const reload = () => run(onMyBookings() ? showMyBookings : loadDay);
-const reloadInPlace = () => run(onMyBookings() ? showMyBookings : () => loadDay({ keepOrder: true }));
+const reload = () => run(PAGES[currentPage()].show);
+const reloadInPlace = () => run(() => PAGES[currentPage()].show({ keepOrder: true }));
 
-async function loadDay(options) {
-  const [me] = await Promise.all([requestOnce('/api/auth/me'), refresh(options)]);
-  byId('my-name').textContent = me.fullName;
+function showMe(profile) {
+  me = profile;
+  for (const place of document.querySelectorAll('.my-name')) place.textContent = me?.fullName ?? '';
+  byId('all-tab').hidden = !isAdmin(me);
+}
+
+async function loadMe() {
+  try {
+    const profile = await requestOnce('/api/auth/me');
+    if (isLoggedIn()) showMe(profile);
+  } catch {
+    // The page works without the profile; the next refresh tries again
+  }
 }
 
 // If the login has ended, the login screen is already open and there is nothing to show here
 async function run(action, retry = action) {
-  const onDay = !onMyBookings();
+  const page = currentPage();
+  loadMe();
   try {
     await action();
   } catch (error) {
-    if (!isLoggedIn() || (onDay && keepOldRooms())) return;
-    showProblem(byId(onDay ? 'rooms' : 'my-list'), error.message, () => run(retry));
+    if (!isLoggedIn() || (page === '#' && keepOldRooms())) return;
+    showProblem(byId(PAGES[page].list), error.message, () => run(retry));
   }
 }
 

@@ -216,7 +216,7 @@ form .field-error {
   clip-path: inset(50%);
 }
 
-#my-name {
+.account .my-name {
   flex: 1;
   overflow: hidden;
   color: #fff;
@@ -549,6 +549,10 @@ form .field-error {
   padding-block: 0.5rem;
 }
 
+.my-booking > div {
+  flex: 1;
+}
+
 .my-booking .when {
   font-weight: 600;
   white-space: pre-wrap;
@@ -683,6 +687,10 @@ form .field-error {
   width: 100%;
 }
 
+#cancel-reason-field {
+  margin-top: 1.25rem;
+}
+
 #cancel-form .primary, #end-form .primary {
   margin-top: 1.25rem;
 }
@@ -723,7 +731,8 @@ form .field-error {
   inset: auto 0 0;
   z-index: 1;
   display: none;
-  grid-template-columns: repeat(2, minmax(0, 14rem));
+  grid-auto-columns: minmax(0, 14rem);
+  grid-auto-flow: column;
   justify-content: center;
   height: var(--tabs-height);
   border-top: 1px solid var(--line);
@@ -731,11 +740,11 @@ form .field-error {
 }
 
 /* Not on the login page */
-#day-view:not([hidden]) ~ .tabs, #my-view:not([hidden]) ~ .tabs {
+#day-view:not([hidden]) ~ .tabs, #my-view:not([hidden]) ~ .tabs, #all-view:not([hidden]) ~ .tabs {
   display: grid;
 }
 
-#day-view, #my-view {
+#day-view, #my-view, #all-view {
   padding-bottom: calc(var(--tabs-height) + 1.5rem);
 }
 

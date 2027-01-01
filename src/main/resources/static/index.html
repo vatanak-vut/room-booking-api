@@ -37,7 +37,7 @@
       <div class="account">
         <h1 class="for-readers">Room booking</h1>
         <img src="/img/logo-white.svg" alt="Scholarar bot" width="36" height="36">
-        <span id="my-name"></span>
+        <span class="my-name"></span>
       </div>
       <nav class="day-nav" aria-label="Choose a day">
         <button id="previous-day" type="button" aria-label="Previous day" disabled>
@@ -102,6 +102,17 @@
   </main>
 </div>
 
+<div id="all-view" hidden>
+  <header class="top">
+    <div class="top-inner page-head">
+      <h1>All bookings</h1>
+    </div>
+  </header>
+  <main class="rooms">
+    <div id="all-list"></div>
+  </main>
+</div>
+
 <nav id="tabs" class="tabs" aria-label="Main">
   <a href="#">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12v17M3 21h18M14 12v1"/></svg>
@@ -110,6 +121,10 @@
   <a href="#my-bookings">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4"/></svg>
     My bookings
+  </a>
+  <a id="all-tab" href="#all-bookings" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
+    All bookings
   </a>
 </nav>
 
@@ -159,6 +174,11 @@
   <form id="cancel-form">
     <h2 id="cancel-title" tabindex="-1" autofocus>Cancel this booking?</h2>
     <p id="cancel-what"></p>
+    <div id="cancel-reason-field" hidden>
+      <label for="cancel-reason">Reason</label>
+      <input id="cancel-reason" maxlength="255" autocomplete="off" aria-describedby="cancel-reason-error">
+      <p id="cancel-reason-error" class="error field-error" role="alert" hidden></p>
+    </div>
     <p id="cancel-error" class="error" role="alert" hidden></p>
     <button type="submit" class="primary is-danger">Cancel booking</button>
     <button id="cancel-keep" type="button" class="secondary">Keep it</button>
