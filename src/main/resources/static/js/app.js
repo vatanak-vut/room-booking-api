@@ -18,6 +18,7 @@ function openLogin(message) {
   forgetMyBookings();
   forgetBookingForm();
   document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close());
+  showPassword(false);
   showView('login-view');
   showLoginError(message);
 }
@@ -25,6 +26,12 @@ function openLogin(message) {
 function showLoginError(message) {
   byId('login-error').hidden = !message;
   byId('login-error').textContent = message ?? '';
+}
+
+function showPassword(visible) {
+  const form = byId('login-form');
+  form.show.checked = visible;
+  form.password.type = visible ? 'text' : 'password';
 }
 
 // The page is in the address (#my-bookings), so the phone's back button works
@@ -91,6 +98,7 @@ byId('login-form').addEventListener('submit', async (event) => {
   }
 });
 
+byId('login-form').show.addEventListener('change', ({ target }) => showPassword(target.checked));
 byId('email').addEventListener('input', ({ target }) => showFieldError(target));
 document.addEventListener('login-ended', (event) => openLogin(event.detail));
 document.addEventListener('bookings-changed', ({ detail }) => (detail?.keepOrder ? reloadInPlace() : reload()));

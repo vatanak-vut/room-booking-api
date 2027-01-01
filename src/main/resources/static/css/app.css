@@ -114,6 +114,11 @@ button {
   margin-top: 2rem;
 }
 
+.login-help {
+  margin-top: 1.25rem;
+  color: var(--text-soft);
+}
+
 /* Forms */
 
 label {
@@ -692,7 +697,7 @@ form .field-error {
   font-weight: 600;
 }
 
-.sheet .check {
+.check {
   display: flex;
   align-items: center;
   gap: 0.5rem;

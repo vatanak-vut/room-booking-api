@@ -24,9 +24,11 @@
     <p id="email-error" class="error field-error" role="alert" hidden></p>
     <label for="password">Password</label>
     <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+    <label class="check"><input name="show" type="checkbox"> Show password</label>
     <p id="login-error" class="error" role="alert" hidden></p>
     <button type="submit" class="primary">Log in</button>
   </form>
+  <p class="login-help">No account or forgot your password? Ask an admin.</p>
 </main>
 
 <div id="day-view" hidden>
@@ -135,7 +137,7 @@
       </div>
     </div>
     <p id="longer-hint" class="field-hint" hidden></p>
-    <label for="purpose">What is it for?</label>
+    <label for="purpose">Purpose</label>
     <input id="purpose" name="purpose" maxlength="255" autocomplete="off" aria-describedby="purpose-error">
     <p id="purpose-error" class="error field-error" hidden></p>
     <label for="people">How many people?</label>
@@ -145,7 +147,7 @@
       <button id="more-people" type="button" aria-label="One more">+</button>
     </div>
     <p id="people-error" class="error field-error" role="alert" hidden></p>
-    <label for="booked-for">Who is it for? <span class="optional">Leave empty if it’s for you</span></label>
+    <label for="booked-for">Booked for <span class="optional">(optional, if it’s not for you)</span></label>
     <input id="booked-for" name="bookedFor" maxlength="150" autocomplete="off">
     <p id="booking-error" class="error" role="alert" hidden></p>
     <button type="submit" class="primary">Book</button>

@@ -174,7 +174,7 @@ async function book(event) {
   const { room, time, booking, onBooked, onRefused } = opened;
   const peopleFit = checkPeople();
   if (!form.purpose.value.trim()) {
-    showPurposeError('Write what the booking is for.');
+    showPurposeError('Write a purpose, for example: Team meeting.');
     form.purpose.focus();
     return;
   }
