@@ -3,8 +3,9 @@ import { request } from './api.js';
 import { bookedTimes } from './booked-times.js';
 import { byId, el, showFieldError } from './dom.js';
 import { bookedFrom, freeTimesWith } from './edit-times.js';
+import { quickLengths } from './lengths.js';
 import { timeStillFree } from './taken-time.js';
-import { bookerText, durationText, plural } from './text.js';
+import { bookerText, durationText, plural, shortDuration } from './text.js';
 import { clock, clockTime, dateOf, formatDate, minutes, offsetOf, rangeText, timeRange, timeText } from './time.js';
 
 const USUAL_MINUTES = 60;
@@ -27,6 +28,7 @@ export function openBookingForm(options) {
   byId('edit-owner').textContent = options.bookedBy ? `Booked by ${options.bookedBy}` : '';
   byId('edit-hint').hidden = !booking;
   byId('booking-form').querySelector('[type=submit]').textContent = booking ? 'Save' : 'Book';
+  renderLengths();
   const length = booking ? minutesOf(booking.endAt) - minutesOf(booking.startAt) : options.length ?? USUAL_MINUTES;
   showTimes(from ? minutes(from) : minutesOf(time.startAt), length);
   showPeople();
@@ -76,6 +78,7 @@ function showTimes(from, length) {
   showBookedTimes();
   if (time) fillStartTimes(from, length);
   updateBookButton();
+  showLengths();
   showLongerHint();
 }
 
@@ -134,7 +137,27 @@ function fillEndTimes(length) {
   fillTimes(form.to, start + rules.stepMinutes, last);
   form.to.value = Math.min(start + length, last);
   form.dataset.length = form.to.value - start;
+  showLengths();
   showLongerHint();
+}
+
+function renderLengths() {
+  byId('lengths').replaceChildren(...quickLengths(current.rules, 0).map(({ minutes: length }) =>
+    el('button', { text: shortDuration(length), label: durationText(length), onClick: () => fillEndTimes(length) })));
+  // Otherwise a tap would send the form
+  for (const button of byId('lengths').children) button.type = 'button';
+}
+
+// Marks the chosen length, and turns off the ones that don't fit (A62)
+function showLengths() {
+  const { time, rules } = current;
+  const { from, to } = byId('booking-form');
+  const minutesLeft = time && from.value ? minutesOf(time.endAt) - from.value : 0;
+  quickLengths(rules, minutesLeft).forEach(({ minutes: length, fits }, index) => {
+    const button = byId('lengths').children[index];
+    button.disabled = !fits;
+    button.setAttribute('aria-pressed', fits && to.value - from.value === length);
+  });
 }
 
 // Says why an edit can't be longer (A70)
@@ -276,6 +299,7 @@ byId('see-others').addEventListener('click', () => {
 byId('booking-form').from.addEventListener('change', pickStart);
 byId('booking-form').to.addEventListener('change', ({ target }) => {
   target.form.dataset.length = target.value - target.form.from.value;
+  showLengths();
 });
 byId('booking-form').people.addEventListener('change', ({ target }) => setPeople(Number(target.value)));
 byId('booking-form').people.addEventListener('input', checkPeople);
