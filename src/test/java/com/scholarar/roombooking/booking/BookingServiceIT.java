@@ -156,7 +156,7 @@ class BookingServiceIT extends AbstractPostgresIT {
 
         assertThatThrownBy(() -> service.create(request(roomA, at(14, 30), at(15, 30), 5, null), member.getId()))
                 .isInstanceOf(ApiException.class)
-                .hasMessage("Room A is booked from 14:00 to 15:00 on 2026-12-28.")
+                .hasMessage("Room A is booked from 2:00 PM to 3:00 PM on 2026-12-28.")
                 .extracting("code").isEqualTo(ErrorCode.ROOM_ALREADY_BOOKED);
     }
 
@@ -234,7 +234,7 @@ class BookingServiceIT extends AbstractPostgresIT {
         assertThatThrownBy(() -> service.update(booking.getId(),
                 update(roomA, at(14, 30), at(15, 30), "Meeting", booking.getVersion()), member.getId()))
                 .isInstanceOf(ApiException.class)
-                .hasMessage("Room A is booked from 15:00 to 16:00 on 2026-12-28.")
+                .hasMessage("Room A is booked from 3:00 PM to 4:00 PM on 2026-12-28.")
                 .extracting("code").isEqualTo(ErrorCode.ROOM_ALREADY_BOOKED);
     }
 

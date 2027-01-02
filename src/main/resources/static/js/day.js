@@ -5,7 +5,7 @@ import { runningStep, timeChoices } from './free-at.js';
 import { keepPlaces, sortRooms } from './room-order.js';
 import { checkRoom, contains, enoughSeatsFirst, matchingTimes } from './room-search.js';
 import { bookerText, bookLabel, plural, shortDuration } from './text.js';
-import { addDays, clock, clockTime, formatDate, minutes, offsetOf, timeRange } from './time.js';
+import { addDays, clock, clockTime, formatDate, minutes, offsetOf, rangeText, timeRange, timeText } from './time.js';
 
 const DAY_CONTROLS = ['previous-day', 'pick-day', 'next-day']; // off until the first schedule is here
 
@@ -78,7 +78,7 @@ export function keepOldRooms() {
     return false;
   }
   render(true);
-  byId('last-updated').textContent = `Can’t refresh. Last updated ${updatedAt.toTimeString().slice(0, 5)}`;
+  byId('last-updated').textContent = `Can’t refresh. Last updated ${timeText(updatedAt.toTimeString().slice(0, 5))}`;
   byId('refresh-problem').hidden = false;
   return true;
 }
@@ -137,7 +137,7 @@ function render(keepOrder) {
   } else {
     schedule.isOver = isOver(schedule);
     const note = schedule.isOver
-      && message('No more bookings today', `Booking for today ended at ${hours.close}.`, nextOpenDayButton());
+      && message('No more bookings today', `Booking for today ended at ${timeText(hours.close)}.`, nextOpenDayButton());
     const rooms = search ? renderGroups(schedule, keepOrder) : schedule.rooms.map((room) => renderRoom(room, schedule));
     byId('rooms').replaceChildren(...[note, ...rooms].filter(Boolean));
   }
@@ -206,7 +206,7 @@ byId('booking').addEventListener('close', () => {
 // "choice" is the picked { time, at }; "search" is empty when nothing was chosen (A73)
 function renderSearch(schedule) {
   const choices = timeChoices(schedule, rules.stepMinutes, Date.now());
-  const labels = [schedule.date === today ? 'Now' : 'Any time', ...choices.map(({ time }) => time)];
+  const labels = [schedule.date === today ? 'Now' : 'Any time', ...choices.map(({ time }) => timeText(time))];
   fillChoices(byId('free-at'), labels, ['', ...choices.map(({ time }) => time)]);
   // A time that has passed today becomes "Now", but still counts on other days
   const choice = choices.find(({ time }) => time === pickedTime);
@@ -321,7 +321,7 @@ function renderDate(date) {
   const special = date === today ? 'Today' : today && date === addDays(today, 1) ? 'Tomorrow' : null;
   byId('day-name').textContent = special ?? weekday;
   byId('day-date').textContent = special ? `${weekday} ${dayAndMonth}` : dayAndMonth;
-  // Opened from Calendar, and the first schedule is not here yet
+  // Opened from Home or Calendar, and the first schedule is not here yet
   if (!today) return;
   byId('go-today').hidden = date === today;
   for (const id of DAY_CONTROLS) byId(id).disabled = false;
@@ -334,7 +334,8 @@ function renderHours(hours) {
   const labels = [];
   if (hours) {
     for (let minute = Math.ceil(minutes(hours.open) / 60) * 60; minute <= minutes(hours.close); minute += 60) {
-      const label = el('span', { text: String(minute / 60) });
+      // No AM or PM here: the numbers are too close together
+      const label = el('span', { text: String((minute / 60) % 12 || 12) });
       label.style.left = percent(minute, hours);
       labels.push(label);
     }
@@ -411,8 +412,8 @@ function renderTime(time, room, search, result) {
     const from = start && contains(time, minutes(start)) ? start : undefined;
     const button = el('button', { className: 'free-time', onClick: () => startBooking(room, time, from, search) },
       el('span', { text: range }), el('span', { text: 'Free' }),
-      el('span', { className: 'book', text: from ? `Book ${from}` : 'Book' }));
-    button.setAttribute('aria-label', bookLabel(room.name, range, from));
+      el('span', { className: 'book', text: from ? `Book ${timeText(from)}` : 'Book' }));
+    button.setAttribute('aria-label', bookLabel(room.name, range, from && timeText(from)));
     Object.assign(button.dataset, { startAt: time.startAt, endAt: time.endAt });
     return el('li', {}, button);
   }
@@ -457,10 +458,10 @@ function roomStatus(room, schedule, result) {
   if (result && !result.fits) return { text: result.reason };
   const { search } = schedule;
   if (search?.length) {
-    return { text: `Free ${result.from}–${clock(minutes(result.from) + search.length)}`, free: true };
+    return { text: `Free ${rangeText(result.from, clock(minutes(result.from) + search.length))}`, free: true };
   }
   if (search && !search.isNow) {
-    return { text: search.from ? `Free at ${search.from}` : `Free from ${result.from}`, free: true };
+    return { text: search.from ? `Free at ${timeText(search.from)}` : `Free from ${timeText(result.from)}`, free: true };
   }
   if (schedule.date !== today) return null;
   const now = Date.now();
@@ -469,7 +470,7 @@ function roomStatus(room, schedule, result) {
     const start = busyUntil ? Date.parse(busyUntil) : now;
     if (Date.parse(booking.startAt) <= start && Date.parse(booking.endAt) > start) busyUntil = booking.endAt;
   }
-  if (busyUntil) return { text: `Busy until ${clockTime(busyUntil)}` };
+  if (busyUntil) return { text: `Busy until ${timeText(clockTime(busyUntil))}` };
 
   const next = room.freeTimes[0];
   if (!next) return { text: 'Nothing free today' };
@@ -478,7 +479,7 @@ function roomStatus(room, schedule, result) {
   const bookedBeforeNext = room.bookings.some((b) => Date.parse(b.endAt) > now && b.startAt < next.startAt);
   return now >= open && !bookedBeforeNext
     ? { text: 'Free now', free: true }
-    : { text: `Free from ${clockTime(next.startAt)}`, free: true };
+    : { text: `Free from ${timeText(clockTime(next.startAt))}`, free: true };
 }
 
 function nowInMinutes(times, date) {

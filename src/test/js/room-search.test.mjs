@@ -23,13 +23,13 @@ test('fits when the free time ends exactly at the end', () => {
 
 test('does not fit when the free time ends too early', () => {
   const result = checkRoom(room(8, free('13:00', '15:00')), search({ from: '14:00', length: 90 }));
-  assert.deepEqual(result, refused('Free only until 15:00'));
+  assert.deepEqual(result, refused('Free only until 3:00 PM'));
 });
 
 test('does not fit when the room is booked at the start', () => {
   // Free until 14:00 means booked from 14:00
   const result = checkRoom(room(8, free('08:00', '14:00'), free('15:00', '17:00')), search({ from: '14:00' }));
-  assert.deepEqual(result, refused('Busy at 14:00'));
+  assert.deepEqual(result, refused('Busy at 2:00 PM'));
 });
 
 test('needs enough seats', () => {

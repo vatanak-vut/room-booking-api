@@ -2,7 +2,7 @@ import { request, requestOnce } from './api.js';
 import { byId, el } from './dom.js';
 import { bookingsByDay, moveMonth, weeksOf } from './month.js';
 import { plural } from './text.js';
-import { addDays, clockTime, formatDate, timeRange } from './time.js';
+import { addDays, clockTime, formatDate, timeRange, timeText } from './time.js';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MAX_TIMES = 2; // more would make one week much taller than the others
@@ -73,7 +73,7 @@ function renderDay(date) {
   },
   el('span', { className: isToday ? 'day-number is-today' : 'day-number', text: String(Number(date.slice(8))) }),
   holiday && el('span', { className: 'day-text holiday-name', text: holiday }),
-  ...bookings.slice(0, MAX_TIMES).map((booking) => el('span', { className: 'day-text', text: clockTime(booking.startAt) })),
+  ...bookings.slice(0, MAX_TIMES).map((booking) => el('span', { className: 'day-text', text: timeText(clockTime(booking.startAt)) })),
   more > 0 && el('span', { className: 'day-text', text: `+${more} more` }),
   bookings.length > 0 && el('span', { className: 'day-dot', hiddenFromReaders: true }));
   if (canOpen) {

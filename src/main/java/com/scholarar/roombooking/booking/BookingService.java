@@ -6,6 +6,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -36,7 +37,7 @@ import com.scholarar.roombooking.user.UserRepository;
 @Transactional
 public class BookingService {
 
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
     private static final List<BookingStatus> ACTIVE = List.of(BookingStatus.PENDING, BookingStatus.APPROVED);
 
     private final BookingRepository bookings;
@@ -202,7 +203,7 @@ public class BookingService {
                 .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Your account was not found."));
     }
 
-    // "Room A is booked from 14:00 to 15:00 on 2026-12-28."
+    // "Room A is booked from 2:00 PM to 3:00 PM on 2026-12-28."
     private String clashMessage(Room room, Booking clash) {
         ZoneId zone = clock.getZone();
         ZonedDateTime start = clash.getStartAt().atZoneSameInstant(zone);

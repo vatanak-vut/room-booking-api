@@ -18,6 +18,7 @@ import com.scholarar.roombooking.common.error.ErrorCode;
 @Component
 public class BookingPolicy {
 
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH);
 
     private final BookingProperties properties;
@@ -77,8 +78,8 @@ public class BookingPolicy {
         // Same date check stops bookings that run overnight
         if (!isInsideOfficeHours(start, end)) {
             throw new ApiException(ErrorCode.OUTSIDE_OFFICE_HOURS,
-                    "Rooms can be booked on open days between " + properties.openTime() + " and "
-                            + properties.closeTime() + ", within one day.");
+                    "Rooms can be booked on open days between " + TIME.format(properties.openTime()) + " and "
+                            + TIME.format(properties.closeTime()) + ", within one day.");
         }
 
         // 6. Exactly the max length is allowed, so use > not >=

@@ -2,7 +2,19 @@
 export const dateOf = (dateTime) => dateTime.slice(0, 10);
 export const clockTime = (dateTime) => dateTime.slice(11, 16);
 export const offsetOf = (dateTime) => dateTime.slice(19);
-export const timeRange = ({ startAt, endAt }) => `${clockTime(startAt)}–${clockTime(endAt)}`;
+export const timeRange = ({ startAt, endAt }) => rangeText(clockTime(startAt), clockTime(endAt));
+
+// "14:00" -> "2:00 PM". Only for showing: the code and the API use "14:00" (A80)
+export function timeText(time) {
+  const [hour, minute] = time.split(':');
+  return `${hour % 12 || 12}:${minute} ${hour < 12 ? 'AM' : 'PM'}`;
+}
+
+// ("14:00", "15:00") -> "2:00–3:00 PM"
+export function rangeText(from, to) {
+  const [start, end] = [timeText(from), timeText(to)];
+  return start.slice(-2) === end.slice(-2) ? `${start.slice(0, -3)}–${end}` : `${start}–${end}`;
+}
 
 // "09:30" -> 570
 export function minutes(time) {

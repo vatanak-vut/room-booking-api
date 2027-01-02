@@ -5,7 +5,7 @@ import { cancelButton } from './cancel-booking.js';
 import { byId, el, showNotice } from './dom.js';
 import { editButton } from './edit-booking.js';
 import { earlyEnd } from './end-early.js';
-import { clockTime, timeRange } from './time.js';
+import { clockTime, timeRange, timeText } from './time.js';
 
 let latestLoad = 0;
 let toEnd; // { booking, stepMinutes }
@@ -68,7 +68,7 @@ function askToEnd(booking, { stepMinutes }) {
   }
   showEndError();
   byId('end-what').textContent = describe(booking);
-  byId('end-when').textContent = `It will end at ${clockTime(end)}. After that, others can book the room.`;
+  byId('end-when').textContent = `It will end at ${timeText(clockTime(end))}. After that, others can book the room.`;
   byId('end-dialog').showModal();
 }
 
@@ -96,7 +96,7 @@ byId('end-form').addEventListener('submit', async (event) => {
     const body = { roomId: room.id, startAt, endAt, purpose, attendees, bookedFor, version };
     await request(`/api/bookings/${booking.id}`, { method: 'PUT', body });
     byId('end-dialog').close();
-    showNotice(`${room.name} now ends at ${clockTime(endAt)}`);
+    showNotice(`${room.name} now ends at ${timeText(clockTime(endAt))}`);
   } catch (error) {
     showEndError(error.message);
   } finally {

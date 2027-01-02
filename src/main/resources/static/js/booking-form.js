@@ -4,7 +4,7 @@ import { byId, el, showFieldError } from './dom.js';
 import { bookedFrom, freeTimesWith } from './edit-times.js';
 import { timeStillFree } from './taken-time.js';
 import { bookerText, durationText, plural } from './text.js';
-import { clock, clockTime, dateOf, formatDate, minutes, offsetOf, timeRange } from './time.js';
+import { clock, clockTime, dateOf, formatDate, minutes, offsetOf, rangeText, timeRange, timeText } from './time.js';
 
 const USUAL_MINUTES = 60;
 const USUAL_PEOPLE = 2;
@@ -140,13 +140,13 @@ function showLongerHint() {
     && bookedFrom(room, { bookingId: booking.id, free: time, start, maxMinutes: rules.maxMinutes });
   byId('longer-hint').hidden = !next;
   byId('longer-hint').textContent = next
-    ? `Booked from ${next}. For a longer time, book another room, then cancel this one.` : '';
+    ? `Booked from ${timeText(next)}. For a longer time, book another room, then cancel this one.` : '';
 }
 
 function fillTimes(select, first, last) {
   const options = [];
   for (let minute = first; minute <= last; minute += current.rules.stepMinutes) {
-    const option = el('option', { text: clock(minute) });
+    const option = el('option', { text: timeText(clock(minute)) });
     option.value = minute;
     options.push(option);
   }
@@ -258,7 +258,7 @@ async function moveToFreeTime(opened) {
     return;
   }
   showTimes(from, length);
-  showError(`This time was just taken. ${clock(form.from.value)}–${clock(form.to.value)} is still free.`);
+  showError(`This time was just taken. ${rangeText(clock(form.from.value), clock(form.to.value))} is still free.`);
 }
 
 byId('booking-form').addEventListener('submit', book);

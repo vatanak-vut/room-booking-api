@@ -1,5 +1,5 @@
 import { durationText, plural } from './text.js';
-import { clockTime, minutes } from './time.js';
+import { clockTime, minutes, timeText } from './time.js';
 
 const refused = (reason) => ({ fits: false, reason });
 const startOf = (free) => minutes(clockTime(free.startAt));
@@ -21,8 +21,8 @@ export function checkRoom(room, { from, isNow, length, people }) {
 
   const start = minutes(from);
   const free = room.freeTimes.find((time) => contains(time, start));
-  if (!free) return refused(isNow ? 'Not free now' : `Busy at ${from}`);
-  if (start + (length ?? 0) > endOf(free)) return refused(`Free only until ${clockTime(free.endAt)}`);
+  if (!free) return refused(isNow ? 'Not free now' : `Busy at ${timeText(from)}`);
+  if (start + (length ?? 0) > endOf(free)) return refused(`Free only until ${timeText(clockTime(free.endAt))}`);
   return { fits: true, from };
 }
 
