@@ -134,7 +134,7 @@ In query strings, encode the offset's `+` as `%2B`, e.g. `start=2026-12-28T09:00
 | 400 | `OUTSIDE_OFFICE_HOURS` | not Mon–Sat 08:00–17:00 (A4), or on a public holiday (A79) |
 | 400 | `BOOKING_TOO_LONG` | longer than 2 hours |
 | 400 | `OVER_CAPACITY` | more attendees than the room has seats |
-| 400 | `ROOM_INACTIVE` | the room is switched off |
+| 400 | `ROOM_INACTIVE` | the room is deactivated |
 | 400 | `CANCEL_REASON_REQUIRED` | an admin cancels someone else's booking without a reason |
 | 400 | `DATE_RANGE_TOO_LARGE` | the list range is over 31 days |
 | 400 | `WRONG_PASSWORD` | changing my password: the current one is wrong (A60) |

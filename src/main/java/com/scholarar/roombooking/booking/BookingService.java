@@ -160,7 +160,7 @@ public class BookingService {
         Room room = rooms.findById(roomId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Room " + roomId + " does not exist."));
         if (!room.isActive()) {
-            throw new ApiException(ErrorCode.ROOM_INACTIVE, room.getName() + " is switched off and can't be booked.");
+            throw new ApiException(ErrorCode.ROOM_INACTIVE, room.getName() + " is deactivated and can't be booked.");
         }
 
         policy.check(startAt, endAt, attendees, room.getCapacity());
