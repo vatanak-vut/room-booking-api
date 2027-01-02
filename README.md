@@ -3,16 +3,26 @@
 Spring Boot backend for booking meeting rooms at Scholarar, built to replace booking
 rooms in a Telegram group chat.
 
-- **See what's free:** a web page made for phones shows every room's free and booked times.
+- **See what's free:** a web page for phones and computers shows every room's free and booked times. Search by time, length and number of people.
+- **Your day on one page:** Home shows a clock, how many rooms are free now, your bookings today and the next 7 days.
 - **No double bookings:** the app checks every booking, and the database checks it again.
-- **Telegram stays up to date:** a bot posts each new, changed or cancelled booking, and the day's schedule at 08:00 on open days.
+- **Closed days:** rooms can't be booked on Sundays or on Cambodia's public holidays. A calendar shows the holidays and your bookings.
+- **Accounts:** people ask for an account on the login page, and an admin approves them. Admins can also edit or cancel any booking.
+- **Telegram stays up to date:** a bot posts each new, changed or cancelled booking, and the day's schedule at 8:00 AM on open days.
 
-**Status:** the API, the Telegram posts and the staff web page work; going live is next (see [docs/roadmap.md](docs/roadmap.md)).
+**Status:** the API, the Telegram posts and the web page work, and a test server is running; the demo is next (see [docs/roadmap.md](docs/roadmap.md)).
 
 <p>
-  <img src="docs/images/login.png" alt="Login page with the robot logo" width="250">
-  <img src="docs/images/day-view.png" alt="Day view: each room's free and booked times" width="250">
+  <img src="docs/images/home.png" alt="Home on a phone: clock, rooms free now and today's bookings" width="250">
+  <img src="docs/images/day-view.png" alt="Rooms: each room's free and booked times" width="250">
   <img src="docs/images/booking-form.png" alt="Booking form for a free time" width="250">
+</p>
+
+On a computer, the menu is on the left:
+
+<p>
+  <img src="docs/images/home-computer.png" alt="Home on a computer: clock, today's bookings and the next 7 days" width="760">
+  <img src="docs/images/calendar.png" alt="Calendar with public holidays and my bookings" width="760">
 </p>
 
 The names and bookings in these pictures are made up.
@@ -22,6 +32,7 @@ The names and bookings in these pictures are made up.
 - Java 21
 - Maven 3.9+, or use the included wrapper: `./mvnw` (`mvnw.cmd` on Windows) instead of `mvn`
 - Docker Desktop (for the local database and the integration tests)
+- Node 22.7 or newer (only for the web page tests)
 
 ## 1. Create `.env`
 
@@ -66,11 +77,24 @@ mvn spring-boot:run
 On start, Flyway applies the migrations in `src/main/resources/db/migration`.
 Open the web page at http://localhost:8080. The API runs there too, until you press Ctrl+C.
 
-> ⚠️ **Local use only for now.** Going online needs HTTPS, because the page sends passwords and login tokens.
+Log in with the admin email and password from `.env`.
 
-## 4. Try the API and add rooms
+> ⚠️ **This address is only for your own computer.** A real server needs HTTPS, because the page sends passwords and login tokens.
 
-There are no admin screens yet, so admins add rooms in Swagger UI.
+### Add people
+
+- They tap **Create account** on the login page. An admin then opens **Users** and taps **Approve** or **Reject**.
+- On a computer, **Users** is in the menu. On a phone, open **Profile** first.
+- New accounts are always members. To add another admin, change the role with `PATCH /api/users/{id}` in Swagger UI (step 4).
+
+### Change the booking rules
+
+Office hours, open days, the longest booking and the public holidays are in `src/main/resources/application.yml`, under `booking`.
+**Every autumn, add the next year's public holidays there.** Restart the app after a change.
+
+## 4. Add rooms and try the API
+
+There is no page for rooms yet, so admins add them in Swagger UI.
 
 1. Put `APP_SWAGGER_ENABLED=true` in `.env` and restart the app.
 2. Open http://localhost:8080/swagger-ui.html.
@@ -90,6 +114,7 @@ There are no admin screens yet, so admins add rooms in Swagger UI.
 |---|---|---|
 | `mvn test` | Unit tests (booking rules, web layer, security) | No |
 | `mvn verify` | Unit tests + integration tests (`*IT`) on a throwaway PostgreSQL | Yes |
+| `node --test "src/test/js/*.test.mjs"` | Web page tests (times, search, calendar) | No |
 
 ## Troubleshooting
 
@@ -98,7 +123,7 @@ There are no admin screens yet, so admins add rooms in Swagger UI.
 | `connection refused` on port 5432 | The database isn't running. Open Docker Desktop and run `docker compose ps`; Docker Desktop may pause containers when idle. |
 | `no configuration file provided` | Run docker compose from the project root, where `compose.yml` is. |
 | Bookings are saved but not posted to Telegram | Look for `Telegram` in the app's log. `upgraded to a supergroup` means the group has a new id: copy `migrate_to_chat_id` from that line into `APP_TELEGRAM_CHAT_ID` and restart the app. |
-| Flyway `checksum mismatch` | An applied migration was edited. Never change an applied `V*.sql` file; add a new `V2__...sql` instead. |
+| Flyway `checksum mismatch` | An applied migration was edited. Never change an applied `V*.sql` file; add a new file with the next number instead, such as `V3__...sql`. |
 
 ## Documentation
 
