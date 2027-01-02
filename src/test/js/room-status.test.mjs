@@ -37,3 +37,9 @@ test('a room with no free time left says so', () => {
 test('another day has no status without a search', () => {
   assert.equal(statusAt('12:52', { freeTimes: [time('08:00', '17:00')] }, '2027-01-03'), null);
 });
+
+test('a room that does not fit gives the reason and its next free time', () => {
+  const statusOf = (result) => roomStatus({ freeTimes: [], bookings: [] }, schedule, { result, today: TODAY, now: 0 });
+  assert.deepEqual(statusOf({ fits: false, reason: 'Busy at 9:30 AM', next: '10:30' }), { text: 'Busy at 9:30 AM · Next free 10:30 AM' });
+  assert.deepEqual(statusOf({ fits: false, reason: 'Only 4 seats', next: null }), { text: 'Only 4 seats' });
+});

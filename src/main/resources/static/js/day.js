@@ -5,13 +5,14 @@ import { byId, el, showNotice } from './dom.js';
 import { nextFreeTime, runningStep, timeChoices } from './free-at.js';
 import { otherLengths, quickLengths } from './lengths.js';
 import { keepPlaces, sortRooms } from './room-order.js';
-import { checkRoom, contains, enoughSeatsFirst, matchingTimes } from './room-search.js';
+import { bookingTime, checkRoom, enoughSeatsFirst, matchingTimes, nextFit } from './room-search.js';
 import { roomStatus } from './room-status.js';
 import { bookerText, bookLabel, durationText, plural, shortDuration } from './text.js';
-import { addDays, clock, clockTime, formatDate, minutes, offsetOf, timeRange, timeText } from './time.js';
+import { addDays, clock, clockTime, formatDate, minutes, offsetOf, rangeText, timeRange, timeText } from './time.js';
 import { makeBookable, percent } from './timeline.js';
 
 const DAY_CONTROLS = ['previous-day', 'pick-day', 'next-day']; // off until the first schedule is here
+const FEW_ROOMS = 3; // at most this many rooms that don't fit start unfolded (A73)
 
 let today; // the server's date, so a phone with a wrong date can't change it
 let shown;
@@ -167,7 +168,10 @@ function setDragging(isOn) {
 
 // Rooms that fit come first, the others are folded into one line (A73)
 function renderGroups(schedule, keepOrder) {
-  const results = new Map(schedule.rooms.map((room) => [room.id, checkRoom(room, schedule.search)]));
+  const results = new Map(schedule.rooms.map((room) => {
+    const result = checkRoom(room, schedule.search);
+    return [room.id, result.fits ? result : { ...result, next: nextFit(room, schedule.search) }];
+  }));
   // A refresh must not move a room to the other group under someone's finger
   const old = keepOrder ? fittingRooms : new Map();
   fittingRooms = new Map([...results].map(([id, { fits }]) => [id, old.get(id) ?? fits]));
@@ -186,7 +190,8 @@ function renderOthers(rooms, isOpen) {
   const summary = el('summary', { text: `${plural(rooms.length, 'room')} ${rooms.length === 1 ? 'doesn’t' : 'don’t'} fit` });
   const details = el('details', {}, summary, ...rooms);
   details.id = 'other-rooms';
-  details.open = othersOpen ?? isOpen;
+  // A few rooms are quick to read, and each one says why it doesn't fit
+  details.open = othersOpen ?? (isOpen || rooms.length <= FEW_ROOMS);
   // The click comes before the line opens or closes
   summary.addEventListener('click', () => { othersOpen = !details.open; });
   return details;
@@ -408,7 +413,7 @@ function renderRoom(room, schedule, result) {
   const isFolded = matching
     ? (time) => !(time.free && matching.includes(time.startAt))
     : (time) => schedule.date === today && !time.free && hasEnded(time);
-  const show = (time) => renderTime(time, room, schedule.search, result);
+  const show = (time) => renderTime(time, room, schedule.search);
   const rows = times.filter((time) => !isFolded(time)).map(show);
   const folded = times.filter(isFolded).map(show);
   const fold = folded.length > 0 && (matching
@@ -475,15 +480,15 @@ function renderStrip(times, schedule) {
   return strip;
 }
 
-function renderTime(time, room, search, result) {
+function renderTime(time, room, search) {
   const range = timeRange(time);
   if (time.free) {
-    const start = result?.from ?? search?.from;
-    const from = start && contains(time, minutes(start)) ? start : undefined;
+    const { from, to } = bookingTime(time, search);
+    const chosen = to ? rangeText(from, to) : from && timeText(from);
     const button = el('button', { className: 'free-time', onClick: () => startBooking(room, time, from, search) },
       el('span', { text: range }), el('span', { text: 'Free' }),
-      el('span', { className: 'book', text: from ? `Book ${timeText(from)}` : 'Book' }));
-    button.setAttribute('aria-label', bookLabel(room.name, range, from && timeText(from)));
+      el('span', { className: 'book', text: chosen ? `Book ${chosen}` : 'Book' }));
+    button.setAttribute('aria-label', bookLabel(room.name, range, chosen));
     Object.assign(button.dataset, { startAt: time.startAt, endAt: time.endAt });
     return el('li', {}, button);
   }

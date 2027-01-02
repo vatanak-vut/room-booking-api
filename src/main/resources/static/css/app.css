@@ -523,6 +523,7 @@ form .field-error {
   color: var(--text-soft);
   font-weight: 600;
   text-align: right;
+  text-wrap: balance;
 }
 
 .status.is-free {

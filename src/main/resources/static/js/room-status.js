@@ -2,7 +2,9 @@ import { clock, clockTime, minutes, offsetOf, rangeText, timeText } from './time
 
 // What people ask first: can I use this room right now, or at the time I picked? (A64)
 export function roomStatus(room, { date, officeHours, search }, { result, today, now }) {
-  if (result && !result.fits) return { text: result.reason };
+  if (result && !result.fits) {
+    return { text: result.next ? `${result.reason} · Next free ${timeText(result.next)}` : result.reason };
+  }
   if (search?.length) {
     return { text: `Free ${rangeText(result.from, clock(minutes(result.from) + search.length))}`, free: true };
   }

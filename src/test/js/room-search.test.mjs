@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { runningStep } from '../../main/resources/static/js/free-at.js';
-import { checkRoom, enoughSeatsFirst, matchingTimes } from '../../main/resources/static/js/room-search.js';
+import { bookingTime, checkRoom, enoughSeatsFirst, matchingTimes, nextFit } from '../../main/resources/static/js/room-search.js';
 
 const at = (time) => `2026-12-28T${time}:00+07:00`;
 const free = (start, end) => ({ startAt: at(start), endAt: at(end) });
@@ -96,4 +96,38 @@ test('the order stays when no number of people is chosen', () => {
 test('rooms in the same group keep their order', () => {
   const result = enoughSeatsFirst([room(4), room(12), room(2), room(10)], 10);
   assert.deepEqual(result.map(({ capacity }) => capacity), [12, 10, 4, 2]);
+});
+
+test('a busy room gives its next free time that is long enough', () => {
+  const day = room(8, free('08:00', '09:00'), free('10:00', '10:30'), free('11:00', '17:00'));
+  assert.equal(nextFit(day, search({ from: '09:30', length: 60 })), '11:00');
+  assert.equal(nextFit(day, search({ from: '09:30' })), '10:00');
+});
+
+test('a free time that ends too early is not the next one', () => {
+  const day = room(8, free('14:00', '15:00'), free('16:00', '17:00'));
+  assert.equal(nextFit(day, search({ from: '14:30', length: 60 })), '16:00');
+});
+
+test('there is no next free time later that day, or with too few seats', () => {
+  assert.equal(nextFit(room(8, free('08:00', '09:00'), free('16:30', '17:00')), search({ from: '09:30', length: 60 })), null);
+  assert.equal(nextFit(room(4, free('10:00', '17:00')), search({ from: '09:30', people: 6 })), null);
+});
+
+test('with a length, the Book button has the whole time', () => {
+  const chosen = search({ from: '09:30', length: 60 });
+  assert.deepEqual(bookingTime(free('08:00', '12:00'), chosen), { from: '09:30', to: '10:30' });
+  assert.deepEqual(bookingTime(free('13:00', '17:00'), chosen), { from: '13:00', to: '14:00' });
+});
+
+test('without a length, the Book button has only the chosen start', () => {
+  assert.deepEqual(bookingTime(free('08:00', '12:00'), search({ from: '09:30' })), { from: '09:30' });
+  assert.deepEqual(bookingTime(free('13:00', '17:00'), search({ from: '09:30' })), {});
+  assert.deepEqual(bookingTime(free('13:00', '17:00'), undefined), {});
+});
+
+test('a free time that is too short has no whole time on its button', () => {
+  const chosen = search({ from: '14:30', length: 60 });
+  assert.deepEqual(bookingTime(free('14:00', '15:00'), chosen), { from: '14:30' });
+  assert.deepEqual(bookingTime(free('16:30', '17:00'), chosen), {});
 });
