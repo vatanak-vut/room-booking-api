@@ -8,6 +8,7 @@ rooms in a Telegram group chat.
 - **No double bookings:** the app checks every booking, and the database checks it again.
 - **Closed days:** rooms can't be booked on Sundays or on Cambodia's public holidays. A calendar shows the holidays and your bookings.
 - **Accounts:** people ask for an account on the login page, and an admin approves them. Admins can also edit or cancel any booking.
+- **Privacy:** a short page says what is saved and who sees it. It opens without a login.
 - **Telegram stays up to date:** a bot posts each new, changed or cancelled booking, and the day's schedule at 8:00 AM on open days.
 
 **Status:** the API, the Telegram posts and the web page work, and a test server is running; the demo is next (see [docs/roadmap.md](docs/roadmap.md)).
@@ -18,12 +19,13 @@ rooms in a Telegram group chat.
   <img src="docs/images/booking-form.png" alt="Booking form for a free time" width="250">
 </p>
 
-On a computer, the menu is on the left:
+On a computer, the menu is on the left. The last picture is the login page:
 
 <p>
   <img src="docs/images/rooms-computer.png" alt="Rooms on a computer: dragging on a room's bar to book 11:00 AM to 12:30 PM" width="760">
   <img src="docs/images/home-computer.png" alt="Home on a computer: clock, today's bookings and the next 7 days" width="760">
   <img src="docs/images/calendar.png" alt="Calendar with public holidays and my bookings" width="760">
+  <img src="docs/images/login-computer.png" alt="Login page on a computer: a big title, the robot with a key, and the form" width="760">
 </p>
 
 The names and bookings in these pictures are made up.
@@ -50,7 +52,7 @@ Create a file named `.env` in the project root with these variables:
 | `APP_ADMIN_EMAIL` | First admin's email. Used only when there are no users yet. | `admin@example.com` |
 | `APP_ADMIN_PASSWORD` | First admin's password; at least 8 characters. | choose your own |
 | `APP_ADMIN_NAME` | *(optional)* First admin's name, default `Admin` | |
-| `APP_EMAIL_DOMAINS` | *(optional)* Email domains that may log in, separated by commas. Empty means any domain. | `gmail.com,example.com` |
+| `APP_EMAIL_DOMAINS` | *(optional)* Email domains that may log in or ask for an account, separated by commas. Empty means any domain. People with another domain can't log in, even if they already have an account. | `gmail.com,example.com` |
 | `APP_REGISTRATION_MAX_WAITING` | *(optional)* How many people can wait for an admin's approval at once, default `20`. `0` turns registration off. | `20` |
 | `APP_TELEGRAM_BOT_TOKEN` | *(optional)* Bot token from `@BotFather`. If this or the chat id is empty, messages only go to the log. | |
 | `APP_TELEGRAM_CHAT_ID` | *(optional)* The Telegram group's id, with the minus sign. Use a test group on your own computer. | `-1001234567890` |
