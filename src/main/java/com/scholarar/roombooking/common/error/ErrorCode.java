@@ -23,6 +23,8 @@ public enum ErrorCode {
     INVALID_CREDENTIALS(401),
     FORBIDDEN(403),
     USER_INACTIVE(403),
+    ACCOUNT_PENDING(403),
+    REGISTRATION_CLOSED(403),
 
     // 404
     NOT_FOUND(404),
@@ -36,6 +38,7 @@ public enum ErrorCode {
     EMAIL_TAKEN(409),
     ROOM_NAME_TAKEN(409),
     LAST_ADMIN(409),
+    USER_NOT_WAITING(409),
 
     // 429 — slow down
     TOO_MANY_ATTEMPTS(429);

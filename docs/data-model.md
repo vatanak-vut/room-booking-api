@@ -17,6 +17,7 @@ erDiagram
         varchar password_hash
         varchar role "MEMBER | ADMIN | APPROVER"
         boolean active
+        boolean pending
         timestamptz created_at
         timestamptz updated_at
     }
@@ -61,6 +62,7 @@ erDiagram
 | password_hash | varchar(100) | BCrypt hash, never the real password |
 | role | varchar(20) | `MEMBER`, `ADMIN`, `APPROVER` |
 | active | boolean | default true. If false, the user can't log in |
+| pending | boolean | default false. True while waiting for an admin's approval (A78); then `active` must be false (database check) |
 | created_at / updated_at | timestamptz | set by the app |
 
 ### rooms

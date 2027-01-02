@@ -21,13 +21,14 @@ import com.scholarar.roombooking.auth.WithAppSecurity;
 import com.scholarar.roombooking.booking.BookingService;
 import com.scholarar.roombooking.booking.ScheduleService;
 import com.scholarar.roombooking.room.RoomService;
+import com.scholarar.roombooking.user.RegistrationService;
 import com.scholarar.roombooking.user.UserService;
 
 @WebMvcTest(properties = "APP_SWAGGER_ENABLED=true")
 @WithAppSecurity
 @WithSwagger
 @MockitoBean(types = {AuthService.class, BookingService.class, ScheduleService.class, RoomService.class,
-        UserService.class})
+        UserService.class, RegistrationService.class})
 class SwaggerOnTest {
 
     @Autowired

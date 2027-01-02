@@ -43,6 +43,9 @@ auth:
   # Comma-separated, e.g. gmail.com,example.com; empty means any domain (A72)
   email:
     allowed-domains: ${APP_EMAIL_DOMAINS:}
+  # Requests that may wait for an admin at once; 0 turns registration off (A78)
+  registration:
+    max-waiting: ${APP_REGISTRATION_MAX_WAITING:20}
   # Created on startup only if the users table is empty (A23)
   first-admin:
     email: ${APP_ADMIN_EMAIL:}

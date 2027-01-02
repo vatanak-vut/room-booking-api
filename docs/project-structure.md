@@ -11,7 +11,8 @@ src/main/java/com/scholarar/roombooking/
     error/      ErrorCode, ApiException, GlobalExceptionHandler (→ ProblemDetail, A22)
     config/     ClockConfig (A27), OpenApiConfig (A69)
   auth/         AuthController, AuthService, LoginLimiter (A71), JwtService, JwtUserConverter, SecurityErrorHandler, SecurityConfig, dto/
-  user/         User, Role, UserRepository, UserService, UserController, MeController (A60), FirstAdminCreator (A23), EmailProperties (A72), dto/
+  user/         User, Role, UserRepository, UserService, UserController, MeController (A60), FirstAdminCreator (A23), EmailProperties (A72),
+                RegistrationController, RegistrationService, RegistrationProperties (A78), PasswordRules (A42), dto/
   room/         Room, RoomRepository, RoomService, RoomController, dto/
   booking/      Booking, BookingStatus, BookingRepository, BookingService, BookingController,
                 ScheduleService, ScheduleController (A54), BookingChangedEvent (A58),
@@ -29,12 +30,13 @@ src/main/java/com/scholarar/roombooking/
 src/main/resources/
   application.yml
   db/migration/V1__init.sql        (Flyway, A10)
+  db/migration/V2__registration.sql (A78)
   static/                          the staff web page (A59): index.html, css/, img/, fonts/
     js/   app.js (login, which screen shows), day.js (day view), booking-form.js, my-bookings.js,
           change-password.js, room-order.js and free-at.js (A64), room-search.js (A73),
           edit-times.js (A70), booked-times.js (A76), all-bookings.js and access.js (A75),
           booking-list.js, edit-booking.js and cancel-booking.js (shared by both lists),
-          profile.js (A77), api.js (requests, token), dom.js, text.js, time.js
+          profile.js (A77), register.js and users.js (A78), api.js (requests, token), dom.js, text.js, time.js
 
 src/test/js/                       tests for the page's plain functions, run with Node (A73)
 

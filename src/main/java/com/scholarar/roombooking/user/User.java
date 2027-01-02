@@ -34,6 +34,9 @@ public class User {
 
     private boolean active = true;
 
+    // Registered, but no admin has approved it yet (A78)
+    private boolean pending;
+
     @CreationTimestamp
     @Column(updatable = false)
     private OffsetDateTime createdAt;
@@ -49,6 +52,13 @@ public class User {
         this.email = normalizeEmail(email);
         this.passwordHash = passwordHash;
         this.role = role;
+    }
+
+    public static User waiting(String fullName, String email, String passwordHash) {
+        User user = new User(fullName, email, passwordHash, Role.MEMBER);
+        user.active = false;
+        user.pending = true;
+        return user;
     }
 
     // Lowercase so "Dara@x.com" and "dara@x.com" are the same account (A40)
@@ -94,6 +104,14 @@ public class User {
 
     public void setActive(boolean active) {
         this.active = active;
+        // Switching on a waiting account approves it
+        if (active) {
+            pending = false;
+        }
+    }
+
+    public boolean isPending() {
+        return pending;
     }
 
     public OffsetDateTime getCreatedAt() {

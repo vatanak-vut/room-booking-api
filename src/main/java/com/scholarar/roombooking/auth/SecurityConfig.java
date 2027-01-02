@@ -53,7 +53,7 @@ public class SecurityConfig {
                     }
                     auth
                         .requestMatchers(HttpMethod.GET, PAGE_FILES).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/rooms/**").authenticated()
                         .requestMatchers("/api/rooms/**").hasRole("ADMIN")
                         .requestMatchers("/api/users/**").hasRole("ADMIN")

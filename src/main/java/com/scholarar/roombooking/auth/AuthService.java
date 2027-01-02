@@ -19,7 +19,7 @@ import com.scholarar.roombooking.user.UserRepository;
 @Service
 public class AuthService {
 
-    // One message for every failure, so nobody can find out which emails exist
+    // One message for a wrong email or password, so nobody can find out which emails exist
     private static final String BAD_LOGIN = "Wrong email or password";
 
     private final UserRepository users;
@@ -54,6 +54,11 @@ public class AuthService {
         String hash = found.map(User::getPasswordHash).orElse(dummyHash);
         boolean passwordOk = passwordEncoder.matches(request.password(), hash);
 
+        // Only with the right password, so nobody else learns that this email registered (A78)
+        if (passwordOk && found.filter(User::isPending).isPresent()) {
+            loginLimiter.clear(email);
+            throw new ApiException(ErrorCode.ACCOUNT_PENDING, "An admin has not approved your account yet.");
+        }
         User user = found
                 .filter(u -> passwordOk && u.isActive())
                 .orElseThrow(() -> new ApiException(ErrorCode.INVALID_CREDENTIALS, BAD_LOGIN));

@@ -5,6 +5,7 @@ import java.net.URI;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,6 +39,17 @@ public class UserController {
     public PageResponse<UserResponse> list(@RequestParam(required = false) Boolean active,
                                            @PageableDefault(sort = "fullName") Pageable pageable) {
         return service.list(active, pageable);
+    }
+
+    @GetMapping("/waiting")
+    public PageResponse<UserResponse> waiting(@PageableDefault(sort = "createdAt") Pageable pageable) {
+        return service.waiting(pageable);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> reject(@PathVariable Long id) {
+        service.reject(id);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping

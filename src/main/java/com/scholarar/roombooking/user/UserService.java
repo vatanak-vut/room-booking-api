@@ -1,7 +1,5 @@
 package com.scholarar.roombooking.user;
 
-import java.nio.charset.StandardCharsets;
-
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,9 +18,6 @@ import com.scholarar.roombooking.user.dto.UserResponse;
 @Transactional
 public class UserService {
 
-    // BCrypt's own limit, counted in bytes: one Khmer letter is 3
-    private static final int MAX_PASSWORD_BYTES = 72;
-
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final EmailProperties emails;
@@ -39,8 +34,22 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public PageResponse<UserResponse> list(Boolean active, Pageable pageable) {
-        var page = active == null ? users.findAll(pageable) : users.findByActive(active, pageable);
+        var page = active == null ? users.findByPending(false, pageable)
+                : users.findByActiveAndPendingFalse(active, pageable);
         return PageResponse.from(page.map(UserResponse::from));
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<UserResponse> waiting(Pageable pageable) {
+        return PageResponse.from(users.findByPending(true, pageable).map(UserResponse::from));
+    }
+
+    // Only a waiting account can be deleted: it has no bookings yet (A78)
+    public void reject(Long id) {
+        if (users.deleteWaiting(id) == 0) {
+            throw new ApiException(ErrorCode.USER_NOT_WAITING,
+                    findUser(id).getFullName() + " is not waiting for approval.");
+        }
     }
 
     public UserResponse create(CreateUserRequest request) {
@@ -104,13 +113,7 @@ public class UserService {
     }
 
     private void checkPassword(String password) {
-        if (password.length() < minPasswordLength) {
-            throw new ApiException(ErrorCode.VALIDATION_FAILED,
-                    "Password must be at least " + minPasswordLength + " characters.");
-        }
-        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-            throw new ApiException(ErrorCode.VALIDATION_FAILED, "Password is too long. Use a shorter one.");
-        }
+        PasswordRules.check(password, minPasswordLength);
     }
 
     private User findUser(Long id) {
