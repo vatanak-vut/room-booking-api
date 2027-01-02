@@ -1,3 +1,4 @@
+import { isMine } from './access.js';
 import { request } from './api.js';
 import { bookedTimes } from './booked-times.js';
 import { byId, el, showFieldError } from './dom.js';
@@ -80,12 +81,16 @@ function showTimes(from, length) {
 
 // Who has the room around this time (A76)
 function showBookedTimes() {
-  const { room, booking } = current;
+  const { room, booking, me } = current;
   const times = bookedTimes(room, { bookingId: booking?.id, now: Date.now() });
   byId('booked-times').hidden = times.length === 0;
-  byId('booked-list').replaceChildren(...times.map((time) => el('li', {},
-    el('span', { text: timeRange(time) }),
-    el('span', { className: 'booker', text: bookerText(time) }))));
+  byId('booked-list').replaceChildren(...times.map((time) => {
+    const mine = isMine(time, me);
+    return el('li', { className: mine && 'is-mine' },
+      el('span', { text: timeRange(time) }),
+      el('span', { className: 'booker', text: bookerText(time) }),
+      mine && el('span', { className: 'you', text: 'You' }));
+  }));
 }
 
 function fillStartTimes(from, length) {

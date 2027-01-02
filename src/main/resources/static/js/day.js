@@ -1,3 +1,4 @@
+import { isMine } from './access.js';
 import { request, requestOnce } from './api.js';
 import { forgetPeople, openBookingForm } from './booking-form.js';
 import { byId, el, showNotice } from './dom.js';
@@ -15,6 +16,7 @@ let shown;
 let latest; // the schedule on the screen
 let roomInfo;
 let rules;
+let me; // empty if the profile could not load; then no booking says "You"
 let latestLoad = 0;
 let shownLoad = 0; // the load that is on the screen
 let updatedAt;
@@ -44,6 +46,7 @@ export async function showDay(date, { keepOrder = false } = {}) {
     request(date ? `/api/schedule?date=${date}` : '/api/schedule'),
     requestOnce('/api/rooms?size=100'),
     requestOnce('/api/booking-rules'),
+    requestOnce('/api/auth/me').catch(() => null),
   ]).catch((error) => {
     // A newer load already worked, so this error no longer matters
     if (load > shownLoad) throw error;
@@ -51,7 +54,7 @@ export async function showDay(date, { keepOrder = false } = {}) {
   // A slow older answer must not replace a newer one
   if (!answers || load !== latestLoad) return;
 
-  const [schedule, rooms, bookingRules] = answers;
+  const [schedule, rooms, bookingRules, profile] = answers;
   shownLoad = load;
   updatedAt = new Date();
   byId('refresh-problem').hidden = true;
@@ -59,6 +62,7 @@ export async function showDay(date, { keepOrder = false } = {}) {
   shown = schedule.date;
   roomInfo = rooms;
   rules = bookingRules;
+  me = profile;
   latest = schedule;
   render(keepOrder);
 }
@@ -99,7 +103,7 @@ export const refresh = (options) => showDay(shown === today ? undefined : shown,
 
 export function forgetDay() {
   shownLoad = ++latestLoad;
-  today = shown = latest = updatedAt = bookingFrom = undefined;
+  today = shown = latest = updatedAt = bookingFrom = me = undefined;
   byId('refresh-problem').hidden = true;
   pickedTime = '';
   pickedLength = pickedPeople = null;
@@ -418,16 +422,18 @@ function renderTime(time, room, search, result) {
     Object.assign(button.dataset, { startAt: time.startAt, endAt: time.endAt });
     return el('li', {}, button);
   }
-  return el('li', {},
+  const mine = isMine(time, me);
+  return el('li', { className: mine && 'is-mine' },
     el('span', { text: range }),
-    el('span', { className: 'what', text: time.purpose }, el('span', { className: 'who', text: bookerText(time) })));
+    el('span', { className: 'what', text: time.purpose }, el('span', { className: 'who', text: bookerText(time) })),
+    mine && el('span', { className: 'you', text: 'You' }));
 }
 
 function startBooking(room, time, from, search) {
   const reload = (options) => document.dispatchEvent(new CustomEvent('bookings-changed', { detail: options }));
   bookingFrom = { roomId: String(room.id), startAt: time.startAt, endAt: time.endAt };
   openBookingForm({
-    room, time, from, rules,
+    room, time, from, rules, me,
     length: search?.length,
     people: search?.people,
     onRefused: () => reload(),

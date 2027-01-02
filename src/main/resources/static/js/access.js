@@ -8,8 +8,11 @@ export function allowedPage(hash, me) {
   return ['#rooms', '#my-bookings', '#calendar', '#profile'].includes(hash) ? hash : '#';
 }
 
+// "me" is empty until the profile is loaded
+export const isMine = (booking, me) => Boolean(me) && booking.bookedBy.id === me.id;
+
 // The owner should know why an admin cancelled (A25)
-export const needsReason = (booking, me) => booking.bookedBy.id !== me.id;
+export const needsReason = (booking, me) => !isMine(booking, me);
 
 export const isActive = ({ status }) => status === 'APPROVED' || status === 'PENDING';
 

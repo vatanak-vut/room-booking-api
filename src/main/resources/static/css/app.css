@@ -616,6 +616,28 @@ form .field-error {
   font-size: 0.875rem;
 }
 
+/* My own booking: "You" on the right, in line with the Book buttons (A76) */
+.times li.is-mine:not(:has(.free-time)) {
+  grid-template-columns: minmax(min-content, 8.75rem) 1fr auto;
+  padding-right: 0.375rem;
+}
+
+.you {
+  padding: 0.125rem 0.625rem;
+  border-radius: 1rem;
+  background: var(--track);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* On the smallest phones, a narrower time leaves room for whole words */
+@media (max-width: 22rem) {
+  .times li:not(:has(.free-time)), .times .free-time, .times li.is-mine:not(:has(.free-time)) {
+    grid-template-columns: minmax(min-content, 7.25rem) 1fr auto;
+  }
+}
+
 /* My bookings */
 
 .my-day h3 {
@@ -1195,6 +1217,16 @@ button.month-day:hover {
   grid-template-columns: minmax(min-content, 8.75rem) 1fr;
   column-gap: 0.5rem;
   padding-block: 0.25rem;
+}
+
+.booked-times li.is-mine {
+  grid-template-columns: minmax(min-content, 8.75rem) 1fr auto;
+  align-items: center;
+}
+
+/* The list behind it is already grey */
+.booked-times .you {
+  background: var(--surface);
 }
 
 .booker {

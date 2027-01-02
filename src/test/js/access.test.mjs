@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { allowedPage, canEdit, needsReason } from '../../main/resources/static/js/access.js';
+import { allowedPage, canEdit, isMine, needsReason } from '../../main/resources/static/js/access.js';
 
 const admin = { id: 1, role: 'ADMIN' };
 const member = { id: 2, role: 'MEMBER' };
@@ -63,4 +63,13 @@ test('a booking that starts now or is running can not be edited', () => {
 
 test('a cancelled booking can not be edited', () => {
   assert.equal(canEditAt('08:00', 'CANCELLED'), false);
+});
+
+test('a booking is mine only when my account made it', () => {
+  assert.equal(isMine({ bookedBy: { id: 1 } }, { id: 1 }), true);
+  assert.equal(isMine({ bookedBy: { id: 2 } }, { id: 1 }), false);
+});
+
+test('no booking is mine while my profile is not loaded', () => {
+  assert.equal(isMine({ bookedBy: { id: 1 } }, null), false);
 });

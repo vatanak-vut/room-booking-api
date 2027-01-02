@@ -18,9 +18,10 @@ const reload = () => document.dispatchEvent(new CustomEvent('bookings-changed'))
 async function edit(booking, { viewId, bookedBy }) {
   const thisEdit = ++latestEdit;
   try {
-    const [schedule, rules] = await Promise.all([
+    const [schedule, rules, me] = await Promise.all([
       request(`/api/schedule?date=${dateOf(booking.startAt)}`),
       requestOnce('/api/booking-rules'),
+      requestOnce('/api/auth/me').catch(() => null),
     ]);
     // The person tapped another button or left the page
     if (thisEdit !== latestEdit || byId(viewId).hidden) return;
@@ -35,7 +36,7 @@ async function edit(booking, { viewId, bookedBy }) {
       return;
     }
     openBookingForm({
-      room, time, rules, booking, bookedBy,
+      room, time, rules, booking, bookedBy, me,
       from: clockTime(booking.startAt),
       onRefused: reload,
       onBooked: (saved) => {
