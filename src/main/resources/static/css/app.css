@@ -847,7 +847,7 @@ form .field-error {
 
 /* Phones keep the hover look after a tap, so only for a mouse */
 @media (hover: hover) {
-  .free-time:hover .book {
+  .free-time:hover .book, .primary:hover:not(:disabled) {
     filter: brightness(0.88);
   }
 }
