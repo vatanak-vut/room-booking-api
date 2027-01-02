@@ -25,6 +25,13 @@ export function showFieldError(field, message) {
   field.setAttribute('aria-invalid', Boolean(message));
 }
 
+// Without a text, the button works again and gets its old text back
+export function setBusy(button, text) {
+  button.dataset.label ??= button.textContent;
+  button.disabled = Boolean(text);
+  button.textContent = text ?? button.dataset.label;
+}
+
 let noticeTimer;
 
 export function showNotice(text, color = '') {

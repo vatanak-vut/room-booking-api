@@ -121,6 +121,7 @@ button {
 
 .primary:disabled {
   opacity: 0.6;
+  cursor: default;
 }
 
 /* Login */
@@ -128,7 +129,7 @@ button {
 .login {
   max-width: 24rem;
   margin: 0 auto;
-  padding: 12vh var(--side) 2rem;
+  padding: 1.5rem var(--side) 2rem;
 }
 
 .login h1 {
@@ -138,7 +139,36 @@ button {
 
 .login form {
   display: grid;
-  margin-top: 2rem;
+  margin-top: 1.5rem;
+}
+
+.login-brand, .intro-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.login-brand {
+  margin-bottom: 2rem;
+}
+
+.login-lead {
+  margin-top: 0.5rem;
+  color: var(--text-soft);
+}
+
+/* A box, so a failed login is hard to miss */
+.login form > .error:not(.field-error) {
+  padding: 0.75rem;
+  border: 1px solid var(--error);
+  border-radius: 0.5rem;
+}
+
+/* Lower than in other forms, so the focus ring doesn't touch it */
+.login .field-error, .login .field-hint {
+  margin-top: -0.75rem;
 }
 
 .login-help {
@@ -149,6 +179,31 @@ button {
 .login-help a {
   color: var(--accent-text);
   font-weight: 600;
+}
+
+/* Tall enough for a thumb */
+.login .login-help {
+  margin-top: 0;
+}
+
+.login form + .login-help {
+  margin-top: 0.5rem;
+}
+
+.login .login-help a {
+  display: inline-block;
+  padding-block: 0.6875rem;
+}
+
+.login .login-legal {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.login .login-legal a {
+  padding-block: 0.75rem;
+  color: inherit;
+  font-weight: 400;
 }
 
 .login-note:not(:empty) {
@@ -207,8 +262,8 @@ button {
   padding-left: 1.25rem;
 }
 
-/* The blue half and the "Log in" title are only for computers (A72) */
-.intro, .login-title {
+/* The blue half is only for computers (A72) */
+.intro {
   display: none;
 }
 
@@ -307,11 +362,9 @@ form .field-error {
   background: #fff;
 }
 
-.login img {
-  display: block;
-  width: 6rem;
-  height: 6rem;
-  margin-bottom: 1rem;
+.login img, .intro img {
+  width: 2.75rem;
+  height: 2.75rem;
 }
 
 /* On a phone, the page name is only read aloud */
@@ -1707,72 +1760,6 @@ button.month-day:hover {
     scroll-padding-bottom: 1rem;
   }
 
-  /* Log in and Create account: the blue half on the left, the form on the right */
-  body:has(> .login:not([hidden])) {
-    grid-template-columns: 1fr 1fr;
-    align-content: stretch;
-  }
-
-  body:has(> .login:not([hidden])) .intro {
-    display: grid;
-    place-items: center;
-    padding: 2rem;
-    background: var(--panel);
-    color: var(--on-color);
-  }
-
-  .intro img {
-    display: block;
-    width: 7rem;
-    height: 7rem;
-  }
-
-  .intro-name {
-    margin-top: 1.5rem;
-    font-size: 3rem;
-    font-weight: 700;
-    line-height: 1.15;
-  }
-
-  .intro ul {
-    display: grid;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-    font-size: 1.25rem;
-    list-style: none;
-  }
-
-  .intro li {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .intro svg {
-    flex: none;
-    width: 1.5rem;
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .login {
-    align-self: center;
-    border: 0;
-    background: none;
-  }
-
-  /* The blue half already has them */
-  .login-brand, .login > img {
-    display: none;
-  }
-
-  .login-title {
-    display: block;
-  }
-
   #home-view, #day-view, #my-view, #all-view, #profile-view, #users-view, #calendar-view {
     margin-left: var(--side-width);
     padding-bottom: 2rem;
@@ -2039,5 +2026,99 @@ button.month-day:hover {
   .notice {
     bottom: 1.5rem;
     left: calc(50% + var(--side-width) / 2);
+  }
+}
+
+/* Log in and Create account: two halves. An upright tablet keeps the card (A72) */
+@media (min-width: 64rem) and (orientation: landscape) {
+  body:has(> .login:not([hidden])) {
+    grid-template-columns: 1fr 1fr;
+    align-content: stretch;
+  }
+
+  body:has(> .login:not([hidden])) .intro {
+    display: grid;
+    place-items: start center;
+    padding: max(2rem, 20vh) 2rem 2rem;
+    background: var(--panel);
+    color: var(--on-color);
+  }
+
+  .intro > div {
+    width: 100%;
+    max-width: 28rem;
+  }
+
+  .intro-lead {
+    margin-top: 2rem;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .preview {
+    margin-top: 2rem;
+    padding: 1.25rem;
+    border-radius: 1rem;
+    background: var(--surface);
+    color: var(--text);
+    pointer-events: none;
+  }
+
+  .preview-label, .preview-hours {
+    color: var(--text-soft);
+    font-size: 0.875rem;
+  }
+
+  .preview .room-head {
+    margin: 1rem 0 0.5rem;
+  }
+
+  .preview-name {
+    font-weight: 700;
+  }
+
+  .preview .strip {
+    display: grid;
+    margin-bottom: 0;
+  }
+
+  /* One fr is one hour, from 8 AM to 5 PM */
+  .preview-first {
+    grid-template-columns: 5fr 2fr 2fr;
+  }
+
+  .preview-second {
+    grid-template-columns: 2fr 4fr 1fr 2fr;
+  }
+
+  .preview .strip span {
+    position: static;
+  }
+
+  .preview .is-booked {
+    align-self: center;
+    height: 50%;
+  }
+
+  .preview-hours {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.25rem;
+  }
+
+  /* From the top like the blue half, so an error does not move the title */
+  .login {
+    align-self: start;
+    margin-block: 0;
+    padding-top: max(2rem, 20vh);
+    border: 0;
+    background: none;
+  }
+
+  /* The blue half already has it */
+  .login-brand {
+    display: none;
   }
 }

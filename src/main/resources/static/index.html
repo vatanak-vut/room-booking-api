@@ -21,26 +21,35 @@
   <symbol id="eye-open" viewBox="0 0 24 24"><path d="M2.5 12C4.5 8 8 6 12 6s7.5 2 9.5 6c-2 4-5.5 6-9.5 6s-7.5-2-9.5-6zM12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"/></symbol>
 </svg>
 
-<!-- Only on computers, next to Log in and Create account -->
+<!-- Only on computers, next to Log in and Create account; the rooms are made up -->
 <aside class="intro">
   <div>
-    <img src="/img/logo.png" alt="Scholarar bot" width="96" height="96">
-    <p class="intro-name">Room booking</p>
-    <ul>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> See which rooms are free</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Book a time in a few taps</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Change or cancel your bookings</li>
-    </ul>
+    <p class="intro-brand"><img src="/img/logo.png" alt="" width="44" height="44"> Room booking</p>
+    <p class="intro-lead">See which rooms are free, then book in a few taps.</p>
+    <div class="preview" aria-hidden="true">
+      <p class="preview-label">Example</p>
+      <div class="room-head">
+        <p class="preview-name">Meeting Room</p>
+        <p class="status is-free">Free until 1:00 PM</p>
+      </div>
+      <div class="strip preview-first">
+        <span class="is-free"></span><span class="is-booked"></span><span class="is-free"></span>
+      </div>
+      <div class="room-head">
+        <p class="preview-name">Small Room</p>
+        <p class="status">Busy until 10:00 AM</p>
+      </div>
+      <div class="strip preview-second">
+        <span class="is-booked"></span><span class="is-free"></span><span class="is-booked"></span><span class="is-free"></span>
+      </div>
+      <p class="preview-hours"><span>8 AM</span><span>5 PM</span></p>
+    </div>
   </div>
 </aside>
 
 <main id="login-view" class="login" hidden>
-  <div class="login-brand">
-    <img src="/img/logo.png" alt="Scholarar bot" width="96" height="96">
-    <h1>Room booking</h1>
-    <p>See which rooms are free today.</p>
-  </div>
-  <h1 class="login-title">Log in</h1>
+  <p class="login-brand"><img src="/img/logo.png" alt="" width="44" height="44"> Room booking</p>
+  <h1>Log in</h1>
   <p id="login-note" class="login-note" role="status"></p>
   <form id="login-form">
     <label for="email">Email</label>
@@ -59,13 +68,13 @@
   </form>
   <p class="login-help">No account? <a href="#register">Create account</a></p>
   <p class="login-help">Forgot your password? Ask an admin.</p>
-  <p class="login-help"><a href="/privacy.html">Privacy and terms</a></p>
+  <p class="login-help login-legal"><a href="/privacy.html">Privacy and terms</a></p>
 </main>
 
 <main id="register-view" class="login" hidden>
-  <img src="/img/logo.png" alt="Scholarar bot" width="96" height="96">
+  <p class="login-brand"><img src="/img/logo.png" alt="" width="44" height="44"> Room booking</p>
   <h1>Create account</h1>
-  <p>An admin must approve your account before you can log in.</p>
+  <p class="login-lead">An admin must approve your account before you can log in.</p>
   <form id="register-form">
     <label for="register-name">Full name</label>
     <input id="register-name" name="fullName" maxlength="100" autocomplete="name" required>
@@ -74,17 +83,18 @@
     <p id="register-email-error" class="error field-error" role="alert" hidden></p>
     <label for="register-password">Password</label>
     <div class="password">
-      <input id="register-password" name="password" type="password" maxlength="72" autocomplete="new-password" required>
+      <input id="register-password" name="password" type="password" maxlength="72" autocomplete="new-password" aria-describedby="register-password-hint" required>
       <button type="button" class="eye" aria-label="Show password" aria-pressed="false">
         <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-closed"/></svg>
         <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-open"/></svg>
       </button>
     </div>
+    <p id="register-password-hint" class="field-hint">Use at least 8 characters.</p>
     <p id="register-error" class="error" role="alert" hidden></p>
     <button type="submit" class="primary">Send request</button>
   </form>
   <p class="login-help">Already have an account? <a href="#">Log in</a></p>
-  <p class="login-help"><a href="/privacy.html">Privacy and terms</a></p>
+  <p class="login-help login-legal"><a href="/privacy.html">Privacy and terms</a></p>
 </main>
 
 <div id="home-view" hidden>

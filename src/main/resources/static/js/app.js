@@ -5,7 +5,7 @@ import { forgetBookingForm } from './booking-form.js';
 import { forgetCalendar, showCalendar } from './calendar.js';
 import './change-password.js';
 import { forgetDay, keepOldRooms, refresh, showDay, showNextDay, showPreviousDay } from './day.js';
-import { byId, showFieldError, showProblem } from './dom.js';
+import { byId, setBusy, showFieldError, showProblem } from './dom.js';
 import { forgetHome, showHome } from './home.js';
 import { forgetMyBookings, showMyBookings } from './my-bookings.js';
 import { hidePasswords } from './password-eye.js';
@@ -132,7 +132,7 @@ byId('login-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const form = event.target;
   const button = form.querySelector('[type=submit]');
-  button.disabled = true;
+  setBusy(button, 'Logging in…');
   showLoginError();
   showLoginNote();
   showFieldError(form.email);
@@ -148,7 +148,9 @@ byId('login-form').addEventListener('submit', async (event) => {
       showLoginError(error.message);
     }
   } finally {
-    button.disabled = false;
+    setBusy(button);
+    // A button that is off loses the keyboard's place
+    if (document.activeElement === document.body) button.focus();
   }
 });
 

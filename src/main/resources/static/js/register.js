@@ -1,5 +1,5 @@
 import { request } from './api.js';
-import { byId, showFieldError } from './dom.js';
+import { byId, setBusy, showFieldError } from './dom.js';
 import { hidePasswords } from './password-eye.js';
 
 const form = byId('register-form');
@@ -20,7 +20,7 @@ form.email.addEventListener('input', () => showFieldError(form.email));
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const button = form.querySelector('[type=submit]');
-  button.disabled = true;
+  setBusy(button, 'Sending…');
   showError();
   try {
     const body = { fullName: form.fullName.value, email: form.email.value, password: form.password.value };
@@ -34,6 +34,8 @@ form.addEventListener('submit', async (event) => {
       showError(error.message);
     }
   } finally {
-    button.disabled = false;
+    setBusy(button);
+    // A button that is off loses the keyboard's place
+    if (document.activeElement === document.body) button.focus();
   }
 });
