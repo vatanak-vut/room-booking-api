@@ -110,4 +110,4 @@ Approval mode MANUAL · repeating bookings · public holidays · usage reports
 - [x] Check order: accepted (A31)
 - [x] A booking that starts exactly "now" is allowed (A32)
 - [x] Day schedule endpoint: build it (A54)
-- [x] Morning schedule post: yes, 07:30 on open days (A57)
+- [x] Morning schedule post: yes, 08:00 on open days (A57)

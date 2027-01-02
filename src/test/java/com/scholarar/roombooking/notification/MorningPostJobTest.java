@@ -89,8 +89,8 @@ class MorningPostJobTest {
     }
 
     @Test
-    @DisplayName("S8. Real settings -> next run is 07:30 in Phnom Penh (00:30 UTC)")
-    void runsAtHalfPastSeven() {
+    @DisplayName("S8. Real settings -> next run is 08:00 in Phnom Penh (01:00 UTC)")
+    void runsAtEight() {
         new ApplicationContextRunner()
                 .withInitializer(new ConfigDataApplicationContextInitializer())
                 // Never use the real bot from .env
@@ -108,7 +108,7 @@ class MorningPostJobTest {
 
                     Instant next = task.getTrigger().nextExecution(new SimpleTriggerContext(night, night, night));
 
-                    assertThat(next).isEqualTo(Instant.parse("2026-12-28T00:30:00Z"));
+                    assertThat(next).isEqualTo(Instant.parse("2026-12-28T01:00:00Z"));
                 });
     }
 

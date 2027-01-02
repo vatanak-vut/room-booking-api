@@ -5,7 +5,7 @@ rooms in a Telegram group chat.
 
 - **See what's free:** a web page made for phones shows every room's free and booked times.
 - **No double bookings:** the app checks every booking, and the database checks it again.
-- **Telegram stays up to date:** a bot posts each new, changed or cancelled booking, and the day's schedule at 07:30.
+- **Telegram stays up to date:** a bot posts each new, changed or cancelled booking, and the day's schedule at 08:00 on open days.
 
 **Status:** the API, the Telegram posts and the staff web page work; going live is next (see [docs/roadmap.md](docs/roadmap.md)).
 

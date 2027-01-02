@@ -66,5 +66,5 @@ notification:
     chat-id: ${APP_TELEGRAM_CHAT_ID:}
     timeout: 5s
   morning-post:
-    # second minute hour day month weekday: 07:30 every day in booking.zone; closed days are skipped (A57)
-    cron: "0 30 7 * * *"
+    # second minute hour day month weekday: 08:00 every day in booking.zone; closed days are skipped (A57)
+    cron: "0 0 8 * * *"
