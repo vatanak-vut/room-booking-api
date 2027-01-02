@@ -318,9 +318,11 @@ function openCalendar() {
 function renderDate(date) {
   const weekday = formatDate(date, { weekday: 'long' });
   const dayAndMonth = formatDate(date, { day: 'numeric', month: 'long' });
-  const special = date === today ? 'Today' : date === addDays(today, 1) ? 'Tomorrow' : null;
+  const special = date === today ? 'Today' : today && date === addDays(today, 1) ? 'Tomorrow' : null;
   byId('day-name').textContent = special ?? weekday;
   byId('day-date').textContent = special ? `${weekday} ${dayAndMonth}` : dayAndMonth;
+  // Opened from Calendar, and the first schedule is not here yet
+  if (!today) return;
   byId('go-today').hidden = date === today;
   for (const id of DAY_CONTROLS) byId(id).disabled = false;
   byId('next-day').disabled = date >= lastDay();
