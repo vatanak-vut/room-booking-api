@@ -669,24 +669,9 @@ form .field-error {
 
 /* Profile (A77) */
 
-/* In the middle of the screen, on phones and computers */
-#profile-view {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
-
-#profile-view main {
-  display: grid;
-  flex: 1;
-  align-content: center;
-  justify-items: center;
-  width: 100%;
-}
-
 #profile-details, .profile-actions {
-  width: 100%;
   max-width: 30rem;
+  margin-inline: auto;
 }
 
 .profile-head {
