@@ -25,5 +25,15 @@ export function bookLabel(roomName, range, from) {
   return `Book ${roomName}, ${range}`;
 }
 
+// "Dara Sok" -> "DS"; the first and last word, so a long name still gives 2 letters
+export function initials(fullName) {
+  const words = fullName.trim().split(/\s+/);
+  const letters = words.length > 1 ? [words[0], words.at(-1)] : words;
+  return letters.map((word) => [...word][0] ?? '').join('').toUpperCase();
+}
+
+// "MEMBER" -> "Member"
+export const roleText = (role) => role[0] + role.slice(1).toLowerCase();
+
 // "Dara", or "Dara, for Marketing"
 export const bookerText = ({ bookedBy, bookedFor }) => (bookedFor ? `${bookedBy.fullName}, for ${bookedFor}` : bookedBy.fullName);

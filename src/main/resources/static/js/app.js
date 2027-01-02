@@ -6,13 +6,16 @@ import './change-password.js';
 import { forgetDay, keepOldRooms, refresh, showDay, showNextDay, showPreviousDay } from './day.js';
 import { byId, showFieldError, showProblem } from './dom.js';
 import { forgetMyBookings, showMyBookings } from './my-bookings.js';
+import { forgetProfile, showProfile } from './profile.js';
+import { initials, roleText } from './text.js';
 
 const REFRESH_EVERY_MS = 60_000;
-const VIEWS = ['login-view', 'day-view', 'my-view', 'all-view'];
+const VIEWS = ['login-view', 'day-view', 'my-view', 'all-view', 'profile-view'];
 const PAGES = {
   '#': { view: 'day-view', list: 'rooms', show: refresh },
   '#my-bookings': { view: 'my-view', list: 'my-list', show: showMyBookings },
   '#all-bookings': { view: 'all-view', list: 'all-list', show: showAllBookings },
+  '#profile': { view: 'profile-view', list: 'profile-details', show: showProfile },
 };
 
 let me; // empty until the profile is loaded
@@ -26,6 +29,7 @@ function openLogin(message) {
   forgetDay();
   forgetMyBookings();
   forgetAllBookings();
+  forgetProfile();
   forgetBookingForm();
   showMe();
   document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close());
@@ -50,7 +54,7 @@ const currentPage = () => allowedPage(location.hash, me);
 
 function markTab() {
   const current = currentPage();
-  for (const link of byId('tabs').querySelectorAll('a')) {
+  for (const link of document.querySelectorAll('.side a')) {
     if (link.getAttribute('href') === current) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
@@ -79,11 +83,16 @@ const reloadInPlace = () => run(() => PAGES[currentPage()].show({ keepOrder: tru
 
 function showMe(profile) {
   me = profile;
-  for (const place of document.querySelectorAll('.my-name')) place.textContent = me?.fullName ?? '';
+  const setText = (selector, text) => document.querySelectorAll(selector).forEach((place) => { place.textContent = text; });
+  // Without the profile, the links must still say where they go
+  setText('.my-name', me?.fullName ?? 'Profile');
+  setText('.my-role', me ? roleText(me.role) : '');
+  setText('.my-initials', me ? initials(me.fullName) : '');
   byId('all-tab').hidden = !isAdmin(me);
 }
 
 async function loadMe() {
+  if (me) return;
   try {
     const profile = await requestOnce('/api/auth/me');
     if (isLoggedIn()) showMe(profile);
@@ -130,6 +139,7 @@ byId('login-form').addEventListener('submit', async (event) => {
 byId('login-form').show.addEventListener('change', ({ target }) => showPassword(target.checked));
 byId('email').addEventListener('input', ({ target }) => showFieldError(target));
 document.addEventListener('login-ended', (event) => openLogin(event.detail));
+document.addEventListener('profile-loaded', ({ detail }) => showMe(detail));
 document.addEventListener('bookings-changed', ({ detail }) => (detail?.keepOrder ? reloadInPlace() : reload()));
 document.addEventListener('day-picked', ({ detail }) => run(() => showDay(detail), refresh));
 window.addEventListener('hashchange', openPage);

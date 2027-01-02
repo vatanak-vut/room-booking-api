@@ -38,7 +38,11 @@
       <div class="account">
         <h1>Rooms</h1>
         <img src="/img/logo.png" alt="Scholarar bot" width="36" height="36">
-        <span class="my-name"></span>
+        <a href="#profile" class="my-link">
+          <span class="for-readers">Profile:</span>
+          <span class="my-name">Profile</span>
+          <span class="avatar my-initials" aria-hidden="true"></span>
+        </a>
       </div>
       <nav class="day-nav" aria-label="Choose a day">
         <button id="previous-day" type="button" aria-label="Previous day" disabled>
@@ -94,12 +98,10 @@
   <header class="top">
     <div class="top-inner page-head">
       <h1>My bookings</h1>
-      <button id="log-out" type="button">Log out</button>
     </div>
   </header>
   <main class="rooms">
     <div id="my-list"></div>
-    <button id="change-password" type="button" class="link">Change password</button>
   </main>
 </div>
 
@@ -111,6 +113,21 @@
   </header>
   <main class="rooms">
     <div id="all-list"></div>
+  </main>
+</div>
+
+<div id="profile-view" hidden>
+  <header class="top">
+    <div class="top-inner page-head">
+      <h1>Profile</h1>
+    </div>
+  </header>
+  <main class="rooms">
+    <div id="profile-details"></div>
+    <div class="profile-actions">
+      <button id="change-password" type="button" class="secondary">Change password</button>
+      <button id="log-out" type="button" class="secondary">Log out</button>
+    </div>
   </main>
 </div>
 
@@ -129,8 +146,20 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
       All bookings
     </a>
+    <a href="#profile">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20.5c1-4 4-5.5 8-5.5s7 1.5 8 5.5"/></svg>
+      Profile
+    </a>
   </nav>
-  <p class="me my-name"></p>
+  <a href="#profile" class="me">
+    <span class="avatar my-initials" aria-hidden="true"></span>
+    <span class="me-text">
+      <span class="for-readers">Profile:</span>
+      <span class="my-name">Profile</span>
+      <span class="my-role"></span>
+    </span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+  </a>
 </div>
 
 <dialog id="booking" class="sheet" aria-labelledby="booking-room">

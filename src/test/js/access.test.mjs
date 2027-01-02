@@ -21,6 +21,11 @@ test('everyone can open the other pages, and an unknown address opens Rooms', ()
   assert.equal(allowedPage('#nothing', admin), '#');
 });
 
+test('members and admins can open Profile', () => {
+  assert.equal(allowedPage('#profile', member), '#profile');
+  assert.equal(allowedPage('#profile', admin), '#profile');
+});
+
 test("cancelling someone else's booking needs a reason", () => {
   assert.equal(needsReason({ bookedBy: { id: 2 } }, admin), true);
 });

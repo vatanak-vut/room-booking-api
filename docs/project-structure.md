@@ -34,7 +34,7 @@ src/main/resources/
           change-password.js, room-order.js and free-at.js (A64), room-search.js (A73),
           edit-times.js (A70), booked-times.js (A76), all-bookings.js and access.js (A75),
           booking-list.js, edit-booking.js and cancel-booking.js (shared by both lists),
-          api.js (requests, token), dom.js, text.js, time.js
+          profile.js (A77), api.js (requests, token), dom.js, text.js, time.js
 
 src/test/js/                       tests for the page's plain functions, run with Node (A73)
 

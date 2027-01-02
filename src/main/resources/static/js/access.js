@@ -3,7 +3,7 @@ export const isAdmin = (me) => me?.role === 'ADMIN';
 
 export function allowedPage(hash, me) {
   if (hash === '#all-bookings' && isAdmin(me)) return hash;
-  return hash === '#my-bookings' ? hash : '#';
+  return hash === '#my-bookings' || hash === '#profile' ? hash : '#';
 }
 
 // The owner should know why an admin cancelled (A25)
