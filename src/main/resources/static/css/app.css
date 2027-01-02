@@ -14,7 +14,8 @@
 }
 
 :root {
-  color-scheme: light;
+  /* "only": a phone browser must not darken the light page by itself */
+  color-scheme: only light;
   --page: #f6f7f9;
   --surface: #fff;
   --text: #111418;
