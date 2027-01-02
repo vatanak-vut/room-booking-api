@@ -6,6 +6,7 @@ import { forgetCalendar, showCalendar } from './calendar.js';
 import './change-password.js';
 import { forgetDay, keepOldRooms, refresh, showDay, showNextDay, showPreviousDay } from './day.js';
 import { byId, showFieldError, showProblem } from './dom.js';
+import { forgetHome, showHome } from './home.js';
 import { forgetMyBookings, showMyBookings } from './my-bookings.js';
 import { forgetProfile, showProfile } from './profile.js';
 import { forgetRegister } from './register.js';
@@ -13,9 +14,10 @@ import { initials, roleText } from './text.js';
 import { forgetUsers, showUsers, updateWaitingCount } from './users.js';
 
 const REFRESH_EVERY_MS = 60_000;
-const VIEWS = ['login-view', 'register-view', 'day-view', 'my-view', 'all-view', 'profile-view', 'users-view', 'calendar-view'];
+const VIEWS = ['login-view', 'register-view', 'home-view', 'day-view', 'my-view', 'all-view', 'profile-view', 'users-view', 'calendar-view'];
 const PAGES = {
-  '#': { view: 'day-view', list: 'rooms', show: refresh },
+  '#': { view: 'home-view', list: 'home', show: showHome },
+  '#rooms': { view: 'day-view', list: 'rooms', show: refresh },
   '#my-bookings': { view: 'my-view', list: 'my-list', show: showMyBookings },
   '#all-bookings': { view: 'all-view', list: 'all-list', show: showAllBookings },
   '#calendar': { view: 'calendar-view', list: 'calendar-days', show: showCalendar },
@@ -31,6 +33,7 @@ function showView(shown) {
 
 function openLogin(message) {
   logOut();
+  forgetHome();
   forgetDay();
   forgetMyBookings();
   forgetAllBookings();
@@ -68,8 +71,8 @@ const currentPage = () => allowedPage(location.hash, me);
 function markTab() {
   const current = currentPage();
   for (const link of document.querySelectorAll('.side a')) {
-    // On a phone, Users and Calendar open from Profile (A78, A79)
-    const isInProfile = link.id === 'profile-tab' && ['#users', '#calendar'].includes(current);
+    // On a phone, these open from Profile (A78, A79, A80)
+    const isInProfile = link.id === 'profile-tab' && ['#all-bookings', '#users', '#calendar'].includes(current);
     const isCurrent = link.getAttribute('href') === current || isInProfile;
     if (isCurrent) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -125,7 +128,7 @@ async function run(action, retry = action) {
   try {
     await action();
   } catch (error) {
-    if (!isLoggedIn() || (page === '#' && keepOldRooms())) return;
+    if (!isLoggedIn() || (page === '#rooms' && keepOldRooms())) return;
     showProblem(byId(PAGES[page].list), error.message, () => run(retry));
   }
 }
@@ -158,8 +161,8 @@ byId('login-form').show.addEventListener('change', ({ target }) => showPassword(
 byId('email').addEventListener('input', ({ target }) => showFieldError(target));
 document.addEventListener('login-ended', (event) => openLogin(event.detail));
 document.addEventListener('calendar-day', ({ detail }) => {
-  // A new address, so the back button returns to the calendar
-  history.pushState(null, '', '/');
+  // A new address, so the back button returns to the last page
+  history.pushState(null, '', '/#rooms');
   showView('day-view');
   markTab();
   scrollTo(0, 0);
@@ -176,7 +179,7 @@ document.addEventListener('bookings-changed', ({ detail }) => (detail?.keepOrder
 document.addEventListener('day-picked', ({ detail }) => run(() => showDay(detail), refresh));
 window.addEventListener('hashchange', openPage);
 byId('log-out').addEventListener('click', () => {
-  // The next person starts on the day view
+  // The next person starts on Home
   history.replaceState(null, '', '/');
   openLogin();
 });

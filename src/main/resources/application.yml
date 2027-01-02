@@ -22,6 +22,8 @@ spring:
 # Booking rules (A4). Change values here, not in code.
 booking:
   zone: Asia/Phnom_Penh
+  # Shown on the Home page (A80)
+  location: Scholarar Office
   open-days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY]
   open-time: "08:00"
   close-time: "17:00"

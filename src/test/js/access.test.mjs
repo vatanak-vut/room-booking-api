@@ -9,13 +9,13 @@ test('an admin can open All bookings', () => {
   assert.equal(allowedPage('#all-bookings', admin), '#all-bookings');
 });
 
-test('a member who types the address goes to Rooms', () => {
+test('a member who types the address goes to Home', () => {
   assert.equal(allowedPage('#all-bookings', member), '#');
   // The profile did not load
   assert.equal(allowedPage('#all-bookings', undefined), '#');
 });
 
-test('everyone can open the other pages, and an unknown address opens Rooms', () => {
+test('everyone can open the other pages, and an unknown address opens Home', () => {
   assert.equal(allowedPage('#my-bookings', member), '#my-bookings');
   assert.equal(allowedPage('', member), '#');
   assert.equal(allowedPage('#nothing', admin), '#');
@@ -30,6 +30,13 @@ test('only an admin can open Users', () => {
 test('members and admins can open Profile', () => {
   assert.equal(allowedPage('#profile', member), '#profile');
   assert.equal(allowedPage('#profile', admin), '#profile');
+});
+
+test('members and admins can open Home and Rooms', () => {
+  for (const me of [member, admin, undefined]) {
+    assert.equal(allowedPage('', me), '#');
+    assert.equal(allowedPage('#rooms', me), '#rooms');
+  }
 });
 
 test('members and admins can open Calendar', () => {

@@ -38,7 +38,7 @@ src/main/resources/
           edit-times.js (A70), booked-times.js (A76), all-bookings.js and access.js (A75),
           booking-list.js, edit-booking.js and cancel-booking.js (shared by both lists),
           profile.js (A77), register.js and users.js (A78),
-          calendar.js and month.js (A79), api.js (requests, token), dom.js, text.js, time.js
+          calendar.js and month.js (A79), home.js and office.js (A80), api.js (requests, token), dom.js, text.js, time.js
 
 src/test/js/                       tests for the page's plain functions, run with Node (A73)
 
@@ -96,6 +96,7 @@ A started booking skips steps 1–3: it can only be shortened (A48).
 ```yaml
 booking:
   zone: Asia/Phnom_Penh
+  location: Scholarar Office        # shown on Home (A80)
   open-days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY]
   open-time: "08:00"
   close-time: "17:00"

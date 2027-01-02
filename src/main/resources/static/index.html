@@ -53,6 +53,10 @@
   <p class="login-help">Already have an account? <a href="#">Log in</a></p>
 </main>
 
+<div id="home-view" hidden>
+  <main id="home"></main>
+</div>
+
 <div id="day-view" hidden>
   <header class="top">
     <div class="top-inner">
@@ -167,6 +171,7 @@
     <div id="profile-details"></div>
     <div class="profile-actions">
       <a href="#calendar" class="secondary menu-link">Calendar</a>
+      <a href="#all-bookings" class="secondary menu-link admin-link" hidden>All bookings</a>
       <a href="#users" class="secondary menu-link admin-link" hidden>Users <span class="waiting" hidden><span class="badge"></span><span class="for-readers"> waiting</span></span></a>
       <button id="change-password" type="button" class="secondary">Change password</button>
       <button id="log-out" type="button" class="secondary">Log out</button>
@@ -188,7 +193,12 @@
 <div class="side">
   <p class="brand"><img src="/img/logo.png" alt="" width="44" height="44"> Room booking</p>
   <nav id="tabs" class="tabs" aria-label="Main">
+    <p class="tabs-title">My work</p>
     <a href="#">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg>
+      Home
+    </a>
+    <a href="#rooms">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12v17M3 21h18M14 12v1"/></svg>
       Rooms
     </a>
@@ -200,6 +210,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M4 15h16M9.5 10v10M14.5 10v10"/></svg>
       Calendar
     </a>
+    <p class="tabs-title admin-link" hidden>Admin</p>
     <a href="#all-bookings" class="admin-link" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
       All bookings

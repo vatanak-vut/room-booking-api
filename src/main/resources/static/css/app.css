@@ -743,6 +743,187 @@ form .field-error {
   text-decoration: none;
 }
 
+/* Home (A80) */
+
+.home-top {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.home-inner, .home-cards {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem var(--side);
+}
+
+.hello {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hello h1 {
+  min-width: 0;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.office-label {
+  flex: none;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.375rem;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.office-label.is-closed {
+  background: var(--track);
+  color: var(--text-soft);
+}
+
+/* Equal digits, so the clock doesn't move every second */
+.clock {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  font-size: 5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.clock-side {
+  display: grid;
+  align-content: center;
+  color: var(--text-soft);
+  font-size: 1.625rem;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.home-date {
+  margin-top: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.home-place, .next-booking, .home-empty {
+  color: var(--text-soft);
+}
+
+.home-now .primary {
+  display: grid;
+  place-items: center;
+  min-height: 3.5rem;
+  margin-block: 0.75rem;
+  font-size: 1.125rem;
+  text-decoration: none;
+}
+
+.rooms-now {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.next-booking {
+  overflow-wrap: anywhere;
+}
+
+.home-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+.bar {
+  flex: 1 0 100%;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background: var(--track);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.home-cards {
+  gap: 1rem;
+  padding: 1rem var(--gutter);
+}
+
+.home-cards .my-day {
+  margin: 0;
+}
+
+.home-cards h2 {
+  margin-bottom: 0.25rem;
+  font-size: 1.125rem;
+}
+
+.home-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.home-row:hover {
+  background: var(--track);
+}
+
+.home-cards li + li {
+  border-top: 1px solid var(--line);
+}
+
+.home-row > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.row-more {
+  display: block;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.row-time {
+  flex: none;
+  max-width: 60%;
+  font-weight: 600;
+  text-align: right;
+}
+
+.row-time.is-off, .home-row.is-over {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+
+.home-row.is-today > :first-child {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
 /* Calendar (A79) */
 
 .month-head {
@@ -1115,11 +1296,11 @@ button.month-day:hover {
 }
 
 /* Not on the login page */
-#day-view:not([hidden]) ~ .side, #my-view:not([hidden]) ~ .side, #all-view:not([hidden]) ~ .side, #profile-view:not([hidden]) ~ .side, #users-view:not([hidden]) ~ .side, #calendar-view:not([hidden]) ~ .side {
+#home-view:not([hidden]) ~ .side, #day-view:not([hidden]) ~ .side, #my-view:not([hidden]) ~ .side, #all-view:not([hidden]) ~ .side, #profile-view:not([hidden]) ~ .side, #users-view:not([hidden]) ~ .side, #calendar-view:not([hidden]) ~ .side {
   display: block;
 }
 
-#day-view, #my-view, #all-view, #profile-view, #users-view, #calendar-view {
+#home-view, #day-view, #my-view, #all-view, #profile-view, #users-view, #calendar-view {
   padding-bottom: calc(var(--tabs-height) + 1.5rem);
 }
 
@@ -1133,8 +1314,8 @@ button.month-day:hover {
   text-decoration: none;
 }
 
-/* On a phone, more items don't fit: these open from Profile (A78, A79) */
-.tabs a[href="#users"], .tabs a[href="#calendar"] {
+/* On a phone, more items don't fit: these open from Profile (A78, A79, A80) */
+.tabs a[href="#users"], .tabs a[href="#calendar"], .tabs a[href="#all-bookings"], .tabs-title {
   display: none;
 }
 
@@ -1144,7 +1325,7 @@ button.month-day:hover {
   left: calc(50% + 0.375rem);
 }
 
-/* An admin has four items, which are tight on a small phone */
+/* Four items are tight on a small phone */
 @media (max-width: 24rem) {
   .tabs a {
     font-size: 0.75rem;
@@ -1212,7 +1393,7 @@ button.month-day:hover {
     scroll-padding-bottom: 1rem;
   }
 
-  #day-view, #my-view, #all-view, #profile-view, #users-view, #calendar-view {
+  #home-view, #day-view, #my-view, #all-view, #profile-view, #users-view, #calendar-view {
     margin-left: var(--side-width);
     padding-bottom: 2rem;
   }
@@ -1228,7 +1409,7 @@ button.month-day:hover {
     border-right: 1px solid var(--line);
   }
 
-  #day-view:not([hidden]) ~ .side, #my-view:not([hidden]) ~ .side, #all-view:not([hidden]) ~ .side, #profile-view:not([hidden]) ~ .side, #users-view:not([hidden]) ~ .side, #calendar-view:not([hidden]) ~ .side {
+  #home-view:not([hidden]) ~ .side, #day-view:not([hidden]) ~ .side, #my-view:not([hidden]) ~ .side, #all-view:not([hidden]) ~ .side, #profile-view:not([hidden]) ~ .side, #users-view:not([hidden]) ~ .side, #calendar-view:not([hidden]) ~ .side {
     display: flex;
     flex-direction: column;
   }
@@ -1303,8 +1484,16 @@ button.month-day:hover {
     display: none;
   }
 
-  .tabs a[href="#users"], .tabs a[href="#calendar"] {
+  .tabs a[href="#users"], .tabs a[href="#calendar"], .tabs a[href="#all-bookings"] {
     display: flex;
+  }
+
+  .tabs-title {
+    display: block;
+    padding: 0.5rem 0.75rem 0.25rem;
+    color: var(--text-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
   }
 
   .tabs .waiting {
@@ -1388,6 +1577,29 @@ button.month-day:hover {
 
   .hours {
     grid-column: 1 / -1;
+  }
+
+  .home-inner, .home-cards {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    max-width: 64rem;
+  }
+
+  .home-inner {
+    column-gap: 3rem;
+    padding-block: 2.5rem 1.5rem;
+  }
+
+  .home-now {
+    align-self: center;
+  }
+
+  .home-bar {
+    grid-column: 1 / -1;
+  }
+
+  .clock {
+    font-size: 6rem;
   }
 
   .month-head .day-nav {
