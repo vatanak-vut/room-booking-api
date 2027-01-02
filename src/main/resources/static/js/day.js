@@ -8,6 +8,7 @@ import { checkRoom, contains, enoughSeatsFirst, matchingTimes } from './room-sea
 import { roomStatus } from './room-status.js';
 import { bookerText, bookLabel, plural, shortDuration } from './text.js';
 import { addDays, clock, clockTime, formatDate, minutes, offsetOf, timeRange, timeText } from './time.js';
+import { makeBookable, percent } from './timeline.js';
 
 const DAY_CONTROLS = ['previous-day', 'pick-day', 'next-day']; // off until the first schedule is here
 
@@ -27,6 +28,8 @@ let pickedLength = null; // minutes, or null for "Any length"
 let pickedPeople = null;
 let fittingRooms = new Map(); // room id -> is it in the group that fits (A73)
 let othersOpen; // empty until someone taps the folded line
+let isDragging = false; // on a room's bar (A61)
+let renderAfterDrag = false;
 const openedRooms = new Set(); // rooms whose earlier bookings are open, so a refresh doesn't close them
 const openedOthers = new Set(); // the same for "Other times" in a search
 
@@ -108,6 +111,7 @@ export function forgetDay() {
   pickedTime = '';
   pickedLength = pickedPeople = null;
   othersOpen = undefined;
+  isDragging = renderAfterDrag = false;
   fittingRooms.clear();
   openedRooms.clear();
   openedOthers.clear();
@@ -123,6 +127,11 @@ export function forgetDay() {
 }
 
 function render(keepOrder) {
+  // New rooms would replace the bar under the mouse
+  if (isDragging) {
+    renderAfterDrag = true;
+    return;
+  }
   const place = focusPlace();
   const { choice, search } = renderSearch(latest);
   const schedule = { ...latest, search, rooms: inOrder(latest, choice, keepOrder) };
@@ -146,6 +155,13 @@ function render(keepOrder) {
     byId('room-list').replaceChildren(...[note, ...rooms].filter(Boolean));
   }
   if (place) focusOn(place);
+}
+
+function setDragging(isOn) {
+  isDragging = isOn;
+  if (isOn || !renderAfterDrag) return;
+  renderAfterDrag = false;
+  render(true);
 }
 
 // Rooms that fit come first, the others are folded into one line (A73)
@@ -198,7 +214,9 @@ function focusOn({ roomId, isFoldLine, isOthers, startAt, endAt }) {
     : buttons.find(({ dataset }) => dataset.startAt === startAt) ?? buttons.find(({ dataset }) => dataset.endAt === endAt);
   // A room inside the folded line can't have the focus
   const isFolded = isOthers || (room && others && !others.open && others.contains(room));
-  const target = isFolded ? others?.querySelector('summary') : room ? same ?? room.querySelector('h3') : byId('room-list').querySelector('.message button');
+  // A time picked on the bar can have its button inside a folded line
+  const button = same?.closest('details:not([open])') && !isFoldLine ? null : same;
+  const target = isFolded ? others?.querySelector('summary') : room ? button ?? room.querySelector('h3') : byId('room-list').querySelector('.message button');
   target?.focus({ preventScroll: true });
 }
 
@@ -341,7 +359,7 @@ function fullHours({ open, close }) {
 }
 
 function renderHours(hours) {
-  return el('div', { className: 'hours', hiddenFromReaders: true }, ...fullHours(hours).map((minute) => {
+  return el('div', { className: 'hours' }, ...fullHours(hours).map((minute) => {
     const label = el('span', { text: timeText(clock(minute)).replace(':00', '') });
     label.style.left = percent(minute, hours);
     return label;
@@ -376,8 +394,7 @@ function renderRoom(room, schedule, result) {
       name,
       status && el('span', { className: status.free ? 'status is-free' : 'status', text: status.text })),
     el('p', { className: 'room-info', text: info?.location ? `${seats}, ${info.location}` : seats }),
-    renderHours(schedule.officeHours),
-    renderStrip(times, schedule),
+    renderTimeline(room, times, schedule),
     // Matching times come before the others, but earlier bookings come before what is left
     ...(matching ? [list, fold] : [fold, list]));
   section.dataset.id = room.id;
@@ -394,8 +411,21 @@ function renderFold(text, rows, room, opened) {
   return details;
 }
 
+// Readers and the keyboard use the list below the bar, so the bar is hidden from them
+function renderTimeline(room, times, schedule) {
+  const strip = renderStrip(times, schedule);
+  makeBookable(strip, {
+    freeTimes: room.freeTimes,
+    hours: schedule.officeHours,
+    rules,
+    onDrag: setDragging,
+    onPick: ({ time, start, length }) => startBooking(room, time, clock(start), schedule.search, length),
+  });
+  return el('div', { className: 'timeline', hiddenFromReaders: true }, renderHours(schedule.officeHours), strip);
+}
+
 function renderStrip(times, schedule) {
-  const strip = el('div', { className: 'strip', hiddenFromReaders: true });
+  const strip = el('div', { className: 'strip' });
   for (const time of times) {
     const part = el('span', { className: time.free ? 'is-free' : 'is-booked' });
     part.style.left = percent(minutes(clockTime(time.startAt)), schedule.officeHours);
@@ -435,12 +465,12 @@ function renderTime(time, room, search, result) {
     mine && el('span', { className: 'you', text: 'You' }));
 }
 
-function startBooking(room, time, from, search) {
+function startBooking(room, time, from, search, length = search?.length) {
   const reload = (options) => document.dispatchEvent(new CustomEvent('bookings-changed', { detail: options }));
   bookingFrom = { roomId: String(room.id), startAt: time.startAt, endAt: time.endAt };
   openBookingForm({
     room, time, from, rules, me,
-    length: search?.length,
+    length,
     people: search?.people,
     onRefused: () => reload(),
     onSeeOthers: searchSameTime,
@@ -474,8 +504,3 @@ function nowInMinutes(times, date) {
 
 const message = (title, text, button) =>
   el('div', { className: 'message' }, el('h3', { text: title }), el('p', { text }), button);
-
-function percent(minute, hours) {
-  const open = minutes(hours.open);
-  return `${((minute - open) / (minutes(hours.close) - open)) * 100}%`;
-}
