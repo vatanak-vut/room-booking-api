@@ -177,6 +177,16 @@ class ScheduleServiceIT extends AbstractPostgresIT {
     }
 
     @Test
+    @DisplayName("S15. Public holiday in application.yml -> officeHours null, rooms still listed (A79)")
+    void holidayHasNoOfficeHours() {
+        DayScheduleResponse schedule = service.forDay(LocalDate.of(2027, 1, 7));
+
+        assertThat(schedule.officeHours()).isNull();
+        assertThat(schedule.nextOpenDay()).isEqualTo(LocalDate.of(2027, 1, 8));
+        assertThat(schedule.rooms()).extracting(RoomSchedule::name).containsExactly("Room A", "Room B");
+    }
+
+    @Test
     @DisplayName("F9. Each room gets its own free times (A61)")
     void freeTimesPerRoom() {
         save(roomA, MONDAY, 14, 15, BookingStatus.APPROVED);

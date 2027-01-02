@@ -25,7 +25,7 @@ public class FreeTimes {
     // "booked" must be sorted by start time
     public List<TimeRange> find(LocalDate day, List<TimeRange> booked) {
         LocalDate lastDay = LocalDate.now(clock).plusDays(properties.maxDaysAhead());
-        if (!properties.openDays().contains(day.getDayOfWeek()) || day.isAfter(lastDay)) {
+        if (!properties.isOpen(day) || day.isAfter(lastDay)) {
             return List.of();
         }
         ZoneId zone = clock.getZone();

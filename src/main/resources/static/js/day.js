@@ -128,9 +128,10 @@ function render(keepOrder) {
   renderHours(hours);
 
   if (!hours) {
-    const weekday = formatDate(schedule.date, { weekday: 'long' });
+    const holiday = rules.holidays.find(({ date }) => date === schedule.date);
+    const title = holiday ? `Closed: ${holiday.name}` : `Closed on ${formatDate(schedule.date, { weekday: 'long' })}`;
     byId('rooms').replaceChildren(
-      message(`Closed on ${weekday}`, 'Choose another day to see free rooms.', nextOpenDayButton()));
+      message(title, 'Choose another day to see free rooms.', nextOpenDayButton()));
   } else if (schedule.rooms.length === 0) {
     byId('rooms').replaceChildren(message('No rooms yet', 'An admin needs to add the rooms first.'));
   } else {

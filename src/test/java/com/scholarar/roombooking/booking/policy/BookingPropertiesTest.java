@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.EnumSet;
+import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,7 +21,7 @@ class BookingPropertiesTest {
     // Same values as application.yml (A4)
     private final BookingProperties properties = new BookingProperties(ZoneId.of("Asia/Phnom_Penh"),
             EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.SATURDAY), LocalTime.of(8, 0), LocalTime.of(17, 0),
-            15, Duration.ofHours(2), 30, 31);
+            15, Duration.ofHours(2), 30, 31, List.of());
 
     @Test
     @DisplayName("N1. Monday -> Tuesday")
@@ -50,6 +51,16 @@ class BookingPropertiesTest {
     @DisplayName("N5. The last bookable day -> null, later days can't be booked yet")
     void afterLastBookableDay() {
         assertThat(nextOpenDay(LocalDate.of(2027, 1, 27))).isNull();
+    }
+
+    @Test
+    @DisplayName("N6. Wed 6 Jan -> Fri 8 Jan, the holiday on Thu 7 Jan is skipped (A79)")
+    void skipsHoliday() {
+        BookingProperties withHoliday = new BookingProperties(properties.zone(), properties.openDays(),
+                properties.openTime(), properties.closeTime(), 15, Duration.ofHours(2), 30, 31,
+                List.of(new Holiday(LocalDate.of(2027, 1, 7), "Victory over Genocide Day")));
+
+        assertThat(withHoliday.nextOpenDay(LocalDate.of(2027, 1, 6), MONDAY)).isEqualTo(LocalDate.of(2027, 1, 8));
     }
 
     private LocalDate nextOpenDay(LocalDate shown) {

@@ -42,7 +42,8 @@ class BookingAccessTest {
             15,
             Duration.ofHours(2),
             30,
-            31);
+            31,
+            List.of());
 
     private final BookingAccess access = new BookingAccess(properties, NOW);
 

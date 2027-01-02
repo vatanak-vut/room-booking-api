@@ -5,6 +5,8 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -20,15 +22,28 @@ public record BookingProperties(
         int slotMinutes,
         Duration maxDuration,
         int maxDaysAhead,
-        int maxListDays
+        int maxListDays,
+        List<Holiday> holidays
 ) {
+
+    public BookingProperties {
+        holidays = holidays == null ? List.of() : List.copyOf(holidays);
+    }
+
+    public boolean isOpen(LocalDate day) {
+        return openDays.contains(day.getDayOfWeek()) && holidayOn(day).isEmpty();
+    }
+
+    public Optional<Holiday> holidayOn(LocalDate day) {
+        return holidays.stream().filter(holiday -> holiday.date().equals(day)).findFirst();
+    }
 
     // Null when every later open day is still too far ahead to book
     public LocalDate nextOpenDay(LocalDate shown, LocalDate today) {
         LocalDate lastBookableDay = today.plusDays(maxDaysAhead);
         LocalDate day = shown.isBefore(today) ? today : shown.plusDays(1);
         while (!day.isAfter(lastBookableDay)) {
-            if (openDays.contains(day.getDayOfWeek())) {
+            if (isOpen(day)) {
                 return day;
             }
             day = day.plusDays(1);

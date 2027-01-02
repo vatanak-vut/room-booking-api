@@ -18,6 +18,7 @@ src/main/java/com/scholarar/roombooking/
                 ScheduleService, ScheduleController (A54), BookingChangedEvent (A58),
                 BookingRulesController (A62), dto/
     policy/     BookingProperties  (@ConfigurationProperties "booking.*")
+                Holiday            (a day when rooms are closed: A79)
                 BookingPolicy      (time rules + capacity, no database)
                 BookingAccess      (who can edit / cancel: A5, A19, A25)
                 FreeTimes          (what can still be booked in a room: A61)
@@ -36,7 +37,8 @@ src/main/resources/
           change-password.js, room-order.js and free-at.js (A64), room-search.js (A73),
           edit-times.js (A70), booked-times.js (A76), all-bookings.js and access.js (A75),
           booking-list.js, edit-booking.js and cancel-booking.js (shared by both lists),
-          profile.js (A77), register.js and users.js (A78), api.js (requests, token), dom.js, text.js, time.js
+          profile.js (A77), register.js and users.js (A78),
+          calendar.js and month.js (A79), api.js (requests, token), dom.js, text.js, time.js
 
 src/test/js/                       tests for the page's plain functions, run with Node (A73)
 
@@ -101,4 +103,6 @@ booking:
   max-duration: 2h
   max-days-ahead: 30
   max-list-days: 31
+  holidays:                         # one line for each day (A79)
+    - { date: "2027-01-07", name: "Victory over Genocide Day" }
 ```

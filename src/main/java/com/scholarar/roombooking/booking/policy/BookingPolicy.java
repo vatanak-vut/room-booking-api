@@ -5,7 +5,9 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 
 import org.springframework.stereotype.Component;
 
@@ -15,6 +17,8 @@ import com.scholarar.roombooking.common.error.ErrorCode;
 // Checked in A31 order; the first failed rule is thrown.
 @Component
 public class BookingPolicy {
+
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH);
 
     private final BookingProperties properties;
     private final Clock clock;
@@ -65,7 +69,12 @@ public class BookingPolicy {
                             + lastBookableDay + ").");
         }
 
-        // 5. Same date check stops bookings that run overnight
+        // 5. A holiday has its own message, so people know why (A79)
+        properties.holidayOn(start.toLocalDate()).ifPresent(holiday -> {
+            throw new ApiException(ErrorCode.OUTSIDE_OFFICE_HOURS,
+                    "Rooms are closed on " + DAY.format(holiday.date()) + ": " + holiday.name() + ".");
+        });
+        // Same date check stops bookings that run overnight
         if (!isInsideOfficeHours(start, end)) {
             throw new ApiException(ErrorCode.OUTSIDE_OFFICE_HOURS,
                     "Rooms can be booked on open days between " + properties.openTime() + " and "
@@ -91,7 +100,7 @@ public class BookingPolicy {
     }
 
     private boolean isInsideOfficeHours(ZonedDateTime start, ZonedDateTime end) {
-        return properties.openDays().contains(start.getDayOfWeek())
+        return properties.isOpen(start.toLocalDate())
                 && start.toLocalDate().equals(end.toLocalDate())
                 && !start.toLocalTime().isBefore(properties.openTime())
                 && !end.toLocalTime().isAfter(properties.closeTime());

@@ -32,6 +32,14 @@ class BookingRulesControllerTest {
     }
 
     @Test
+    @DisplayName("R3. The public holidays from application.yml, with date and name (A79)")
+    void holidays() throws Exception {
+        mvc.perform(get("/api/booking-rules").with(jwt().jwt(token -> token.subject("7"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.holidays[?(@.date == '2027-01-07')].name").value("Victory over Genocide Day"));
+    }
+
+    @Test
     @DisplayName("R2. No token -> 401 UNAUTHORIZED")
     void needsToken() throws Exception {
         mvc.perform(get("/api/booking-rules"))

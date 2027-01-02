@@ -7,12 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
@@ -43,7 +45,8 @@ class BookingPolicyTest {
             15,
             Duration.ofHours(2),
             30,
-            31);
+            31,
+            List.of());
 
     private final BookingPolicy policy = new BookingPolicy(properties, NOW);
 
@@ -213,7 +216,33 @@ class BookingPolicyTest {
         assertEquals(ErrorCode.BOOKING_IN_PAST, error.getCode());
     }
 
+    // ---------------------------------------------------------------- holidays (A79)
+
+    @Test
+    @DisplayName("P1. Thu 7 Jan 10:00-11:00, a public holiday -> OUTSIDE_OFFICE_HOURS, and the message names it")
+    void holidayIsClosed() {
+        ApiException error = assertThrows(ApiException.class, () -> policyWithHoliday().check(
+                at(2027, 1, 7, 10, 0), at(2027, 1, 7, 11, 0), 5, 10));
+
+        assertEquals(ErrorCode.OUTSIDE_OFFICE_HOURS, error.getCode());
+        assertEquals("Rooms are closed on Thursday 7 January: Victory over Genocide Day.", error.getMessage());
+    }
+
+    @Test
+    @DisplayName("P2. Fri 8 Jan 10:00-11:00, the day after the holiday -> allowed")
+    void dayAfterHolidayIsOpen() {
+        assertDoesNotThrow(() -> policyWithHoliday().check(
+                at(2027, 1, 8, 10, 0), at(2027, 1, 8, 11, 0), 5, 10));
+    }
+
     // ---------------------------------------------------------------- helpers
+
+    private static BookingPolicy policyWithHoliday() {
+        return new BookingPolicy(new BookingProperties(PHNOM_PENH,
+                EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.SATURDAY), LocalTime.of(8, 0), LocalTime.of(17, 0),
+                15, Duration.ofHours(2), 30, 31,
+                List.of(new Holiday(LocalDate.of(2027, 1, 7), "Victory over Genocide Day"))), NOW);
+    }
 
     private BookingPolicy policyAt(int hour, int minute) {
         return new BookingPolicy(properties, Clock.fixed(at(2026, 12, 22, hour, minute).toInstant(), PHNOM_PENH));

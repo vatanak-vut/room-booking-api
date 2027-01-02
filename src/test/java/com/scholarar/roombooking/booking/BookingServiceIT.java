@@ -300,6 +300,19 @@ class BookingServiceIT extends AbstractPostgresIT {
     }
 
     @Test
+    @DisplayName("30. A booking already made on a public holiday can still be cancelled (A79)")
+    void cancelOnHoliday() {
+        OffsetDateTime start = ZonedDateTime.of(2027, 1, 7, 14, 0, 0, 0, PHNOM_PENH).toOffsetDateTime();
+        Booking booking = bookings.saveAndFlush(new Booking(roomA, member, null, "Meeting", 5,
+                start, start.plusHours(1), BookingStatus.APPROVED));
+
+        BookingResponse cancelled = service.cancel(booking.getId(),
+                new CancelBookingRequest(null, booking.getVersion()), member.getId());
+
+        assertThat(cancelled.status()).isEqualTo(BookingStatus.CANCELLED);
+    }
+
+    @Test
     @DisplayName("28. After a cancel, a new booking for the same slot is saved")
     void cancelFreesSlot() {
         Booking booking = saveBooking(14, 0, 15, 0, BookingStatus.APPROVED);

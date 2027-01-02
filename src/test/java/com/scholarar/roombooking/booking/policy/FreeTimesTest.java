@@ -24,7 +24,8 @@ class FreeTimesTest {
     // Same values as application.yml (A4)
     private final BookingProperties properties = new BookingProperties(PHNOM_PENH,
             EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.SATURDAY), LocalTime.of(8, 0), LocalTime.of(17, 0),
-            15, Duration.ofHours(2), 30, 31);
+            15, Duration.ofHours(2), 30, 31,
+            List.of(new Holiday(LocalDate.of(2027, 1, 7), "Victory over Genocide Day")));
 
     @Test
     @DisplayName("F1. No bookings -> free all day")
@@ -79,6 +80,12 @@ class FreeTimesTest {
     @DisplayName("F7. Closed day -> nothing free")
     void closedDay() {
         assertThat(at("10:00").find(LocalDate.of(2027, 1, 3), List.of())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("F10. Public holiday -> nothing free (A79)")
+    void holiday() {
+        assertThat(at("10:00").find(LocalDate.of(2027, 1, 7), List.of())).isEmpty();
     }
 
     @Test

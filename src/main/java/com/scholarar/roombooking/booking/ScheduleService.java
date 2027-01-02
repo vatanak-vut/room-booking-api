@@ -62,7 +62,7 @@ public class ScheduleService {
     }
 
     private OfficeHours officeHours(LocalDate day) {
-        if (!properties.openDays().contains(day.getDayOfWeek())) {
+        if (!properties.isOpen(day)) {
             return null;
         }
         return new OfficeHours(properties.openTime().format(TIME), properties.closeTime().format(TIME));

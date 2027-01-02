@@ -60,6 +60,14 @@ Cases marked 🔁 were changed when the step moved from 30 to 15 minutes.
 **Not a BookingPolicy test:** 0 or negative attendees. That's the input's *shape*, so the DTO
 checks it with `@Positive` (A28).
 
+## Public holidays (A79)
+The setting has one holiday: Thu 7 Jan 2027, Victory over Genocide Day.
+
+| # | Booking | Expected |
+|---|---|---|
+| P1 ✅ | Thu 7 Jan 10:00–11:00 | `OUTSIDE_OFFICE_HOURS`, and the message names the holiday |
+| P2 ✅ | Fri 8 Jan 10:00–11:00 | allowed |
+
 ## List range: `checkListRange(from, to)` (A51)
 Used by `GET /api/bookings`, not by booking. `to` not after `from` → `INVALID_TIME_RANGE`;
 then over `booking.max-list-days` (31) → `DATE_RANGE_TOO_LARGE`.
@@ -78,7 +86,7 @@ When a booking breaks several rules, the policy stops at the **first** one, in t
 2. `INVALID_TIME_STEP`: start and end on :00, :15, :30 or :45, seconds = 0
 3. `BOOKING_IN_PAST`: start ≥ the 15-minute step that is running now (A32)
 4. `BOOKING_TOO_FAR_AHEAD`: start date ≤ today + 30 days
-5. `OUTSIDE_OFFICE_HOURS`: open day, same day, start ≥ 08:00, end ≤ 17:00
+5. `OUTSIDE_OFFICE_HOURS`: not a public holiday (A79), open day, same day, start ≥ 08:00, end ≤ 17:00
 6. `BOOKING_TOO_LONG`: at most 2 hours
 7. `OVER_CAPACITY`: attendees ≤ seats
 
