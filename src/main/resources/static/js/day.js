@@ -4,8 +4,9 @@ import { byId, el, showNotice } from './dom.js';
 import { runningStep, timeChoices } from './free-at.js';
 import { keepPlaces, sortRooms } from './room-order.js';
 import { checkRoom, contains, enoughSeatsFirst, matchingTimes } from './room-search.js';
+import { roomStatus } from './room-status.js';
 import { bookerText, bookLabel, plural, shortDuration } from './text.js';
-import { addDays, clock, clockTime, formatDate, minutes, offsetOf, rangeText, timeRange, timeText } from './time.js';
+import { addDays, clock, clockTime, formatDate, minutes, offsetOf, timeRange, timeText } from './time.js';
 
 const DAY_CONTROLS = ['previous-day', 'pick-day', 'next-day']; // off until the first schedule is here
 
@@ -346,7 +347,7 @@ function renderHours(hours) {
 function renderRoom(room, schedule, result) {
   const info = roomInfo.content.find((r) => r.id === room.id);
   const seats = plural(room.capacity, 'seat');
-  const status = schedule.isOver ? null : roomStatus(room, schedule, result);
+  const status = schedule.isOver ? null : roomStatus(room, schedule, { result, today, now: Date.now() });
   const times = [
     ...room.freeTimes.map((time) => ({ ...time, free: true })),
     ...room.bookings,
@@ -451,35 +452,6 @@ function searchSameTime({ start, length }) {
   searchAgain();
   scrollTo(0, 0);
   byId('free-at').focus({ preventScroll: true });
-}
-
-// What people ask first: can I use this room right now, or at the time I picked?
-function roomStatus(room, schedule, result) {
-  if (result && !result.fits) return { text: result.reason };
-  const { search } = schedule;
-  if (search?.length) {
-    return { text: `Free ${rangeText(result.from, clock(minutes(result.from) + search.length))}`, free: true };
-  }
-  if (search && !search.isNow) {
-    return { text: search.from ? `Free at ${timeText(search.from)}` : `Free from ${timeText(result.from)}`, free: true };
-  }
-  if (schedule.date !== today) return null;
-  const now = Date.now();
-  let busyUntil = null;
-  for (const booking of room.bookings) {
-    const start = busyUntil ? Date.parse(busyUntil) : now;
-    if (Date.parse(booking.startAt) <= start && Date.parse(booking.endAt) > start) busyUntil = booking.endAt;
-  }
-  if (busyUntil) return { text: `Busy until ${timeText(clockTime(busyUntil))}` };
-
-  const next = room.freeTimes[0];
-  if (!next) return { text: 'Nothing free today' };
-
-  const open = Date.parse(schedule.date + 'T' + schedule.officeHours.open + ':00' + offsetOf(next.startAt));
-  const bookedBeforeNext = room.bookings.some((b) => Date.parse(b.endAt) > now && b.startAt < next.startAt);
-  return now >= open && !bookedBeforeNext
-    ? { text: 'Free now', free: true }
-    : { text: `Free from ${timeText(clockTime(next.startAt))}`, free: true };
 }
 
 function nowInMinutes(times, date) {
