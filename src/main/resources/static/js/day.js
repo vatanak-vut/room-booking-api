@@ -2,11 +2,12 @@ import { isMine } from './access.js';
 import { request, requestOnce } from './api.js';
 import { forgetPeople, openBookingForm } from './booking-form.js';
 import { byId, el, showNotice } from './dom.js';
-import { runningStep, timeChoices } from './free-at.js';
+import { nextFreeTime, runningStep, timeChoices } from './free-at.js';
+import { otherLengths, quickLengths } from './lengths.js';
 import { keepPlaces, sortRooms } from './room-order.js';
 import { checkRoom, contains, enoughSeatsFirst, matchingTimes } from './room-search.js';
 import { roomStatus } from './room-status.js';
-import { bookerText, bookLabel, plural, shortDuration } from './text.js';
+import { bookerText, bookLabel, durationText, plural, shortDuration } from './text.js';
 import { addDays, clock, clockTime, formatDate, minutes, offsetOf, timeRange, timeText } from './time.js';
 import { makeBookable, percent } from './timeline.js';
 
@@ -177,7 +178,7 @@ function renderGroups(schedule, keepOrder) {
   const count = [...results.values()].filter(({ fits }) => fits).length;
   showSearchResult(count > 0
     ? `${plural(count, 'room')} ${count === 1 ? 'fits' : 'fit'}`
-    : 'No room fits. Try another time, a shorter length or fewer people.');
+    : `No room fits. Try another time${byId('people-field').hidden ? ' or a shorter length' : ', a shorter length or fewer people'}.`);
   return [...fitting.map(show), others.length > 0 && renderOthers(others.map(show), fitting.length === 0)];
 }
 
@@ -227,17 +228,21 @@ byId('booking').addEventListener('close', () => {
 
 // "choice" is the picked { time, at }; "search" is empty when nothing was chosen (A73)
 function renderSearch(schedule) {
-  const choices = timeChoices(schedule, rules.stepMinutes, Date.now());
-  const labels = [schedule.date === today ? 'Now' : 'Any time', ...choices.map(({ time }) => timeText(time))];
+  const isToday = schedule.date === today;
+  const choices = timeChoices(schedule, rules.stepMinutes, Date.now(), pickedTime);
+  const next = isToday ? nextFreeTime(schedule, Date.now(), pickedLength) : null;
+  const first = next ? `Next: ${timeText(next)}` : isToday ? 'Now' : 'Any time';
+  const labels = [first, ...choices.map(({ time }) => timeText(time))];
   fillChoices(byId('free-at'), labels, ['', ...choices.map(({ time }) => time)]);
   // A time that has passed today becomes "Now", but still counts on other days
   const choice = choices.find(({ time }) => time === pickedTime);
   byId('free-at').value = choice?.time ?? '';
 
-  const lengths = steps(rules.stepMinutes, rules.maxMinutes, rules.stepMinutes);
-  fillChoices(byId('search-length'), ['Any length', ...lengths.map(shortDuration)], ['', ...lengths]);
-  byId('search-length').value = pickedLength ?? '';
+  renderLengths();
 
+  // With the same seats everywhere, the number changes nothing (A73)
+  byId('people-field').hidden = new Set(schedule.rooms.map(({ capacity }) => capacity)).size < 2;
+  if (byId('people-field').hidden) pickedPeople = null;
   const counts = steps(1, Math.max(0, ...schedule.rooms.map(({ capacity }) => capacity)), 1);
   // The biggest room may be gone since the number was chosen
   if (!counts.includes(pickedPeople)) pickedPeople = null;
@@ -248,9 +253,36 @@ function renderSearch(schedule) {
   const isSearching = choices.length > 0 && Boolean(choice || pickedLength || pickedPeople);
   byId('clear-search').hidden = !isSearching;
   if (!isSearching) return { choice };
-  const isNow = !choice && schedule.date === today;
-  const from = isNow ? runningStep(schedule, rules.stepMinutes, Date.now()) : choice?.time ?? null;
+  const isNow = !choice && isToday && !next;
+  const from = isNow ? runningStep(schedule, rules.stepMinutes, Date.now()) : choice?.time ?? next;
   return { choice, search: { from, isNow, length: pickedLength, people: pickedPeople } };
+}
+
+// The buttons stay the same ones, so a refresh doesn't take the focus away
+function renderLengths() {
+  const buttons = byId('search-lengths');
+  if (!buttons.hasChildNodes()) {
+    buttons.append(...quickLengths(rules, rules.maxMinutes).map(({ minutes: length }) => {
+      const button = el('button', { text: shortDuration(length), label: durationText(length), onClick: () => pickLength(length) });
+      button.type = 'button';
+      button.dataset.length = length;
+      return button;
+    }));
+  }
+  for (const button of buttons.children) button.setAttribute('aria-pressed', Number(button.dataset.length) === pickedLength);
+
+  const others = otherLengths(rules);
+  const select = byId('search-other-length');
+  select.hidden = others.length === 0;
+  fillChoices(select, ['Other', ...others.map(shortDuration)], ['', ...others]);
+  select.value = others.includes(pickedLength) ? pickedLength : '';
+  select.classList.toggle('is-chosen', select.value !== '');
+}
+
+// A second tap on the same length means any length again
+function pickLength(length) {
+  pickedLength = length === pickedLength ? null : length;
+  searchAgain();
 }
 
 const steps = (first, last, step) =>
@@ -289,10 +321,7 @@ byId('free-at').addEventListener('change', ({ target }) => {
   pickedTime = target.value;
   searchAgain();
 });
-byId('search-length').addEventListener('change', ({ target }) => {
-  pickedLength = Number(target.value) || null;
-  searchAgain();
-});
+byId('search-other-length').addEventListener('change', ({ target }) => pickLength(Number(target.value) || null));
 byId('search-people').addEventListener('change', ({ target }) => {
   pickedPeople = Number(target.value) || null;
   forgetPeople();

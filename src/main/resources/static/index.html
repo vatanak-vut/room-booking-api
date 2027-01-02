@@ -91,13 +91,16 @@
           <label for="free-at">Free at</label>
           <select id="free-at"></select>
         </div>
-        <div>
-          <label for="search-length">For</label>
-          <select id="search-length"></select>
-        </div>
-        <div>
+        <div id="people-field" class="people-field">
           <label for="search-people">People</label>
           <select id="search-people"></select>
+        </div>
+        <div class="length-field" role="group" aria-labelledby="search-length-label">
+          <span id="search-length-label" class="label">For</span>
+          <div class="lengths">
+            <div id="search-lengths"></div>
+            <select id="search-other-length" aria-label="Other length"></select>
+          </div>
         </div>
       </div>
       <button id="clear-search" type="button" hidden>Clear</button>

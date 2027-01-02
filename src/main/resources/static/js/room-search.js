@@ -8,13 +8,15 @@ const endOf = (free) => minutes(clockTime(free.endAt));
 // The start itself is free, but the end already belongs to the next booking
 export const contains = (free, minute) => startOf(free) <= minute && minute < endOf(free);
 
+export const isLongEnough = (free, length) => endOf(free) - startOf(free) >= (length ?? 0);
+
 // search: { from: "14:00" or null for any time, isNow, length in minutes or null, people or null }
 // Returns { fits: true, from: "14:00" } or { fits: false, reason: "Only 4 seats" } (A73)
 export function checkRoom(room, { from, isNow, length, people }) {
   if (people && room.capacity < people) return refused(`Only ${plural(room.capacity, 'seat')}`);
 
   if (!from) {
-    const longEnough = room.freeTimes.find((free) => endOf(free) - startOf(free) >= (length ?? 0));
+    const longEnough = room.freeTimes.find((free) => isLongEnough(free, length));
     if (longEnough) return { fits: true, from: clockTime(longEnough.startAt) };
     return refused(length ? `Not free for ${durationText(length)}` : 'Nothing free');
   }
@@ -29,7 +31,7 @@ export function checkRoom(room, { from, isNow, length, people }) {
 // The free times that answer the search, in a room that fits (A73)
 export function matchingTimes(room, { from, length }) {
   return room.freeTimes.filter((free) =>
-    (from ? contains(free, minutes(from)) : endOf(free) - startOf(free) >= (length ?? 0)));
+    (from ? contains(free, minutes(from)) : isLongEnough(free, length)));
 }
 
 // Another time can help in a room with enough seats, but not in a small one (A73)

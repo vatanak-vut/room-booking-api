@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { quickLengths } from '../../main/resources/static/js/lengths.js';
+import { otherLengths, quickLengths } from '../../main/resources/static/js/lengths.js';
 
 const RULES = { stepMinutes: 15, maxMinutes: 120 };
 const all = (lengths) => lengths.map(({ minutes }) => minutes);
@@ -19,4 +19,9 @@ test('a length that is too long stays in the list, but does not fit', () => {
 test('never offers a length that the rules refuse', () => {
   assert.deepEqual(all(quickLengths({ stepMinutes: 15, maxMinutes: 60 }, 120)), [15, 30, 60]);
   assert.deepEqual(all(quickLengths({ stepMinutes: 30, maxMinutes: 120 }, 120)), [30, 60, 120]);
+});
+
+test('"Other" has only the lengths without a button, up to the longest booking', () => {
+  assert.deepEqual(otherLengths(RULES), [45, 75, 90, 105]);
+  assert.deepEqual(otherLengths({ stepMinutes: 30, maxMinutes: 60 }), []);
 });
