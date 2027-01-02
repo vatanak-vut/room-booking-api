@@ -21,6 +21,12 @@ test('everyone can open the other pages, and an unknown address opens Rooms', ()
   assert.equal(allowedPage('#nothing', admin), '#');
 });
 
+test('only an admin can open Users', () => {
+  assert.equal(allowedPage('#users', admin), '#users');
+  assert.equal(allowedPage('#users', member), '#');
+  assert.equal(allowedPage('#users', undefined), '#');
+});
+
 test('members and admins can open Profile', () => {
   assert.equal(allowedPage('#profile', member), '#profile');
   assert.equal(allowedPage('#profile', admin), '#profile');

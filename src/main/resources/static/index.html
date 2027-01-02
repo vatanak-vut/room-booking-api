@@ -19,6 +19,7 @@
   <img src="/img/logo.png" alt="Scholarar bot" width="96" height="96">
   <h1>Room booking</h1>
   <p>See which rooms are free today.</p>
+  <p id="login-note" class="login-note" role="status"></p>
   <form id="login-form">
     <label for="email">Email</label>
     <input id="email" name="email" type="email" autocomplete="username" placeholder="example@gmail.com" aria-describedby="email-error" required>
@@ -29,7 +30,27 @@
     <p id="login-error" class="error" role="alert" hidden></p>
     <button type="submit" class="primary">Log in</button>
   </form>
-  <p class="login-help">No account or forgot your password? Ask an admin.</p>
+  <p class="login-help">No account? <a href="#register">Create account</a></p>
+  <p class="login-help">Forgot your password? Ask an admin.</p>
+</main>
+
+<main id="register-view" class="login" hidden>
+  <img src="/img/logo.png" alt="Scholarar bot" width="96" height="96">
+  <h1>Create account</h1>
+  <p>An admin must approve your account before you can log in.</p>
+  <form id="register-form">
+    <label for="register-name">Full name</label>
+    <input id="register-name" name="fullName" maxlength="100" autocomplete="name" required>
+    <label for="register-email">Email</label>
+    <input id="register-email" name="email" type="email" maxlength="150" autocomplete="username" placeholder="example@gmail.com" aria-describedby="register-email-error" required>
+    <p id="register-email-error" class="error field-error" role="alert" hidden></p>
+    <label for="register-password">Password</label>
+    <input id="register-password" name="password" type="password" maxlength="72" autocomplete="new-password" required>
+    <label class="check"><input name="show" type="checkbox"> Show password</label>
+    <p id="register-error" class="error" role="alert" hidden></p>
+    <button type="submit" class="primary">Send request</button>
+  </form>
+  <p class="login-help">Already have an account? <a href="#">Log in</a></p>
 </main>
 
 <div id="day-view" hidden>
@@ -125,9 +146,21 @@
   <main class="rooms">
     <div id="profile-details"></div>
     <div class="profile-actions">
+      <a href="#users" class="secondary users-link admin-link" hidden>Users <span class="waiting" hidden><span class="badge"></span><span class="for-readers"> waiting</span></span></a>
       <button id="change-password" type="button" class="secondary">Change password</button>
       <button id="log-out" type="button" class="secondary">Log out</button>
     </div>
+  </main>
+</div>
+
+<div id="users-view" hidden>
+  <header class="top">
+    <div class="top-inner page-head">
+      <h1>Users</h1>
+    </div>
+  </header>
+  <main class="rooms">
+    <div id="users-list"></div>
   </main>
 </div>
 
@@ -142,13 +175,17 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4"/></svg>
       My bookings
     </a>
-    <a id="all-tab" href="#all-bookings" hidden>
+    <a href="#all-bookings" class="admin-link" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
       All bookings
     </a>
-    <a href="#profile">
+    <a href="#users" class="admin-link" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 19.5c.8-3.6 3.2-5 6.5-5s5.7 1.4 6.5 5M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.1 2.3 3.5 4.7"/></svg>
+      Users <span class="waiting" hidden><span class="badge"></span><span class="for-readers"> waiting</span></span>
+    </a>
+    <a id="profile-tab" href="#profile">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20.5c1-4 4-5.5 8-5.5s7 1.5 8 5.5"/></svg>
-      Profile
+      Profile <span class="waiting" hidden><span class="badge"></span><span class="for-readers"> waiting</span></span>
     </a>
   </nav>
   <a href="#profile" class="me">
@@ -221,6 +258,16 @@
     <p id="cancel-error" class="error" role="alert" hidden></p>
     <button type="submit" class="primary is-danger">Cancel booking</button>
     <button id="cancel-keep" type="button" class="secondary">Keep it</button>
+  </form>
+</dialog>
+
+<dialog id="user-dialog" class="sheet" aria-labelledby="user-title">
+  <form id="user-form">
+    <h2 id="user-title" tabindex="-1" autofocus></h2>
+    <p id="user-what"></p>
+    <p id="user-error" class="error" role="alert" hidden></p>
+    <button type="submit" class="primary"></button>
+    <button id="user-keep" type="button" class="secondary">Go back</button>
   </form>
 </dialog>
 

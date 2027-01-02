@@ -1,8 +1,10 @@
 // Only hides what would fail; the server decides who may cancel (A5)
 export const isAdmin = (me) => me?.role === 'ADMIN';
 
+export const needsAdmin = (hash) => hash === '#all-bookings' || hash === '#users';
+
 export function allowedPage(hash, me) {
-  if (hash === '#all-bookings' && isAdmin(me)) return hash;
+  if (needsAdmin(hash) && isAdmin(me)) return hash;
   return hash === '#my-bookings' || hash === '#profile' ? hash : '#';
 }
 

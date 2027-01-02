@@ -11,9 +11,9 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: Edit on All bookings for admins (A75), a test server on Render, and a Profile page (A77).
-- Next: try the live page on a real phone, then the demo. After it: people register themselves, and an admin approves them.
-- Open question: how admins manage rooms and users, and which server the app will run on.
+- Done: a test server on Render, a Profile page (A77), and registration with a Users page for admins (A78).
+- Next: try the live page on a real phone, then the demo.
+- Open question: how admins manage rooms, and which server the app will run on.
 
 ## ✅ Phase 0 — Design
 - [x] Business flow and rules (docs/assumptions.md)
@@ -99,6 +99,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Booking form shows the room's booked times and who booked them (A76)
 - [x] Admins can edit any booking from All bookings (A70, A75)
 - [x] Profile page: name, email, role, Change password and Log out (A77)
+- [x] Registration: people ask for an account, and an admin approves it on the Users page (A78)
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
 - [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat
 - [ ] Tell the group: book only through the system from now on
