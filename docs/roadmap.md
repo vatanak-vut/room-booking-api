@@ -15,7 +15,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Done: faster booking on Rooms: "Free until", "You" on my bookings, a clearer bar and length buttons.
 - Done: an easier Rooms page: book from the bar, a shorter search, the next free time, and "Today" beside the date.
 - Done: a privacy page, and a clearer Log in and Create account.
-- Next: check the holiday dates against the official list, then the demo.
+- Done: the 2027 holiday dates match the government's signed list.
+- Next: the demo.
 - Open question: how admins manage rooms, and which server the app will run on.
 
 ## ✅ Phase 0 — Design
