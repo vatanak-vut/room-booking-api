@@ -820,10 +820,10 @@ form .field-error {
 .home-now .primary {
   display: grid;
   place-items: center;
+  width: 100%;
   min-height: 3.5rem;
   margin-block: 0.75rem;
   font-size: 1.125rem;
-  text-decoration: none;
 }
 
 .rooms-now {

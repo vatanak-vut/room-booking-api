@@ -111,7 +111,12 @@ function renderNow() {
   const next = nextBooking(all, now);
   return el('div', { className: 'home-now' },
     el('p', { className: 'rooms-now', text: roomsNow(now) }),
-    withKey('book', link('#rooms', { className: 'primary', text: 'Book a room' })),
+    // Always today, because Rooms remembers the last day looked at
+    withKey('book', el('button', {
+      className: 'primary',
+      text: 'Book a room',
+      onClick: () => document.dispatchEvent(new CustomEvent('calendar-day', { detail: latest.schedule.today })),
+    })),
     next && el('p', { className: 'next-booking', text: bookingNow(next, now) }));
 }
 
