@@ -17,7 +17,7 @@ const REFRESH_EVERY_MS = 60_000;
 const VIEWS = ['login-view', 'register-view', 'home-view', 'day-view', 'my-view', 'all-view', 'profile-view', 'users-view', 'calendar-view'];
 const PAGES = {
   '#': { view: 'home-view', list: 'home', show: showHome },
-  '#rooms': { view: 'day-view', list: 'rooms', show: refresh },
+  '#rooms': { view: 'day-view', list: 'room-list', show: refresh },
   '#my-bookings': { view: 'my-view', list: 'my-list', show: showMyBookings },
   '#all-bookings': { view: 'all-view', list: 'all-list', show: showAllBookings },
   '#calendar': { view: 'calendar-view', list: 'calendar-days', show: showCalendar },

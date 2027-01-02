@@ -39,7 +39,7 @@ export async function showDay(date, { keepOrder = false } = {}) {
     renderDate(date);
     setLoading(true);
     byId('refresh-problem').hidden = true;
-  } else if (!byId('rooms').hasChildNodes()) {
+  } else if (!byId('room-list').hasChildNodes()) {
     setLoading(true);
   }
   const answers = await Promise.all([
@@ -69,7 +69,7 @@ export async function showDay(date, { keepOrder = false } = {}) {
 
 // Shows grey placeholders instead of the rooms (A68)
 function setLoading(isLoading) {
-  byId('rooms').classList.toggle('is-loading', isLoading);
+  byId('room-list').classList.toggle('is-loading', isLoading);
   if (isLoading) showSearchResult('');
   byId('loading').textContent = isLoading ? 'Loading rooms…' : '';
 }
@@ -115,8 +115,8 @@ export function forgetDay() {
   byId('search-bar').hidden = byId('clear-search').hidden = true;
   byId('go-today').hidden = true;
   for (const id of DAY_CONTROLS) byId(id).disabled = true;
-  byId('rooms').replaceChildren();
-  byId('rooms').classList.add('is-loading');
+  byId('room-list').replaceChildren();
+  byId('room-list').classList.add('is-loading');
   // The next login starts on today
   byId('day-name').textContent = 'Today';
   byId('day-date').textContent = '';
@@ -135,16 +135,16 @@ function render(keepOrder) {
   if (!hours) {
     const holiday = rules.holidays.find(({ date }) => date === schedule.date);
     const title = holiday ? `Closed: ${holiday.name}` : `Closed on ${formatDate(schedule.date, { weekday: 'long' })}`;
-    byId('rooms').replaceChildren(
+    byId('room-list').replaceChildren(
       message(title, 'Choose another day to see free rooms.', nextOpenDayButton()));
   } else if (schedule.rooms.length === 0) {
-    byId('rooms').replaceChildren(message('No rooms yet', 'An admin needs to add the rooms first.'));
+    byId('room-list').replaceChildren(message('No rooms yet', 'An admin needs to add the rooms first.'));
   } else {
     schedule.isOver = isOver(schedule);
     const note = schedule.isOver
       && message('No more bookings today', `Booking for today ended at ${timeText(hours.close)}.`, nextOpenDayButton());
     const rooms = search ? renderGroups(schedule, keepOrder) : schedule.rooms.map((room) => renderRoom(room, schedule));
-    byId('rooms').replaceChildren(...[note, ...rooms].filter(Boolean));
+    byId('room-list').replaceChildren(...[note, ...rooms].filter(Boolean));
   }
   if (place) focusOn(place);
 }
@@ -184,14 +184,14 @@ function showSearchResult(text) {
 // New buttons replace the old ones, so remember what had the focus, not the button itself (A66)
 function focusPlace() {
   const active = document.activeElement;
-  if (!byId('rooms').contains(active)) return null;
+  if (!byId('room-list').contains(active)) return null;
   if (active.parentElement.id === 'other-rooms') return { isOthers: true };
   return { roomId: active.closest('.room')?.dataset.id, isFoldLine: active.tagName === 'SUMMARY', ...active.dataset };
 }
 
 function focusOn({ roomId, isFoldLine, isOthers, startAt, endAt }) {
   const others = byId('other-rooms');
-  const room = [...byId('rooms').querySelectorAll('.room')].find(({ dataset }) => dataset.id === roomId);
+  const room = [...byId('room-list').querySelectorAll('.room')].find(({ dataset }) => dataset.id === roomId);
   const buttons = [...(room?.querySelectorAll('.free-time') ?? [])];
   // A free time that is running now gets a later start, so its end counts too
   const same = isFoldLine
@@ -199,13 +199,13 @@ function focusOn({ roomId, isFoldLine, isOthers, startAt, endAt }) {
     : buttons.find(({ dataset }) => dataset.startAt === startAt) ?? buttons.find(({ dataset }) => dataset.endAt === endAt);
   // A room inside the folded line can't have the focus
   const isFolded = isOthers || (room && others && !others.open && others.contains(room));
-  const target = isFolded ? others?.querySelector('summary') : room ? same ?? room.querySelector('h3') : byId('rooms').querySelector('.message button');
+  const target = isFolded ? others?.querySelector('summary') : room ? same ?? room.querySelector('h3') : byId('room-list').querySelector('.message button');
   target?.focus({ preventScroll: true });
 }
 
 // The browser can't go back to the tapped button if a refresh replaced it
 byId('booking').addEventListener('close', () => {
-  if (bookingFrom && !byId('rooms').contains(document.activeElement)) focusOn(bookingFrom);
+  if (bookingFrom && !byId('room-list').contains(document.activeElement)) focusOn(bookingFrom);
 });
 
 // "choice" is the picked { time, at }; "search" is empty when nothing was chosen (A73)
