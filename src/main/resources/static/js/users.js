@@ -66,23 +66,23 @@ function renderUser(user, me) {
   // Nobody should lock themselves out by mistake
   if (user.id === me.id) return row(user, `${details} (you)`);
   if (!user.active) {
-    return row(user, `${details}, switched off`, el('button', {
-      className: 'edit', text: 'Switch on', label: `Switch on ${user.fullName}`, onClick: () => ask({
-        title: 'Switch on this account?',
+    return row(user, `${details}, deactivated`, el('button', {
+      className: 'edit', text: 'Activate', label: `Activate ${user.fullName}`, onClick: () => ask({
+        title: 'Activate this account?',
         what: `${user.fullName} will be able to log in again.`,
-        yes: 'Switch on',
+        yes: 'Activate',
         action: () => setActive(user, true),
-        done: `Switched on: ${user.fullName}`,
+        done: `Activated: ${user.fullName}`,
       }),
     }));
   }
   return row(user, details, el('button', {
-    className: 'cancel', text: 'Switch off', label: `Switch off ${user.fullName}`, onClick: () => ask({
-      title: 'Switch off this account?',
-      what: `${user.fullName} can’t use the app until you switch it on again. Their bookings stay.`,
-      yes: 'Switch off',
+    className: 'cancel', text: 'Deactivate', label: `Deactivate ${user.fullName}`, onClick: () => ask({
+      title: 'Deactivate this account?',
+      what: `${user.fullName} can’t use the app until you activate the account again. Their bookings stay.`,
+      yes: 'Deactivate',
       action: () => setActive(user, false),
-      done: `Switched off: ${user.fullName}`,
+      done: `Deactivated: ${user.fullName}`,
     }),
   }));
 }
@@ -110,7 +110,7 @@ function ask({ title, what, yes, action, done }) {
   byId('user-what').textContent = what;
   const button = byId('user-form').querySelector('[type=submit]');
   button.textContent = yes;
-  button.classList.toggle('is-danger', yes !== 'Switch on');
+  button.classList.toggle('is-danger', yes !== 'Activate');
   byId('user-dialog').showModal();
 }
 

@@ -22,11 +22,11 @@ public class SecurityErrorHandler implements AuthenticationEntryPoint, AccessDen
         this.resolver = resolver;
     }
 
-    // 401, or 403 USER_INACTIVE for a switched-off account
+    // 401, or 403 USER_INACTIVE for a deactivated account
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException ex) {
         ApiException error = ex instanceof DisabledException
-                ? new ApiException(ErrorCode.USER_INACTIVE, "This account is switched off.")
+                ? new ApiException(ErrorCode.USER_INACTIVE, "This account is deactivated.")
                 : new ApiException(ErrorCode.UNAUTHORIZED, "Log in first. Your token is missing, invalid or expired.");
         resolver.resolveException(request, response, null, error);
     }

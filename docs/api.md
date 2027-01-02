@@ -142,7 +142,7 @@ In query strings, encode the offset's `+` as `%2B`, e.g. `start=2026-12-28T09:00
 | 401 | `UNAUTHORIZED` | no token, or the token is invalid or expired |
 | 401 | `INVALID_CREDENTIALS` | wrong email or password (same message for both) |
 | 403 | `FORBIDDEN` | the role or owner isn't allowed |
-| 403 | `USER_INACTIVE` | the account is switched off |
+| 403 | `USER_INACTIVE` | the account is deactivated |
 | 403 | `ACCOUNT_PENDING` | right password, but an admin has not approved the account yet (A78) |
 | 403 | `REGISTRATION_CLOSED` | too many people are waiting for approval, or registration is off (A78) |
 | 404 | `NOT_FOUND` | the id doesn't exist |

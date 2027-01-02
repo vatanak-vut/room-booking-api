@@ -1,7 +1,7 @@
 const TOKEN_KEY = 'room-booking-token';
 const LOGIN_ENDED = {
   UNAUTHORIZED: 'Your login has ended. Log in again.',
-  USER_INACTIVE: 'Your account is switched off. Ask an admin for help.',
+  USER_INACTIVE: 'Your account is deactivated. Ask an admin for help.',
 };
 
 export class ApiError extends Error {
