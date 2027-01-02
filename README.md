@@ -14,6 +14,7 @@ rooms in a Telegram group chat.
 **Status:** the API, the Telegram posts and the web page work, and a test server is running; the demo is next (see [docs/roadmap.md](docs/roadmap.md)).
 
 <p>
+  <img src="docs/images/home.png" alt="Home on a phone: clock, rooms free now and today's bookings" width="250">
   <img src="docs/images/day-view.png" alt="Rooms: each room's free and booked times" width="250">
   <img src="docs/images/booking-form.png" alt="Booking form for a free time" width="250">
 </p>
