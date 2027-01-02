@@ -14,7 +14,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --page: #f6f7f9;
   --surface: #fff;
   --text: #111418;
@@ -40,25 +40,25 @@
   --tabs-height: 4rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #121314;
-    --surface: #1c1d1f;
-    --text: #f1f3f6;
-    --text-soft: #a9b4c4;
-    --line: #34373d;
-    --track: #2d3035;
-    --border: #7b8494;
-    --accent: #4169c0;
-    --accent-text: #94b2f7;
-    --accent-soft: #152a58;
-    --booked: #5b6370;
-    --free-text: #86e0b3;
-    --free-tint: #15382a;
-    --error: #ff9c94;
-    --notice: #3a3e46;
-    --notice-free: #17633f;
-  }
+/* theme.js sets data-theme: the saved choice, or else the device setting (A68) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #121314;
+  --surface: #1c1d1f;
+  --text: #f1f3f6;
+  --text-soft: #a9b4c4;
+  --line: #34373d;
+  --track: #2d3035;
+  --border: #7b8494;
+  --accent: #4169c0;
+  --accent-text: #94b2f7;
+  --accent-soft: #152a58;
+  --booked: #5b6370;
+  --free-text: #86e0b3;
+  --free-tint: #15382a;
+  --error: #ff9c94;
+  --notice: #3a3e46;
+  --notice-free: #17633f;
 }
 
 /* Keeps a focused button or a room from hiding behind the header or bottom bar */
@@ -160,6 +160,50 @@ body:has(> .login:not([hidden])) {
   font-size: 1.125rem;
   margin-bottom: 1.5rem;
   font-weight: 600;
+}
+
+/* Light and dark side by side (A68) */
+.theme-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 0.5rem;
+  background: var(--track);
+}
+
+.theme-choice button {
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.theme-choice svg {
+  width: 1.375rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.login-brand .theme-choice {
+  margin-left: auto;
+}
+
+.profile-actions .theme-choice {
+  margin-top: 0.5rem;
+}
+
+:root[data-theme="light"] .theme-choice [data-set-theme="light"],
+:root[data-theme="dark"] .theme-choice [data-set-theme="dark"] {
+  background: var(--text);
+  color: var(--surface);
 }
 
 /* The long title and the robot are only for computers (A72) */
