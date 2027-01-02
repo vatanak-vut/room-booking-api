@@ -11,8 +11,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Booking a room takes **under 1 minute on a phone**.
 
 ## Next step
-- Done: a test server on Render, a Profile page (A77), and registration with a Users page for admins (A78).
-- Next: try the live page on a real phone, then the demo.
+- Done: a test server on Render, a Profile page (A77), registration with a Users page for admins (A78), and public holidays with a Calendar page (A79).
+- Next: check the holiday dates against the official list, try the live page on a real phone, then the demo.
 - Open question: how admins manage rooms, and which server the app will run on.
 
 ## ✅ Phase 0 — Design
@@ -100,12 +100,13 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Admins can edit any booking from All bookings (A70, A75)
 - [x] Profile page: name, email, role, Change password and Log out (A77)
 - [x] Registration: people ask for an account, and an admin approves it on the Users page (A78)
+- [x] Public holidays: rooms are closed, and a Calendar page shows them with my bookings (A79)
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
 - [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat
 - [ ] Tell the group: book only through the system from now on
 
 ## Later (not version 1)
-Approval mode MANUAL · repeating bookings · public holidays · usage reports
+Approval mode MANUAL · repeating bookings · usage reports
 
 ## Waiting for a decision
 - [x] New error code INVALID_TIME_RANGE: kept (A31)

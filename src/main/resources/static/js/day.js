@@ -5,7 +5,7 @@ import { runningStep, timeChoices } from './free-at.js';
 import { keepPlaces, sortRooms } from './room-order.js';
 import { checkRoom, contains, enoughSeatsFirst, matchingTimes } from './room-search.js';
 import { bookerText, bookLabel, plural, shortDuration } from './text.js';
-import { clock, clockTime, formatDate, minutes, offsetOf, timeRange } from './time.js';
+import { addDays, clock, clockTime, formatDate, minutes, offsetOf, timeRange } from './time.js';
 
 const DAY_CONTROLS = ['previous-day', 'pick-day', 'next-day']; // off until the first schedule is here
 
@@ -491,10 +491,4 @@ const message = (title, text, button) =>
 function percent(minute, hours) {
   const open = minutes(hours.open);
   return `${((minute - open) / (minutes(hours.close) - open)) * 100}%`;
-}
-
-function addDays(date, days) {
-  const result = new Date(`${date}T00:00:00Z`);
-  result.setUTCDate(result.getUTCDate() + days);
-  return result.toISOString().slice(0, 10);
 }

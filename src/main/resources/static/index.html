@@ -137,6 +137,26 @@
   </main>
 </div>
 
+<div id="calendar-view" hidden>
+  <header class="top">
+    <div class="top-inner page-head month-head">
+      <h1>Calendar</h1>
+      <nav class="day-nav" aria-label="Choose a month">
+        <button id="previous-month" type="button" aria-label="Previous month" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h2 id="month-name" aria-live="polite"></h2>
+        <button id="next-month" type="button" aria-label="Next month" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <main class="rooms">
+    <div id="calendar-days"></div>
+  </main>
+</div>
+
 <div id="profile-view" hidden>
   <header class="top">
     <div class="top-inner page-head">
@@ -146,7 +166,8 @@
   <main class="rooms">
     <div id="profile-details"></div>
     <div class="profile-actions">
-      <a href="#users" class="secondary users-link admin-link" hidden>Users <span class="waiting" hidden><span class="badge"></span><span class="for-readers"> waiting</span></span></a>
+      <a href="#calendar" class="secondary menu-link">Calendar</a>
+      <a href="#users" class="secondary menu-link admin-link" hidden>Users <span class="waiting" hidden><span class="badge"></span><span class="for-readers"> waiting</span></span></a>
       <button id="change-password" type="button" class="secondary">Change password</button>
       <button id="log-out" type="button" class="secondary">Log out</button>
     </div>
@@ -174,6 +195,10 @@
     <a href="#my-bookings">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4"/></svg>
       My bookings
+    </a>
+    <a href="#calendar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M4 15h16M9.5 10v10M14.5 10v10"/></svg>
+      Calendar
     </a>
     <a href="#all-bookings" class="admin-link" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>

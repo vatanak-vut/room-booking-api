@@ -5,7 +5,7 @@ export const needsAdmin = (hash) => hash === '#all-bookings' || hash === '#users
 
 export function allowedPage(hash, me) {
   if (needsAdmin(hash) && isAdmin(me)) return hash;
-  return hash === '#my-bookings' || hash === '#profile' ? hash : '#';
+  return ['#my-bookings', '#calendar', '#profile'].includes(hash) ? hash : '#';
 }
 
 // The owner should know why an admin cancelled (A25)

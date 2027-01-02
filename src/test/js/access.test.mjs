@@ -32,6 +32,11 @@ test('members and admins can open Profile', () => {
   assert.equal(allowedPage('#profile', admin), '#profile');
 });
 
+test('members and admins can open Calendar', () => {
+  assert.equal(allowedPage('#calendar', member), '#calendar');
+  assert.equal(allowedPage('#calendar', admin), '#calendar');
+});
+
 test("cancelling someone else's booking needs a reason", () => {
   assert.equal(needsReason({ bookedBy: { id: 2 } }, admin), true);
 });

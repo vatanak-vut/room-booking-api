@@ -19,3 +19,9 @@ export function clock(minute) {
 // Work in UTC, so the phone's own time zone can't move the date
 export const formatDate = (date, format = { weekday: 'long', day: 'numeric', month: 'long' }) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { ...format, timeZone: 'UTC' });
+
+export function addDays(date, days) {
+  const result = new Date(`${date}T00:00:00Z`);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}

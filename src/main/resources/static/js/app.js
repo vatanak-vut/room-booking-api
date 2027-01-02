@@ -2,6 +2,7 @@ import { allowedPage, isAdmin, needsAdmin } from './access.js';
 import { forgetAllBookings, showAllBookings } from './all-bookings.js';
 import { isLoggedIn, logIn, logOut, requestOnce } from './api.js';
 import { forgetBookingForm } from './booking-form.js';
+import { forgetCalendar, showCalendar } from './calendar.js';
 import './change-password.js';
 import { forgetDay, keepOldRooms, refresh, showDay, showNextDay, showPreviousDay } from './day.js';
 import { byId, showFieldError, showProblem } from './dom.js';
@@ -12,11 +13,12 @@ import { initials, roleText } from './text.js';
 import { forgetUsers, showUsers, updateWaitingCount } from './users.js';
 
 const REFRESH_EVERY_MS = 60_000;
-const VIEWS = ['login-view', 'register-view', 'day-view', 'my-view', 'all-view', 'profile-view', 'users-view'];
+const VIEWS = ['login-view', 'register-view', 'day-view', 'my-view', 'all-view', 'profile-view', 'users-view', 'calendar-view'];
 const PAGES = {
   '#': { view: 'day-view', list: 'rooms', show: refresh },
   '#my-bookings': { view: 'my-view', list: 'my-list', show: showMyBookings },
   '#all-bookings': { view: 'all-view', list: 'all-list', show: showAllBookings },
+  '#calendar': { view: 'calendar-view', list: 'calendar-days', show: showCalendar },
   '#profile': { view: 'profile-view', list: 'profile-details', show: showProfile },
   '#users': { view: 'users-view', list: 'users-list', show: showUsers },
 };
@@ -34,6 +36,7 @@ function openLogin(message) {
   forgetAllBookings();
   forgetProfile();
   forgetUsers();
+  forgetCalendar();
   forgetRegister();
   forgetBookingForm();
   showMe();
@@ -65,8 +68,9 @@ const currentPage = () => allowedPage(location.hash, me);
 function markTab() {
   const current = currentPage();
   for (const link of document.querySelectorAll('.side a')) {
-    // On a phone, Users opens from Profile (A78)
-    const isCurrent = link.getAttribute('href') === current || (link.id === 'profile-tab' && current === '#users');
+    // On a phone, Users and Calendar open from Profile (A78, A79)
+    const isInProfile = link.id === 'profile-tab' && ['#users', '#calendar'].includes(current);
+    const isCurrent = link.getAttribute('href') === current || isInProfile;
     if (isCurrent) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
@@ -153,6 +157,14 @@ byId('login-form').addEventListener('submit', async (event) => {
 byId('login-form').show.addEventListener('change', ({ target }) => showPassword(target.checked));
 byId('email').addEventListener('input', ({ target }) => showFieldError(target));
 document.addEventListener('login-ended', (event) => openLogin(event.detail));
+document.addEventListener('calendar-day', ({ detail }) => {
+  // A new address, so the back button returns to the calendar
+  history.pushState(null, '', '/');
+  showView('day-view');
+  markTab();
+  scrollTo(0, 0);
+  run(() => showDay(detail), refresh);
+});
 document.addEventListener('users-changed', () => reload());
 document.addEventListener('registered', () => {
   history.replaceState(null, '', '/');
