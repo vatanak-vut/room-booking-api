@@ -8,6 +8,7 @@ import { forgetDay, keepOldRooms, refresh, showDay, showNextDay, showPreviousDay
 import { byId, showFieldError, showProblem } from './dom.js';
 import { forgetHome, showHome } from './home.js';
 import { forgetMyBookings, showMyBookings } from './my-bookings.js';
+import { hidePasswords } from './password-eye.js';
 import { forgetProfile, showProfile } from './profile.js';
 import { forgetRegister } from './register.js';
 import { initials, roleText } from './text.js';
@@ -44,7 +45,7 @@ function openLogin(message) {
   forgetBookingForm();
   showMe();
   document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close());
-  showPassword(false);
+  hidePasswords(byId('login-form'));
   showView('login-view');
   showLoginError(message);
   showLoginNote();
@@ -57,12 +58,6 @@ function showLoginNote(message) {
 function showLoginError(message) {
   byId('login-error').hidden = !message;
   byId('login-error').textContent = message ?? '';
-}
-
-function showPassword(visible) {
-  const form = byId('login-form');
-  form.show.checked = visible;
-  form.password.type = visible ? 'text' : 'password';
 }
 
 // The page is in the address (#my-bookings), so the phone's back button works
@@ -136,7 +131,7 @@ async function run(action, retry = action) {
 byId('login-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const form = event.target;
-  const button = form.querySelector('button');
+  const button = form.querySelector('[type=submit]');
   button.disabled = true;
   showLoginError();
   showLoginNote();
@@ -157,7 +152,6 @@ byId('login-form').addEventListener('submit', async (event) => {
   }
 });
 
-byId('login-form').show.addEventListener('change', ({ target }) => showPassword(target.checked));
 byId('email').addEventListener('input', ({ target }) => showFieldError(target));
 document.addEventListener('login-ended', (event) => openLogin(event.detail));
 document.addEventListener('calendar-day', ({ detail }) => {

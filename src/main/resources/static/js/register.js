@@ -1,5 +1,6 @@
 import { request } from './api.js';
 import { byId, showFieldError } from './dom.js';
+import { hidePasswords } from './password-eye.js';
 
 const form = byId('register-form');
 
@@ -8,18 +9,13 @@ function showError(message) {
   byId('register-error').textContent = message ?? '';
 }
 
-function showPassword(visible) {
-  form.password.type = visible ? 'text' : 'password';
-}
-
 export function forgetRegister() {
   form.reset();
-  showPassword(false);
+  hidePasswords(form);
   showError();
   showFieldError(form.email);
 }
 
-form.show.addEventListener('change', () => showPassword(form.show.checked));
 form.email.addEventListener('input', () => showFieldError(form.email));
 form.addEventListener('submit', async (event) => {
   event.preventDefault();

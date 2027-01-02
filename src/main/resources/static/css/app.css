@@ -174,6 +174,48 @@ input, select {
   background: var(--surface);
 }
 
+/* The eye sits inside the box, and the text stops before it (A72) */
+.password {
+  position: relative;
+  margin-bottom: 1.25rem;
+}
+
+.password input {
+  margin: 0;
+  padding-right: 3.25rem;
+}
+
+/* Edge adds its own eye, so there would be two */
+.password input::-ms-reveal {
+  display: none;
+}
+
+.eye {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--text-soft);
+}
+
+.eye svg {
+  width: 1.5rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.eye[aria-pressed="false"] .eye-open, .eye[aria-pressed="true"] .eye-closed {
+  display: none;
+}
+
 ::placeholder {
   color: var(--text-soft);
   opacity: 1;
@@ -1438,22 +1480,6 @@ button.month-day:hover {
   border-radius: 0.5rem;
   background: var(--track);
   font-weight: 600;
-}
-
-.check {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  margin-bottom: 1rem;
-  font-weight: 400;
-}
-
-.check input {
-  width: 1.25rem;
-  min-height: 1.25rem;
-  margin: 0;
-  accent-color: var(--accent);
 }
 
 /* Menu: a bar at the bottom on a phone, a sidebar on a computer (A74) */

@@ -15,6 +15,12 @@
 </head>
 <body>
 
+<!-- Drawn once, used in every password box -->
+<svg hidden>
+  <symbol id="eye-closed" viewBox="0 0 24 24"><path d="M3 10c2 3.5 5.2 5.5 9 5.5s7-2 9-5.5M12 15.5V19M6 13.7l-2 2.8M18 13.7l2 2.8"/></symbol>
+  <symbol id="eye-open" viewBox="0 0 24 24"><path d="M2.5 12C4.5 8 8 6 12 6s7.5 2 9.5 6c-2 4-5.5 6-9.5 6s-7.5-2-9.5-6zM12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"/></symbol>
+</svg>
+
 <main id="login-view" class="login" hidden>
   <img src="/img/logo.png" alt="Scholarar bot" width="96" height="96">
   <h1>Room booking</h1>
@@ -25,8 +31,13 @@
     <input id="email" name="email" type="email" autocomplete="username" placeholder="example@gmail.com" aria-describedby="email-error" required>
     <p id="email-error" class="error field-error" role="alert" hidden></p>
     <label for="password">Password</label>
-    <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
-    <label class="check"><input name="show" type="checkbox"> Show password</label>
+    <div class="password">
+      <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+      <button type="button" class="eye" aria-label="Show password" aria-pressed="false">
+        <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-closed"/></svg>
+        <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-open"/></svg>
+      </button>
+    </div>
     <p id="login-error" class="error" role="alert" hidden></p>
     <button type="submit" class="primary">Log in</button>
   </form>
@@ -45,8 +56,13 @@
     <input id="register-email" name="email" type="email" maxlength="150" autocomplete="username" placeholder="example@gmail.com" aria-describedby="register-email-error" required>
     <p id="register-email-error" class="error field-error" role="alert" hidden></p>
     <label for="register-password">Password</label>
-    <input id="register-password" name="password" type="password" maxlength="72" autocomplete="new-password" required>
-    <label class="check"><input name="show" type="checkbox"> Show password</label>
+    <div class="password">
+      <input id="register-password" name="password" type="password" maxlength="72" autocomplete="new-password" required>
+      <button type="button" class="eye" aria-label="Show password" aria-pressed="false">
+        <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-closed"/></svg>
+        <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-open"/></svg>
+      </button>
+    </div>
     <p id="register-error" class="error" role="alert" hidden></p>
     <button type="submit" class="primary">Send request</button>
   </form>
@@ -334,10 +350,21 @@
       </button>
     </div>
     <label for="current-password">Current password</label>
-    <input id="current-password" name="currentPassword" type="password" autocomplete="current-password">
+    <div class="password">
+      <input id="current-password" name="currentPassword" type="password" autocomplete="current-password">
+      <button type="button" class="eye" aria-label="Show current password" aria-pressed="false">
+        <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-closed"/></svg>
+        <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-open"/></svg>
+      </button>
+    </div>
     <label for="new-password">New password</label>
-    <input id="new-password" name="newPassword" type="password" maxlength="72" autocomplete="new-password">
-    <label class="check"><input name="show" type="checkbox"> Show passwords</label>
+    <div class="password">
+      <input id="new-password" name="newPassword" type="password" maxlength="72" autocomplete="new-password">
+      <button type="button" class="eye" aria-label="Show new password" aria-pressed="false">
+        <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-closed"/></svg>
+        <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-open"/></svg>
+      </button>
+    </div>
     <p id="password-error" class="error" role="alert" hidden></p>
     <button type="submit" class="primary">Change password</button>
   </form>

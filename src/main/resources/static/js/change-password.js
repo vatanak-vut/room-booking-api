@@ -1,5 +1,6 @@
 import { request } from './api.js';
 import { byId, showNotice } from './dom.js';
+import { hidePasswords } from './password-eye.js';
 
 const form = byId('password-form');
 
@@ -8,20 +9,17 @@ function showError(message) {
   byId('password-error').textContent = message ?? '';
 }
 
-function showPasswords(visible) {
-  form.currentPassword.type = form.newPassword.type = visible ? 'text' : 'password';
-}
-
 byId('change-password').addEventListener('click', () => {
   form.reset();
-  showPasswords(false);
   showError();
   byId('password-dialog').showModal();
 });
 byId('password-close').addEventListener('click', () => byId('password-dialog').close());
 // Clear on every way of closing, so a password never stays in the page
-byId('password-dialog').addEventListener('close', () => form.reset());
-form.show.addEventListener('change', () => showPasswords(form.show.checked));
+byId('password-dialog').addEventListener('close', () => {
+  form.reset();
+  hidePasswords(form);
+});
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
