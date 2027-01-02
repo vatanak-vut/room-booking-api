@@ -13,8 +13,8 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 ## Next step
 - Done: a test server on Render, a Profile page (A77), registration with a Users page for admins (A78), public holidays with a Calendar page (A79), and a Home page (A80).
 - Done: faster booking on Rooms: "Free until", "You" on my bookings, a clearer bar and length buttons.
-- Now: an easier Rooms page, in 5 steps (unticked items in Phase 8); 4 are done, "Today" beside the date is next.
-- After that: check the holiday dates against the official list, try the live page on a real phone, then the demo.
+- Done: an easier Rooms page: book from the bar, a shorter search, the next free time, and "Today" beside the date.
+- Next: check the holiday dates against the official list, try the live page on a real phone, then the demo.
 - Open question: how admins manage rooms, and which server the app will run on.
 
 ## ✅ Phase 0 — Design
@@ -112,7 +112,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Book from the bar: click a time, or drag a range (A61)
 - [x] Simpler search: a shorter "Free at" list, length buttons, "People" only when rooms differ (A64, A73)
 - [x] Book button shows the whole time, and busy rooms show their next free time (A73)
-- [ ] "Today" beside the date, and a "Next open day" note (A65)
+- [x] "Today" beside the date, and a "Next open day" note (A65)
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
 - [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat
 - [ ] Tell the group: book only through the system from now on

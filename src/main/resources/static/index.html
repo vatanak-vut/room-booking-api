@@ -74,10 +74,11 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
         <div class="day-title">
-          <h2 aria-live="polite"><span id="day-name">Today</span> <span id="day-date"></span></h2>
+          <h2 aria-live="polite"><span id="day-name">Today</span> <span id="day-date"></span> <span id="day-note" hidden>Next open day</span></h2>
           <!-- Invisible, on top of the date: a tap opens the phone's own calendar -->
           <input id="pick-day" type="date" aria-label="Choose a date" disabled>
         </div>
+        <button id="go-today" type="button" hidden>Today</button>
         <button id="next-day" type="button" aria-label="Next day" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
@@ -104,7 +105,6 @@
         </div>
       </div>
       <button id="clear-search" type="button" hidden>Clear</button>
-      <button id="go-today" type="button" hidden>Today</button>
     </div>
     <div id="refresh-problem" class="refresh-problem" role="status" hidden>
       <p id="last-updated"></p>

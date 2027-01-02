@@ -4,6 +4,7 @@ import { forgetPeople, openBookingForm } from './booking-form.js';
 import { byId, el, showNotice } from './dom.js';
 import { nextFreeTime, runningStep, timeChoices } from './free-at.js';
 import { otherLengths, quickLengths } from './lengths.js';
+import { nextOpenDate } from './office.js';
 import { keepPlaces, sortRooms } from './room-order.js';
 import { bookingTime, checkRoom, enoughSeatsFirst, matchingTimes, nextFit } from './room-search.js';
 import { roomStatus } from './room-status.js';
@@ -126,6 +127,7 @@ export function forgetDay() {
   // The next login starts on today
   byId('day-name').textContent = 'Today';
   byId('day-date').textContent = '';
+  byId('day-note').hidden = true;
 }
 
 function render(keepOrder) {
@@ -377,9 +379,12 @@ function renderDate(date) {
   const special = date === today ? 'Today' : today && date === addDays(today, 1) ? 'Tomorrow' : null;
   byId('day-name').textContent = special ?? weekday;
   byId('day-date').textContent = special ? `${weekday} ${dayAndMonth}` : dayAndMonth;
+  byId('day-note').hidden = true;
   // Opened from Home or Calendar, and the first schedule is not here yet
   if (!today) return;
   byId('go-today').hidden = date === today;
+  // "Tomorrow" already says enough
+  byId('day-note').hidden = special !== null || date !== nextOpenDate(today, rules);
   for (const id of DAY_CONTROLS) byId(id).disabled = false;
   byId('next-day').disabled = date >= lastDay();
   dayPicker.max = lastDay();

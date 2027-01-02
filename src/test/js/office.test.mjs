@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dayProgress, nextBooking, nextDays, officeLabel, zoneTime } from '../../main/resources/static/js/office.js';
+import { dayProgress, nextBooking, nextDays, nextOpenDate, officeLabel, zoneTime } from '../../main/resources/static/js/office.js';
 
 const rules = {
   zone: 'Asia/Phnom_Penh',
@@ -59,4 +59,15 @@ test('the next booking is the first one that has not ended', () => {
   assert.equal(nextBooking([first, second], at('09:30')), first);
   assert.equal(nextBooking([first, second], at('10:00')), second);
   assert.equal(nextBooking([first, second], at('15:00')), undefined);
+});
+
+test('the next open day skips Sunday and holidays', () => {
+  const withDays = { ...rules, maxDaysAhead: 30 };
+  assert.equal(nextOpenDate('2027-01-02', withDays), '2027-01-04');
+  const holidays = [{ date: '2027-01-04', name: 'Holiday' }];
+  assert.equal(nextOpenDate('2027-01-02', { ...withDays, holidays }), '2027-01-05');
+});
+
+test('there is no next open day after the last bookable day', () => {
+  assert.equal(nextOpenDate('2027-01-02', { ...rules, maxDaysAhead: 1 }), undefined);
 });

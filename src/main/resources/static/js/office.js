@@ -17,6 +17,10 @@ export function nextDays(today, { openDays, holidays }, count = 7) {
   });
 }
 
+// The first open day after today, or undefined if it is too far ahead to book (A65)
+export const nextOpenDate = (today, rules) =>
+  nextDays(today, rules, rules.maxDaysAhead + 1).slice(1).find(({ isOpen }) => isOpen)?.date;
+
 export const isRunning = (booking, now) => Date.parse(booking.startAt) <= now && now < Date.parse(booking.endAt);
 
 export const nextBooking = (bookings, now) => bookings.find((booking) => now < Date.parse(booking.endAt));
