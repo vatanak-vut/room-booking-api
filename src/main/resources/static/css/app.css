@@ -158,6 +158,55 @@ button {
   background: var(--accent-soft);
 }
 
+/* Privacy and terms (A81) */
+.legal {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1rem var(--side) 3rem;
+}
+
+.legal .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.legal .back svg {
+  width: 1.25rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.legal h1 {
+  margin-top: 0.75rem;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.legal-note {
+  margin-top: 0.5rem;
+  color: var(--text-soft);
+}
+
+.legal h2 {
+  margin-top: 2rem;
+  font-size: 1.25rem;
+}
+
+.legal ul {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+  padding-left: 1.25rem;
+}
+
 /* The blue half and the "Log in" title are only for computers (A72) */
 .intro, .login-title {
   display: none;

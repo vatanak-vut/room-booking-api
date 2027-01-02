@@ -169,7 +169,7 @@ class SecurityConfigTest {
 
     @ParameterizedTest
     @DisplayName("W1. The page's own files load without a token")
-    @ValueSource(strings = {"/", "/index.html", "/css/app.css", "/js/app.js", "/img/icon.png"})
+    @ValueSource(strings = {"/", "/index.html", "/privacy.html", "/css/app.css", "/js/app.js", "/img/icon.png"})
     void pageFilesAreOpen(String path) throws Exception {
         mvc.perform(get(path)).andExpect(status().isOk());
     }

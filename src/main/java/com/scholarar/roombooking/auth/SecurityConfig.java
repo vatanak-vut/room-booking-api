@@ -32,7 +32,8 @@ import com.scholarar.roombooking.user.UserRepository;
 public class SecurityConfig {
 
     // The web page's own files (A59); they hold no data, so no login is needed
-    private static final String[] PAGE_FILES = {"/", "/index.html", "/css/**", "/js/**", "/img/**", "/fonts/**"};
+    private static final String[] PAGE_FILES = {"/", "/index.html", "/privacy.html", "/css/**", "/js/**", "/img/**",
+            "/fonts/**"};
 
     private static final String[] SWAGGER_FILES = {"/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**"};
 
