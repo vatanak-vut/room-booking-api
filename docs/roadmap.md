@@ -118,6 +118,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Log in and Create account fit tablets and computers (A68, A72)
 - [x] A short privacy and terms page (A81)
 - [x] Log in and Create account: example rooms in the blue panel, a small header on phones, clearer loading and errors (A72)
+- [x] Login pages with a soft blue background, a big title and the robot with a key, instead of the blue panel (A68, A72)
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
 - [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat
 - [ ] Tell the group: book only through the system from now on

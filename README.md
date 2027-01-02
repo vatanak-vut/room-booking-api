@@ -84,7 +84,7 @@ Log in with the admin email and password from `.env`.
 
 ### Add people
 
-- They tap **Create account** on the login page. An admin then opens **Users** and taps **Approve** or **Reject**.
+- They tap **create one** on the login page. An admin then opens **Users** and taps **Approve** or **Reject**.
 - On a computer, **Users** is in the menu. On a phone, open **Profile** first.
 - New accounts are always members. To add another admin, change the role with `PATCH /api/users/{id}` in Swagger UI (step 4).
 

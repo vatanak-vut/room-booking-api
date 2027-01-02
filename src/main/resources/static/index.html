@@ -15,86 +15,79 @@
 </head>
 <body>
 
-<!-- Drawn once, used in every password box -->
+<!-- Drawn once: the eye in every password box, and the robot on the login pages -->
 <svg hidden>
   <symbol id="eye-closed" viewBox="0 0 24 24"><path d="M3 10c2 3.5 5.2 5.5 9 5.5s7-2 9-5.5M12 15.5V19M6 13.7l-2 2.8M18 13.7l2 2.8"/></symbol>
   <symbol id="eye-open" viewBox="0 0 24 24"><path d="M2.5 12C4.5 8 8 6 12 6s7.5 2 9.5 6c-2 4-5.5 6-9.5 6s-7.5-2-9.5-6zM12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"/></symbol>
+  <symbol id="robot-key" viewBox="0 10 412 340">
+    <path class="robot-key" d="M282 268h112M358 268v30M388 268v24M282 268a32 32 0 1 1-64 0 32 32 0 0 1 64 0z"/>
+    <path class="robot-body" d="M104 304v34H88M138 304v34h16M86 262q-26 8-28 36"/>
+    <rect class="robot-body" x="84" y="232" width="74" height="74" rx="24"/>
+    <path class="robot-body" d="M46 101 17 85 128 24l111 61-40 22"/>
+    <rect class="robot-body" x="50" y="106" width="142" height="118" rx="38"/>
+    <path class="robot-body" d="M96 150v18M146 150v18M100 194q21 14 42 0M28 152v26M225 95v52M158 262q30 16 60 6"/>
+    <rect class="robot-body" x="215" y="152" width="20" height="46" rx="8"/>
+  </symbol>
 </svg>
-
-<!-- Only on computers, next to Log in and Create account; the rooms are made up -->
-<aside class="intro">
-  <div>
-    <p class="intro-brand"><img src="/img/logo.png" alt="" width="44" height="44"> Room booking</p>
-    <p class="intro-lead">See which rooms are free, then book in a few taps.</p>
-    <div class="preview" aria-hidden="true">
-      <p class="preview-label">Example</p>
-      <div class="room-head">
-        <p class="preview-name">Meeting Room</p>
-        <p class="status is-free">Free until 1:00 PM</p>
-      </div>
-      <div class="strip preview-first">
-        <span class="is-free"></span><span class="is-booked"></span><span class="is-free"></span>
-      </div>
-      <div class="room-head">
-        <p class="preview-name">Small Room</p>
-        <p class="status">Busy until 10:00 AM</p>
-      </div>
-      <div class="strip preview-second">
-        <span class="is-booked"></span><span class="is-free"></span><span class="is-booked"></span><span class="is-free"></span>
-      </div>
-      <p class="preview-hours"><span>8 AM</span><span>5 PM</span></p>
-    </div>
-  </div>
-</aside>
 
 <main id="login-view" class="login" hidden>
   <p class="login-brand"><img src="/img/logo.png" alt="" width="44" height="44"> Room booking</p>
-  <h1>Log in</h1>
-  <p id="login-note" class="login-note" role="status"></p>
-  <form id="login-form">
-    <label for="email">Email</label>
-    <input id="email" name="email" type="email" autocomplete="username" placeholder="example@gmail.com" aria-describedby="email-error" required>
-    <p id="email-error" class="error field-error" role="alert" hidden></p>
-    <label for="password">Password</label>
-    <div class="password">
-      <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
-      <button type="button" class="eye" aria-label="Show password" aria-pressed="false">
-        <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-closed"/></svg>
-        <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-open"/></svg>
-      </button>
-    </div>
-    <p id="login-error" class="error" role="alert" hidden></p>
-    <button type="submit" class="primary">Log in</button>
-  </form>
-  <p class="login-help">No account? <a href="#register">Create account</a></p>
-  <p class="login-help">Forgot your password? Ask an admin.</p>
-  <p class="login-help login-legal"><a href="/privacy.html">Privacy and terms</a></p>
+  <div class="login-hello">
+    <h1>Log in<span class="login-more"> &amp; continue to <b>Room booking</b></span></h1>
+    <p class="login-help login-switch">If you don’t have an account, <a href="#register">create one</a></p>
+    <svg class="login-robot" viewBox="0 0 412 340" aria-hidden="true"><use href="#robot-key"/></svg>
+  </div>
+  <div class="login-fields">
+    <p id="login-note" class="login-note" role="status"></p>
+    <form id="login-form">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username" placeholder="example@gmail.com" aria-describedby="email-error" required>
+      <p id="email-error" class="error field-error" role="alert" hidden></p>
+      <label for="password">Password</label>
+      <div class="password">
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+        <button type="button" class="eye" aria-label="Show password" aria-pressed="false">
+          <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-closed"/></svg>
+          <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-open"/></svg>
+        </button>
+      </div>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <button type="submit" class="primary">Log in</button>
+    </form>
+    <p class="login-help">Forgot your password? Ask an admin.</p>
+    <p class="login-help login-legal"><a href="/privacy.html">Privacy and terms</a></p>
+  </div>
 </main>
 
 <main id="register-view" class="login" hidden>
   <p class="login-brand"><img src="/img/logo.png" alt="" width="44" height="44"> Room booking</p>
-  <h1>Create account</h1>
-  <p class="login-lead">An admin must approve your account before you can log in.</p>
-  <form id="register-form">
-    <label for="register-name">Full name</label>
-    <input id="register-name" name="fullName" maxlength="100" autocomplete="name" required>
-    <label for="register-email">Email</label>
-    <input id="register-email" name="email" type="email" maxlength="150" autocomplete="username" placeholder="example@gmail.com" aria-describedby="register-email-error" required>
-    <p id="register-email-error" class="error field-error" role="alert" hidden></p>
-    <label for="register-password">Password</label>
-    <div class="password">
-      <input id="register-password" name="password" type="password" maxlength="72" autocomplete="new-password" aria-describedby="register-password-hint" required>
-      <button type="button" class="eye" aria-label="Show password" aria-pressed="false">
-        <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-closed"/></svg>
-        <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-open"/></svg>
-      </button>
-    </div>
-    <p id="register-password-hint" class="field-hint">Use at least 8 characters.</p>
-    <p id="register-error" class="error" role="alert" hidden></p>
-    <button type="submit" class="primary">Send request</button>
-  </form>
-  <p class="login-help">Already have an account? <a href="#">Log in</a></p>
-  <p class="login-help login-legal"><a href="/privacy.html">Privacy and terms</a></p>
+  <div class="login-hello">
+    <h1>Create account<span class="login-more"> &amp; continue to <b>Room booking</b></span></h1>
+    <p class="login-help login-switch">If you already have an account, <a href="#">log in</a></p>
+    <svg class="login-robot" viewBox="0 0 412 340" aria-hidden="true"><use href="#robot-key"/></svg>
+  </div>
+  <div class="login-fields">
+    <p class="login-lead">An admin must approve your account before you can log in.</p>
+    <form id="register-form">
+      <label for="register-name">Full name</label>
+      <input id="register-name" name="fullName" maxlength="100" autocomplete="name" required>
+      <label for="register-email">Email</label>
+      <input id="register-email" name="email" type="email" maxlength="150" autocomplete="username" placeholder="example@gmail.com" aria-describedby="register-email-error" required>
+      <p id="register-email-error" class="error field-error" role="alert" hidden></p>
+      <label for="register-password">Password</label>
+      <div class="password">
+        <input id="register-password" name="password" type="password" maxlength="72" autocomplete="new-password" aria-describedby="register-password-hint" required>
+        <button type="button" class="eye" aria-label="Show password" aria-pressed="false">
+          <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-closed"/></svg>
+          <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><use href="#eye-open"/></svg>
+        </button>
+      </div>
+      <p id="register-password-hint" class="field-hint">Use at least 8 characters.</p>
+      <p id="register-error" class="error" role="alert" hidden></p>
+      <button type="submit" class="primary">Send request</button>
+    </form>
+    <p class="login-help login-legal"><a href="/privacy.html">Privacy and terms</a></p>
+  </div>
 </main>
 
 <div id="home-view" hidden>
