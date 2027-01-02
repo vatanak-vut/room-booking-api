@@ -196,10 +196,6 @@ body:has(> .login:not([hidden])) {
   margin-left: auto;
 }
 
-.profile-actions .theme-choice {
-  margin-top: 0.5rem;
-}
-
 :root[data-theme="light"] .theme-choice [data-set-theme="light"],
 :root[data-theme="dark"] .theme-choice [data-set-theme="dark"] {
   background: var(--text);
@@ -431,7 +427,7 @@ form .field-error {
 /* Logo */
 
 /* White in dark mode too, because the lines are black */
-.login img, .account img, .brand img {
+.login img, .account img, .brand img, .home-tools img {
   padding: 0.125rem;
   border-radius: 22%;
   background: #fff;
@@ -451,7 +447,7 @@ form .field-error {
   clip-path: inset(50%);
 }
 
-.account img {
+.account img, .home-tools img {
   flex: none;
   width: 2.25rem;
   height: 2.25rem;
@@ -1087,6 +1083,23 @@ form .field-error {
 }
 
 /* Home (A80) */
+
+/* On a phone, a small header with the logo and the light/dark buttons (A68) */
+.home-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem max(var(--side), calc((100% - 44rem) / 2 + var(--side))) 0;
+  background: var(--surface);
+}
+
+.home-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+}
 
 .home-top {
   border-bottom: 1px solid var(--line);
@@ -2023,6 +2036,22 @@ button.month-day:hover {
 
   #day-note::before {
     content: "· ";
+  }
+
+  /* The sidebar has the logo, so only the buttons stay, above "Book a room" */
+  .home-brand {
+    display: none;
+  }
+
+  #home-view {
+    position: relative;
+  }
+
+  .home-tools {
+    position: absolute;
+    top: 1.25rem;
+    right: max(var(--side), calc((100% - 64rem) / 2 + var(--side)));
+    padding: 0;
   }
 
   .home-inner, .home-cards {

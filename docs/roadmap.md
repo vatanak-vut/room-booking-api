@@ -15,7 +15,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Done: faster booking on Rooms: "Free until", "You" on my bookings, a clearer bar and length buttons.
 - Done: an easier Rooms page: book from the bar, a shorter search, the next free time, and "Today" beside the date.
 - Done: a privacy page, and a clearer Log in and Create account.
-- Done: light and dark buttons on the login pages and Profile.
+- Done: light and dark buttons on the login pages and Home.
 - Done: the 2027 holiday dates match the government's signed list.
 - Next: the demo.
 - Open question: how admins manage rooms, and which server the app will run on.
@@ -121,7 +121,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] A short privacy and terms page (A81)
 - [x] Log in and Create account: example rooms in the blue panel, a small header on phones, clearer loading and errors (A72)
 - [x] Login pages with a soft blue background, a big title and the robot with a key, instead of the blue panel (A68, A72)
-- [x] Light and dark buttons on the login pages and Profile; the browser remembers the choice (A68, A72, A77)
+- [x] Light and dark buttons on the login pages and Home; the browser remembers the choice (A68, A72, A80)
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
 - [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat
 - [ ] Tell the group: book only through the system from now on

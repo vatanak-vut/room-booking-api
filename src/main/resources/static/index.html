@@ -15,7 +15,7 @@
 </head>
 <body>
 
-<!-- Drawn once: the eye in every password box, and the sun, moon and robot on the login pages -->
+<!-- Drawn once: the eye in every password box, the sun and moon, and the robot on the login pages -->
 <svg hidden>
   <symbol id="eye-closed" viewBox="0 0 24 24"><path d="M3 10c2 3.5 5.2 5.5 9 5.5s7-2 9-5.5M12 15.5V19M6 13.7l-2 2.8M18 13.7l2 2.8"/></symbol>
   <symbol id="eye-open" viewBox="0 0 24 24"><path d="M2.5 12C4.5 8 8 6 12 6s7.5 2 9.5 6c-2 4-5.5 6-9.5 6s-7.5-2-9.5-6zM12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"/></symbol>
@@ -105,6 +105,14 @@
 </main>
 
 <div id="home-view" hidden>
+  <!-- Outside #home, because home.js draws that part again every minute -->
+  <header class="home-tools">
+    <p class="home-brand"><img src="/img/logo.png" alt="" width="36" height="36"> Room booking</p>
+    <div class="theme-choice" role="group" aria-label="Color mode">
+      <button type="button" data-set-theme="light" aria-label="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sun"/></svg></button>
+      <button type="button" data-set-theme="dark" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#moon"/></svg></button>
+    </div>
+  </header>
   <main id="home"></main>
 </div>
 
@@ -226,10 +234,6 @@
       <a href="#calendar" class="secondary menu-link">Calendar</a>
       <a href="#all-bookings" class="secondary menu-link admin-link" hidden>All bookings</a>
       <a href="#users" class="secondary menu-link admin-link" hidden>Users <span class="waiting" hidden><span class="badge"></span><span class="for-readers"> waiting</span></span></a>
-      <div class="theme-choice" role="group" aria-label="Color mode">
-        <button type="button" data-set-theme="light">Light</button>
-        <button type="button" data-set-theme="dark">Dark</button>
-      </div>
       <button id="change-password" type="button" class="secondary">Change password</button>
       <button id="log-out" type="button" class="secondary">Log out</button>
       <p class="login-help"><a href="/privacy.html">Privacy and terms</a></p>
