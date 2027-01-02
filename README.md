@@ -14,18 +14,14 @@ rooms in a Telegram group chat.
 **Status:** the API, the Telegram posts and the web page work, and a test server is running; the demo is next (see [docs/roadmap.md](docs/roadmap.md)).
 
 <p>
-  <img src="docs/images/home.png" alt="Home on a phone: clock, rooms free now and today's bookings" width="250">
   <img src="docs/images/day-view.png" alt="Rooms: each room's free and booked times" width="250">
   <img src="docs/images/booking-form.png" alt="Booking form for a free time" width="250">
 </p>
 
-On a computer, the menu is on the left. The last picture is the login page:
+On a computer, the menu is on the left, and you can drag on a room's bar to book:
 
 <p>
   <img src="docs/images/rooms-computer.png" alt="Rooms on a computer: dragging on a room's bar to book 11:00 AM to 12:30 PM" width="760">
-  <img src="docs/images/home-computer.png" alt="Home on a computer: clock, today's bookings and the next 7 days" width="760">
-  <img src="docs/images/calendar.png" alt="Calendar with public holidays and my bookings" width="760">
-  <img src="docs/images/login-computer.png" alt="Login page on a computer: a big title, the robot with a key, and the form" width="760">
 </p>
 
 The names and bookings in these pictures are made up.
