@@ -52,7 +52,7 @@
     --accent: #4169c0;
     --accent-text: #94b2f7;
     --accent-soft: #152a58;
-    --booked: #8b94a3;
+    --booked: #5b6370;
     --free-text: #86e0b3;
     --free-tint: #15382a;
     --error: #ff9c94;
@@ -537,7 +537,9 @@ form .field-error {
   background: var(--free);
 }
 
+/* Thinner than a free time, so the color is not the only difference (A68) */
 .strip .is-booked {
+  inset-block: 25%;
   background: var(--booked);
 }
 
