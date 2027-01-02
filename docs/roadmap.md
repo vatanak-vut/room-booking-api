@@ -14,7 +14,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - Done: a test server on Render, a Profile page (A77), registration with a Users page for admins (A78), public holidays with a Calendar page (A79), and a Home page (A80).
 - Done: faster booking on Rooms: "Free until", "You" on my bookings, a clearer bar and length buttons.
 - Done: an easier Rooms page: book from the bar, a shorter search, the next free time, and "Today" beside the date.
-- Next: check the holiday dates against the official list, try the live page on a real phone, then the demo.
+- Next: check the holiday dates against the official list, then the demo.
 - Open question: how admins manage rooms, and which server the app will run on.
 
 ## ✅ Phase 0 — Design

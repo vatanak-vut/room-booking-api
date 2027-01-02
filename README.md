@@ -3,7 +3,7 @@
 Spring Boot backend for booking meeting rooms at Scholarar, built to replace booking
 rooms in a Telegram group chat.
 
-- **See what's free:** a web page for phones and computers shows every room's free and booked times. Search by time, length and number of people.
+- **See what's free:** a web page for phones and computers shows every room's free and booked times. Search by time, length and number of people. On a computer, click or drag on a room's bar to book.
 - **Your day on one page:** Home shows a clock, how many rooms are free now, your bookings today and the next 7 days.
 - **No double bookings:** the app checks every booking, and the database checks it again.
 - **Closed days:** rooms can't be booked on Sundays or on Cambodia's public holidays. A calendar shows the holidays and your bookings.
@@ -21,6 +21,7 @@ rooms in a Telegram group chat.
 On a computer, the menu is on the left:
 
 <p>
+  <img src="docs/images/rooms-computer.png" alt="Rooms on a computer: dragging on a room's bar to book 11:00 AM to 12:30 PM" width="760">
   <img src="docs/images/home-computer.png" alt="Home on a computer: clock, today's bookings and the next 7 days" width="760">
   <img src="docs/images/calendar.png" alt="Calendar with public holidays and my bookings" width="760">
 </p>
