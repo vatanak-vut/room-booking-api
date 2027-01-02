@@ -114,6 +114,7 @@ The main problem today: **it's hard to see what's free.** The new system is bett
 - [x] Book button shows the whole time, and busy rooms show their next free time (A73)
 - [x] "Today" beside the date, and a "Next open day" note (A65)
 - [x] An eye inside every password box, instead of "Show password" (A72)
+- [x] Log in and Create account fit tablets and computers (A68, A72)
 - [ ] Demo: show the "better than Telegram" points above, and confirm what is expected
 - [ ] Admin enters the rooms, the users, and the existing future bookings from the Telegram chat
 - [ ] Tell the group: book only through the system from now on

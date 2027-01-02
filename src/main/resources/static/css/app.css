@@ -25,6 +25,7 @@
   --accent: #2f5bc4;
   --accent-text: #1d4ed8;
   --accent-soft: #e3ebfd;
+  --panel: #2f5bc4;
   --booked: #404550;
   --free: #2fa36b;
   --free-text: #0d5e38;
@@ -52,6 +53,7 @@
     --accent: #4169c0;
     --accent-text: #94b2f7;
     --accent-soft: #152a58;
+    --panel: #152a58;
     --booked: #5b6370;
     --free-text: #86e0b3;
     --free-tint: #15382a;
@@ -156,6 +158,11 @@ button {
   background: var(--accent-soft);
 }
 
+/* The blue half and the "Log in" title are only for computers (A72) */
+.intro, .login-title {
+  display: none;
+}
+
 /* Forms */
 
 label, .label {
@@ -245,7 +252,7 @@ form .field-error {
 /* Logo */
 
 /* White in dark mode too, because the lines are black */
-.login img, .account img, .brand img {
+.login img, .intro img, .account img, .brand img {
   padding: 0.125rem;
   border-radius: 22%;
   background: #fff;
@@ -1596,6 +1603,23 @@ button.month-day:hover {
 }
 
 @media (min-width: 40rem) {
+  /* Log in and Create account: a card in the middle of the page */
+  body:has(> .login:not([hidden])) {
+    display: grid;
+    align-content: center;
+    min-height: 100vh;
+  }
+
+  .login {
+    width: 28rem;
+    max-width: none;
+    margin-block: 2rem;
+    padding: 2.5rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+  }
+
   .sheet {
     margin: auto;
     border-radius: 1rem;
@@ -1632,6 +1656,72 @@ button.month-day:hover {
   html {
     scroll-padding-top: 7rem;
     scroll-padding-bottom: 1rem;
+  }
+
+  /* Log in and Create account: the blue half on the left, the form on the right */
+  body:has(> .login:not([hidden])) {
+    grid-template-columns: 1fr 1fr;
+    align-content: stretch;
+  }
+
+  body:has(> .login:not([hidden])) .intro {
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    background: var(--panel);
+    color: var(--on-color);
+  }
+
+  .intro img {
+    display: block;
+    width: 7rem;
+    height: 7rem;
+  }
+
+  .intro-name {
+    margin-top: 1.5rem;
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .intro ul {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    font-size: 1.25rem;
+    list-style: none;
+  }
+
+  .intro li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .intro svg {
+    flex: none;
+    width: 1.5rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .login {
+    align-self: center;
+    border: 0;
+    background: none;
+  }
+
+  /* The blue half already has them */
+  .login-brand, .login > img {
+    display: none;
+  }
+
+  .login-title {
+    display: block;
   }
 
   #home-view, #day-view, #my-view, #all-view, #profile-view, #users-view, #calendar-view {
