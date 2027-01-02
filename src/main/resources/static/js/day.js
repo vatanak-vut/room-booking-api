@@ -130,7 +130,6 @@ function render(keepOrder) {
   setLoading(false);
   renderDate(schedule.date);
   const hours = schedule.officeHours;
-  renderHours(hours);
 
   if (!hours) {
     const holiday = rules.holidays.find(({ date }) => date === schedule.date);
@@ -335,17 +334,18 @@ function renderDate(date) {
   dayPicker.value = date;
 }
 
+// Every full hour of the office day, in minutes
+function fullHours({ open, close }) {
+  const first = Math.ceil(minutes(open) / 60) * 60;
+  return steps(first, minutes(close), 60);
+}
+
 function renderHours(hours) {
-  const labels = [];
-  if (hours) {
-    for (let minute = Math.ceil(minutes(hours.open) / 60) * 60; minute <= minutes(hours.close); minute += 60) {
-      // No AM or PM here: the numbers are too close together
-      const label = el('span', { text: String((minute / 60) % 12 || 12) });
-      label.style.left = percent(minute, hours);
-      labels.push(label);
-    }
-  }
-  byId('hours').replaceChildren(...labels);
+  return el('div', { className: 'hours', hiddenFromReaders: true }, ...fullHours(hours).map((minute) => {
+    const label = el('span', { text: timeText(clock(minute)).replace(':00', '') });
+    label.style.left = percent(minute, hours);
+    return label;
+  }));
 }
 
 function renderRoom(room, schedule, result) {
@@ -376,6 +376,7 @@ function renderRoom(room, schedule, result) {
       name,
       status && el('span', { className: status.free ? 'status is-free' : 'status', text: status.text })),
     el('p', { className: 'room-info', text: info?.location ? `${seats}, ${info.location}` : seats }),
+    renderHours(schedule.officeHours),
     renderStrip(times, schedule),
     // Matching times come before the others, but earlier bookings come before what is left
     ...(matching ? [list, fold] : [fold, list]));
@@ -400,6 +401,11 @@ function renderStrip(times, schedule) {
     part.style.left = percent(minutes(clockTime(time.startAt)), schedule.officeHours);
     part.style.right = `calc(100% - ${percent(minutes(clockTime(time.endAt)), schedule.officeHours)})`;
     strip.append(part);
+  }
+  for (const minute of fullHours(schedule.officeHours)) {
+    const line = el('span', { className: 'hour-line' });
+    line.style.left = percent(minute, schedule.officeHours);
+    strip.append(line);
   }
   const now = nowInMinutes(times, schedule.date);
   if (now !== null) {
